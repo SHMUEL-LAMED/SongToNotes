@@ -39,12 +39,6 @@ export function ToolVideo({ tool }: { tool: ToolDefinition }) {
   const [loading, setLoading] = useState(false);
   const [source, setSource] = useState<string | null>(null);
 
-  useEffect(() => {
-    setStarted(false);
-    setLoading(false);
-    setSource(null);
-  }, [tool.id]);
-
   useEffect(
     () => () => {
       if (source?.startsWith("blob:")) URL.revokeObjectURL(source);
@@ -61,10 +55,8 @@ export function ToolVideo({ tool }: { tool: ToolDefinition }) {
   const start = async () => {
     if (loading) return;
     setLoading(true);
-    const id = tool.id;
-    const url = await loadVideoSource(id);
+    const url = await loadVideoSource(tool.id);
     setLoading(false);
-    if (id !== tool.id) return;
     setSource(url);
     setStarted(true);
   };

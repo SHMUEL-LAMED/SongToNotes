@@ -133,7 +133,7 @@ export function ToolFrame({ tool, current, onOpen, onFeedback, disabledTools = [
 
         <div className="tool-foot">
           <NextSteps tool={tool} onOpen={onOpen} disabledTools={disabledTools} />
-          <ToolVideo tool={shown} />
+          <ToolVideo key={shown.id} tool={shown} />
         </div>
       </div>
       <SiteFooter onOpen={onOpen} onFeedback={onFeedback} />
