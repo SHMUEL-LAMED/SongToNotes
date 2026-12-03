@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineConfig, runnerImport } from "vite";
 import type { Plugin } from "vite";
@@ -79,6 +79,11 @@ const TEXT_PART_ASSETS = [
     name: "ort-wasm",
     src: "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm",
   },
+  // The how-to videos too: the filter blocks a video file, but a video the
+  // page puts together itself from these parts plays.
+  ...readdirSync(new URL("./public/videos", import.meta.url))
+    .filter((file) => file.endsWith(".mp4"))
+    .map((file) => ({ name: `video-${file.slice(0, -4)}`, src: `./public/videos/${file}` })),
 ];
 
 function binaryAsTextParts(): Plugin {

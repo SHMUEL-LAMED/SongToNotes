@@ -545,6 +545,7 @@
 }
 .tool-video-play:hover .tool-video-play-mark { transform: scale(1.04); }
 .tool-video-play:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.tool-video-loading { font-size: 0.8rem; font-weight: 600; padding-inline-end: 4px; }
 
 /* ---- legacy intro — removed when every tool is migrated ----
    The frame's masthead now says what the tool is; a tool that still draws

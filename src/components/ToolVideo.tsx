@@ -1,6 +1,26 @@
 import { Play, PlayCircle } from "lucide-react";
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { downloadParts, readPartsManifest } from "../lib/textParts";
 import type { ToolDefinition } from "../lib/tools";
+
+/**
+ * The video as a blob the page builds itself from the text parts the build
+ * published, so a filter that blocks video files (NetFree) still lets it
+ * play. Falls back to the plain file when there are no parts (dev server).
+ */
+async function loadVideoSource(id: string): Promise<string> {
+  try {
+    const name = `video-${id}`;
+    const manifest = await readPartsManifest(name);
+    if (manifest) {
+      const blob = await downloadParts(name, manifest);
+      return URL.createObjectURL(new Blob([blob], { type: "video/mp4" }));
+    }
+  } catch {
+    // fall through to the plain file
+  }
+  return toolVideoUrl(id, "mp4");
+}
 
 /** Where a tool's how-to video, and the still shown before it plays, are served from. */
 function toolVideoUrl(id: string, extension: "mp4" | "webp"): string {
@@ -16,11 +36,29 @@ function toolVideoUrl(id: string, extension: "mp4" | "webp"): string {
 export function ToolVideo({ tool }: { tool: ToolDefinition }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [source, setSource] = useState<string | null>(null);
+
+  useEffect(
+    () => () => {
+      if (source?.startsWith("blob:")) URL.revokeObjectURL(source);
+    },
+    [source],
+  );
+
+  useEffect(() => {
+    if (started && source) void videoRef.current?.play().catch(() => undefined);
+  }, [started, source]);
+
   if (!tool.video) return null;
 
-  const start = () => {
+  const start = async () => {
+    if (loading) return;
+    setLoading(true);
+    const url = await loadVideoSource(tool.id);
+    setLoading(false);
+    setSource(url);
     setStarted(true);
-    void videoRef.current?.play().catch(() => undefined);
   };
 
   return (
@@ -42,7 +80,7 @@ export function ToolVideo({ tool }: { tool: ToolDefinition }) {
       <figure className={`tool-video-frame${started ? " is-started" : ""}`}>
         <video
           ref={videoRef}
-          src={toolVideoUrl(tool.id, "mp4")}
+          src={source ?? undefined}
           poster={toolVideoUrl(tool.id, "webp")}
           controls={started}
           playsInline
@@ -52,9 +90,9 @@ export function ToolVideo({ tool }: { tool: ToolDefinition }) {
           aria-label={`סרטון הדרכה: איך משתמשים ב${tool.title}`}
         />
         {!started && (
-          <button type="button" className="tool-video-play" onClick={start} aria-label={`הפעלת הסרטון: איך משתמשים ב${tool.title}`}>
+          <button type="button" className="tool-video-play" onClick={() => void start()} disabled={loading} aria-busy={loading} aria-label={`הפעלת הסרטון: איך משתמשים ב${tool.title}`}>
             <span className="tool-video-play-mark">
-              <Play size={26} fill="currentColor" aria-hidden="true" />
+              {loading ? <span className="tool-video-loading">טוען…</span> : <Play size={26} fill="currentColor" aria-hidden="true" />}
             </span>
           </button>
         )}
