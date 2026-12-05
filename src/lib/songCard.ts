@@ -16,9 +16,9 @@ import { isChordToken, parseChordSymbol, songChords, transposeChord } from "./so
  * printed on something people pass around. Same address as index.html's
  * canonical link.
  */
-export const SITE_URL = "https://xn--4dbjbascrao3i.com/";
+export const SITE_URL = "https://shmuel-lamed.github.io/SongToNotes/";
 /** The address as printed: without the scheme and trailing slash, so it reads at a glance. */
-export const SITE_LABEL = "שמואלליווי.com";
+export const SITE_LABEL = "shmuel-lamed.github.io/SongToNotes/";
 export const SITE_NAME = "כלי מוזיקה";
 export const STORAGE_KEY = "musictools.songcard.v1";
 
