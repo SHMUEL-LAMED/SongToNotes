@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://xn--4dbjbascrao3i.com/sitemap.xml
+Sitemap: https://shmuel-lamed.github.io/SongToNotes/sitemap.xml

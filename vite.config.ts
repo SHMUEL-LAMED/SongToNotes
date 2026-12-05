@@ -124,7 +124,7 @@ function binaryAsTextParts(): Plugin {
   };
 }
 
-const SITE_URL = "https://xn--4dbjbascrao3i.com/";
+const SITE_URL = "https://shmuel-lamed.github.io/SongToNotes/";
 const SITE_NAME = "כלי מוזיקה";
 
 function escapeAttr(value: string) {
@@ -192,7 +192,7 @@ function toolPages(): Plugin {
 }
 
 export default defineConfig({
-  base: "/",
+  base: "/SongToNotes/",
   define: {
     __SEPARATION_MODEL_BYTES__: JSON.stringify(separationModelBytes()),
   },
