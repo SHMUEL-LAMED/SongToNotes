@@ -2,6 +2,7 @@ import { useId, useMemo, useRef } from "react";
 import { formatTime } from "../lib/audio";
 import type { TrimRange } from "../lib/audio";
 import { Fader } from "../ui";
+import { waveformPath } from "../lib/waveformPath";
 
 type WaveformProps = {
   peaks: Float32Array;
@@ -55,23 +56,7 @@ export function Waveform({
     null,
   );
 
-  const path = useMemo(() => {
-    const buckets = Math.floor(peaks.length / 2);
-    if (!buckets) return "";
-    const step = WIDTH / Math.max(1, buckets - 1);
-    const top: string[] = [];
-    const bottom: string[] = [];
-    for (let index = 0; index < buckets; index += 1) {
-      const x = index * step;
-      const min = Math.max(-1, Math.min(1, peaks[index * 2] || 0));
-      const max = Math.max(-1, Math.min(1, peaks[index * 2 + 1] || 0));
-      top.push(`${x.toFixed(2)},${(HEIGHT / 2 - max * (HEIGHT / 2 - 4)).toFixed(2)}`);
-      bottom.push(
-        `${x.toFixed(2)},${(HEIGHT / 2 - min * (HEIGHT / 2 - 4)).toFixed(2)}`,
-      );
-    }
-    return `M${top.join(" L")} L${bottom.reverse().join(" L")} Z`;
-  }, [peaks]);
+  const path = useMemo(() => waveformPath(peaks, WIDTH, HEIGHT), [peaks]);
 
   function timeAt(clientX: number) {
     const svg = svgRef.current;
