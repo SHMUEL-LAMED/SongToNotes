@@ -1342,12 +1342,16 @@ input[type="range"]:disabled::-webkit-slider-thumb { cursor: not-allowed; }
   user-select: none;
 }
 .waveform-bg { fill: var(--wave-bg); }
-.waveform-grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .65; }
+.waveform-grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .35; }
 .waveform-baseline { stroke: var(--text-muted); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .4; }
-.waveform-body { fill: var(--wave-body); opacity: .95; }
+.waveform-body { opacity: .98; }
+.waveform-peak-stop { stop-color: var(--wave-body); }
+.waveform-center-stop { stop-color: var(--wave-selected); }
+.waveform-selected-peak-stop { stop-color: var(--wave-selected); }
+.waveform-selected-center-stop { stop-color: var(--accent-text); }
 .waveform-body.is-dimmed { opacity: .42; }
 .waveform-selection { fill: var(--wave-selected); opacity: .16; }
-.waveform-selected { fill: var(--wave-selected); opacity: 1; }
+.waveform-selected { opacity: 1; }
 .waveform-handle { stroke: var(--wave-selected); stroke-width: 3; vector-effect: non-scaling-stroke; }
 .waveform-cursor { stroke: var(--danger); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .waveform-timeline {

@@ -47,6 +47,8 @@ export function Waveform({
   clickMoves = false,
 }: WaveformProps) {
   const clipId = useId();
+  const gradientId = useId();
+  const selectedGradientId = useId();
   const svgRef = useRef<SVGSVGElement>(null);
   // `anchor` is the edge that stays put for the length of the drag: the point
   // the pointer went down on when drawing a fresh region, or the opposite
@@ -166,12 +168,24 @@ export function Waveform({
             : "גל הקול של הקובץ. אפשר לסמן קטע."
         }
       >
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" className="waveform-peak-stop" />
+            <stop offset="50%" className="waveform-center-stop" />
+            <stop offset="100%" className="waveform-peak-stop" />
+          </linearGradient>
+          <linearGradient id={selectedGradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" className="waveform-selected-peak-stop" />
+            <stop offset="50%" className="waveform-selected-center-stop" />
+            <stop offset="100%" className="waveform-selected-peak-stop" />
+          </linearGradient>
+        </defs>
         <rect width={WIDTH} height={HEIGHT} className="waveform-bg" />
         {Array.from({ length: 9 }, (_, index) => (
           <line key={index} x1={index * WIDTH / 8} x2={index * WIDTH / 8} y1={0} y2={HEIGHT} className="waveform-grid" />
         ))}
         <line x1={0} x2={WIDTH} y1={HEIGHT / 2} y2={HEIGHT / 2} className="waveform-baseline" />
-        <path d={path} className={selection ? "waveform-body is-dimmed" : "waveform-body"} />
+        <path d={path} fill={`url(#${gradientId})`} className={selection ? "waveform-body is-dimmed" : "waveform-body"} />
         {selection && (
           <>
             <defs>
@@ -188,7 +202,7 @@ export function Waveform({
               height={HEIGHT}
               className="waveform-selection"
             />
-            <path d={path} className="waveform-selected" clipPath={`url(#${clipId})`} />
+            <path d={path} fill={`url(#${selectedGradientId})`} className="waveform-selected" clipPath={`url(#${clipId})`} />
             <line
               x1={selection.x}
               x2={selection.x}

@@ -1,7 +1,7 @@
 /** Render real min/max audio peaks as separated vertical waveform bars.
  * Merge adjacent time buckets without dropping short transients.
  */
-export function waveformPath(peaks: Float32Array, width: number, height: number, barCount = 280): string {
+export function waveformPath(peaks: Float32Array, width: number, height: number, barCount = 240): string {
   const buckets = Math.floor(peaks.length / 2);
   const count = Math.min(buckets, Math.max(1, Math.floor(barCount)));
   if (!count) return "";
@@ -27,7 +27,9 @@ export function waveformPath(peaks: Float32Array, width: number, height: number,
     const x = i * step + (step - barWidth) / 2;
     const y = middle - max * gain * scale;
     const h = (max - min) * gain * scale;
-    segments.push(`M${x.toFixed(3)} ${y.toFixed(3)}h${barWidth.toFixed(3)}v${h.toFixed(3)}h-${barWidth.toFixed(3)}Z`);
+    const r = Math.min(barWidth / 2, h / 2);
+    const n = (v: number) => v.toFixed(3);
+    segments.push(`M${n(x+r)} ${n(y)}H${n(x+barWidth-r)}Q${n(x+barWidth)} ${n(y)} ${n(x+barWidth)} ${n(y+r)}V${n(y+h-r)}Q${n(x+barWidth)} ${n(y+h)} ${n(x+barWidth-r)} ${n(y+h)}H${n(x+r)}Q${n(x)} ${n(y+h)} ${n(x)} ${n(y+h-r)}V${n(y+r)}Q${n(x)} ${n(y)} ${n(x+r)} ${n(y)}Z`);
   }
   return segments.join(" ");
 }
