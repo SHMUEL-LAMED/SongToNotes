@@ -1,6 +1,7 @@
 import { ChevronLeft, Clapperboard, FileAudio, RotateCcw, Search, UploadCloud } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type DragEvent } from "react";
 import { deleteFile, getFile } from "../lib/fileStore";
+import { createDemoAudio } from "../lib/demoAudio";
 import { handOffTo } from "../lib/handoff";
 import { TOOLS } from "../lib/tools";
 import { formatBytes, validateAudioFile } from "./AudioPicker";
@@ -80,13 +81,11 @@ export function QuickStart({
     // Once, when the home page opens.
   }, []);
 
-  const tryDemo = async () => {
+  const tryDemo = () => {
     setDemoLoading(true);
     setError(null);
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}demo.wav`);
-      if (!response.ok) throw new Error("demo");
-      choose(new File([await response.blob()], "דוגמה.wav", { type: "audio/wav" }));
+      choose(createDemoAudio());
     } catch {
       setError("לא הצלחנו לטעון את הדוגמה. נסו שוב או בחרו קובץ.");
     } finally {

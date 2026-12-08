@@ -1,3 +1,4 @@
+import { createDemoAudio } from "../lib/demoAudio";
 import {
   AudioLines,
   AudioWaveform,
@@ -482,13 +483,10 @@ export function TranscriberTool({ initial }: Props) {
     [audioFile, cancelTranscription, stopPlayback],
   );
 
-  const loadDemo = useCallback(async () => {
+  const loadDemo = useCallback(() => {
     setError(null);
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}demo.wav`);
-      if (!response.ok) throw new Error("הקובץ אינו זמין.");
-      const blob = await response.blob();
-      pickFile(new File([blob], "דוגמה.wav", { type: "audio/wav" }));
+      pickFile(createDemoAudio());
       setNotice("נטענה מנגינת דוגמה. לחץ על הכפתור כדי להפוך אותה לתווים.");
     } catch {
       setError("לא הצלחנו לטעון את קובץ הדוגמה.");
