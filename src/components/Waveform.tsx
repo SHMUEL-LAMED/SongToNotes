@@ -56,14 +56,15 @@ export function Waveform({
   );
 
   const path = useMemo(() => {
-    const buckets = peaks.length / 2;
-    const step = WIDTH / buckets;
+    const buckets = Math.floor(peaks.length / 2);
+    if (!buckets) return "";
+    const step = WIDTH / Math.max(1, buckets - 1);
     const top: string[] = [];
     const bottom: string[] = [];
     for (let index = 0; index < buckets; index += 1) {
       const x = index * step;
-      const min = peaks[index * 2];
-      const max = peaks[index * 2 + 1];
+      const min = Math.max(-1, Math.min(1, peaks[index * 2] || 0));
+      const max = Math.max(-1, Math.min(1, peaks[index * 2 + 1] || 0));
       top.push(`${x.toFixed(2)},${(HEIGHT / 2 - max * (HEIGHT / 2 - 4)).toFixed(2)}`);
       bottom.push(
         `${x.toFixed(2)},${(HEIGHT / 2 - min * (HEIGHT / 2 - 4)).toFixed(2)}`,
@@ -153,7 +154,7 @@ export function Waveform({
     }
   }
 
-  const selection = trim
+  const selection = trim && duration > 0
     ? {
         x: (trim.start / duration) * WIDTH,
         width: ((trim.end - trim.start) / duration) * WIDTH,
@@ -165,6 +166,7 @@ export function Waveform({
   return (
     <div className="waveform" dir="ltr">
       <svg
+        className="waveform-plot"
         ref={svgRef}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         preserveAspectRatio="none"
@@ -180,7 +182,11 @@ export function Waveform({
         }
       >
         <rect width={WIDTH} height={HEIGHT} className="waveform-bg" />
-        <path d={path} className="waveform-body" opacity={selection ? 0.28 : 0.7} />
+        {Array.from({ length: 9 }, (_, index) => (
+          <line key={index} x1={index * WIDTH / 8} x2={index * WIDTH / 8} y1={0} y2={HEIGHT} className="waveform-grid" />
+        ))}
+        <line x1={0} x2={WIDTH} y1={HEIGHT / 2} y2={HEIGHT / 2} className="waveform-baseline" />
+        <path d={path} className={selection ? "waveform-body is-dimmed" : "waveform-body"} />
         {selection && (
           <>
             <defs>
@@ -218,6 +224,9 @@ export function Waveform({
           <line x1={cursorX} x2={cursorX} y1={0} y2={HEIGHT} className="waveform-cursor" />
         )}
       </svg>
+      <div className="waveform-timeline" aria-hidden="true">
+        {[0, 0.25, 0.5, 0.75, 1].map((fraction) => <span key={fraction}>{formatTime(duration * fraction)}</span>)}
+      </div>
       {/* The strip itself is pointer-only, so the region also gets a pair of
           real sliders. They stay out of the way until focused, which is what
           gives the selection a keyboard and screen-reader path — arrow keys
@@ -257,7 +266,7 @@ export function Waveform({
           />
         </label>
       </div>
-      <div className="waveform-legend">
+      <div className="waveform-legend" dir="rtl">
         {trim ? (
           <>
             <span>

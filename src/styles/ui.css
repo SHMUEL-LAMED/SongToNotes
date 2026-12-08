@@ -1326,18 +1326,43 @@ input[type="range"]:disabled::-webkit-slider-thumb { cursor: not-allowed; }
    ========================================================================== */
 
 .waveform {
+  min-width: 0;
   border-radius: var(--r-3);
   border: var(--hair);
   overflow: hidden;
   background: var(--surface-2);
 }
-.waveform svg { display: block; width: 100%; height: 104px; cursor: crosshair; touch-action: none; }
+.waveform > .waveform-plot {
+  display: block;
+  width: 100%;
+  height: 144px;
+  max-width: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
 .waveform-bg { fill: var(--wave-bg); }
-.waveform-body { fill: var(--wave-body); opacity: 0.55; }
-.waveform-selection { fill: var(--wave-selected); opacity: 0.12; }
-.waveform-selected { fill: var(--wave-selected); opacity: 0.95; }
-.waveform-handle { stroke: var(--wave-selected); stroke-width: 2.5; }
-.waveform-cursor { stroke: var(--danger); stroke-width: 2; }
+.waveform-grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .65; }
+.waveform-baseline { stroke: var(--text-muted); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .4; }
+.waveform-body { fill: var(--wave-body); opacity: .95; }
+.waveform-body.is-dimmed { opacity: .42; }
+.waveform-selection { fill: var(--wave-selected); opacity: .16; }
+.waveform-selected { fill: var(--wave-selected); opacity: 1; }
+.waveform-handle { stroke: var(--wave-selected); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.waveform-cursor { stroke: var(--danger); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.waveform-timeline {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 10px;
+  background: var(--wave-bg);
+  border-top: var(--hair);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.waveform-timeline span:first-child { text-align: left; }
+.waveform-timeline span:last-child { text-align: right; }
 
 /* The keyboard handles for the region open while one of them has focus, so
    the strip is unchanged for a pointer but reachable with Tab. They close a
