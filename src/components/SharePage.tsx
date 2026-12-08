@@ -73,7 +73,7 @@ export function SharePage({ token, onHome }: Props) {
         </div>
       )}
       {work && (
-        <div className="workspace-card">
+        <div className="workspace-card public-music-card">
           <div className="tool-intro">
             <span className="tool-intro-icon" style={tool ? ({ "--accent-hue": tool.hue } as React.CSSProperties) : undefined}>
               <Icon size={26} />
@@ -94,7 +94,7 @@ export function SharePage({ token, onHome }: Props) {
             <>
               <audio controls src={work.fileUrl} className="convert-preview" aria-label="נגן" />
               <div className="download-buttons">
-                <a className="share-download" href={work.fileUrl} download={work.fileName ?? undefined}>
+                <a className="share-download" href={work.fileUrl} download={kind === "ringtone" ? "ringtone.wav" : work.fileName ?? undefined}>
                   <Download size={17} /> הורד {work.fileName ? `(${work.fileName})` : ""}
                 </a>
               </div>
@@ -111,7 +111,7 @@ export function SharePage({ token, onHome }: Props) {
             <Eye size={13} /> {work.views} צפיות · נוצר ב־{new Date(work.createdAt).toLocaleDateString("he-IL")}
           </p>
           <button type="button" className="primary-button compact" onClick={onHome}>
-            <Sparkles size={16} /> ליצור בעצמך — כלי מוזיקה, חינם בדפדפן
+            <Sparkles size={16} /> צור צלצול או יצירה משלך
           </button>
         </div>
       )}

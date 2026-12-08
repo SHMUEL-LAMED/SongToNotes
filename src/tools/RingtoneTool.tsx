@@ -16,6 +16,8 @@ import {
   type LoadedAudio,
 } from "../components/AudioPicker";
 import { SaveButton } from "../components/SaveButton";
+import { HumSearch } from "../components/HumSearch";
+import { createShare } from "../lib/share";
 import { ShareButton } from "../components/ShareButton";
 import { Transport } from "../components/Transport";
 import { Waveform } from "../components/Waveform";
@@ -353,6 +355,8 @@ function RingtoneEditor({ audio, context, userId }: EditorProps) {
   useOfferResult(rendered, `${safeFilename(title)}-ringtone.wav`, () => buildFile()!);
   const [handoffError, setHandoffError] = useState(false);
   const [sendingResult, setSendingResult] = useState(false);
+  const [publicShare, setPublicShare] = useState<{key: string; url: string; status: string}>({key: "", url: "", status: ""});
+  const [sharingCard, setSharingCard] = useState(false);
   const [listenTime, setListenTime] = useState(0);
 
   const sendToNotes = async () => {
@@ -424,6 +428,26 @@ function RingtoneEditor({ audio, context, userId }: EditorProps) {
     } catch {
       setSaved({ key, state: "failed", message: "לא הצלחנו לשמור. נסה שוב." });
       return false;
+    }
+  };
+
+  const publishCard = async () => {
+    const file = buildFile();
+    if (!file || !userId || sharingCard) return;
+    setSharingCard(true);
+    const key = renderKey;
+    try {
+      if (file.size > MAX_UPLOAD_BYTES) throw new Error("הקובץ גדול מדי לשיתוף בענן.");
+      const entry = await saveRingtone({ title, sourceName: audio.file.name, startSeconds: range.start, durationSeconds: length }, userId);
+      await putFile(entry.id, file);
+      const path = await uploadWorkFile(userId, entry.id, file);
+      await setRingtoneFilePath(entry.id, path, userId);
+      const url = await createShare({ id: entry.id, origin: "ringtones", rowId: null, localOnly: false });
+      setPublicShare({ key, url, status: "הכרטיס מוכן לשיתוף." });
+    } catch (error) {
+      setPublicShare({ key, url: "", status: error instanceof Error ? error.message : "יצירת הקישור נכשלה." });
+    } finally {
+      setSharingCard(false);
     }
   };
 
@@ -598,6 +622,12 @@ function RingtoneEditor({ audio, context, userId }: EditorProps) {
         cursor={null}
       />
 
+      <HumSearch source={audio.buffer} onPick={(time) => {
+        const start = Math.min(time, Math.max(0, duration - MIN_LENGTH));
+        setTrim({ start, end: Math.min(duration, start + length) });
+        setListenTime(start);
+        setActiveSection(null);
+      }} />
       <fieldset className="listen-trim">
         <legend>בחירת קטע לפי שמיעה</legend>
         <audio controls preload="metadata" src={audio.url} onTimeUpdate={(event) => setListenTime(event.currentTarget.currentTime)} />
@@ -834,6 +864,18 @@ function RingtoneEditor({ audio, context, userId }: EditorProps) {
           {sendingResult ? "מעביר את הקטע…" : "הפקת תווים מהצלצול"}
         </button>
         {handoffError && <p role="alert" className="error-message">העברת הקטע נכשלה. נסו שוב.</p>}
+        <div className="listen-trim">
+          <h3>כרטיס אישי לשיתוף</h3>
+          <p>קישור ציבורי עם נגן והורדה של הצלצול שבחרתם.</p>
+          <button type="button" className="secondary-button" disabled={!rendered || !userId || sharingCard} onClick={() => void publishCard()}>
+            {sharingCard ? "יוצר כרטיס…" : "יצירת קישור ציבורי"}
+          </button>
+          {!userId && <p>התחברו לחשבון כדי ליצור קישור.</p>}
+          {publicShare.key === renderKey && <div role="status">
+            <p>{publicShare.status}</p>
+            {publicShare.url && <><input aria-label="קישור לכרטיס" readOnly value={publicShare.url} onFocus={(event) => event.currentTarget.select()} /><a href={publicShare.url} target="_blank" rel="noreferrer">פתיחת הכרטיס</a></>}
+          </div>}
+        </div>
         <SaveButton
           state={saveState}
           onSave={() => {

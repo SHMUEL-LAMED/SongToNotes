@@ -32,3 +32,7 @@
 .assistant-bubble-tools { opacity: 1; }
 :where(button, a, input, textarea, select):focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .discovery-card, .quick-demo { transition: none; } }
+.public-music-card { max-width: 680px; margin-inline: auto; border-radius: 28px; padding: clamp(18px, 5vw, 40px); background: var(--surface); }
+.public-music-card .tool-intro { padding-block: 24px; }
+.listen-trim input { max-width: 100%; }
+.listen-trim a { display: inline-block; padding: 10px; }
