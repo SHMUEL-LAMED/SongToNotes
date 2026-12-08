@@ -1,0 +1,193 @@
+/* ==========================================================================
+   Polish — a final layer for a general audience
+   Loaded last. It only refines what is already there: overlays that read as
+   solid cards instead of washed-out glass, one consistent "new" badge, calmer
+   disabled states, a visible cue that a row scrolls sideways, room for the
+   floating buttons, friendlier touch targets on phones, and small comforts
+   (selection colour, focus rings, balanced headings, a back-to-top button).
+   ========================================================================== */
+
+/* ---- reading comfort ---- */
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+h1, h2, h3, .tool-card-title { text-wrap: balance; }
+p { text-wrap: pretty; }
+::selection { background: oklch(0.7 0.2 var(--brand-hue, 285) / 0.28); color: inherit; }
+
+/* One focus ring everywhere a keyboard user lands. */
+:where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand, oklch(0.62 0.24 285));
+  outline-offset: 2px;
+}
+
+/* Thin, quiet scrollbars that match the theme. */
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover { background-color: var(--text-muted); }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Buttons answer a press. */
+:where(.primary-button, .secondary-button, .icon-button, .chip, .route-start):active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* ---- overlays: solid, readable cards over a soft blur ---- */
+.dialog-overlay,
+.sheet-overlay,
+.preview-overlay {
+  background: rgba(22, 16, 48, 0.42);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+}
+:root[data-theme="dark"] .dialog-overlay,
+:root[data-theme="dark"] .sheet-overlay,
+:root[data-theme="dark"] .preview-overlay { background: rgba(3, 2, 10, 0.66); }
+
+.dialog,
+.sheet,
+.palette,
+.preview {
+  background:
+    linear-gradient(180deg, oklch(0.7 0.2 var(--brand-hue, 285) / 0.07), transparent 140px),
+    var(--surface-solid, #fff);
+  border-color: var(--line);
+}
+.dialog { padding: 28px; }
+@media (max-width: 519.98px) { .dialog { padding: 22px 18px; } }
+
+/* The sign-in invitation: a clear headline, airy perks, one obvious action. */
+.sign-in-dialog h2 { font-size: 23px; margin-top: 8px; }
+.sign-in-perks li { padding-block: 11px; }
+.sign-in-dialog .primary-button { border-radius: var(--r-2); font-size: 15.5px; }
+.sign-in-dialog .primary-button:focus-visible { outline-offset: 3px; }
+.sign-in-skip { background: transparent; border-color: transparent; color: var(--text-soft); box-shadow: none; }
+.sign-in-skip:hover { background: var(--surface-hover); color: var(--text); }
+.sign-in-note { text-align: center; }
+
+/* ---- the "new" badge: one look in the menu and on the cards ---- */
+.nav-badge,
+.home .tool-card-badge:not(.is-off) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 19px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: oklch(0.66 0.2 335 / 0.14);
+  color: oklch(0.5 0.2 335);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+:root[data-theme="dark"] .nav-badge,
+:root[data-theme="dark"] .home .tool-card-badge:not(.is-off) {
+  background: oklch(0.7 0.2 335 / 0.2);
+  color: oklch(0.85 0.12 335);
+}
+
+/* ---- tool cards ---- */
+.catalog-grid { gap: 14px; }
+.tool-card { height: 100%; align-content: start; }
+.tool-card-tagline { color: var(--text-soft); }
+
+/* A tool that is switched off reads as resting, not broken. */
+.tool-card.is-off {
+  opacity: 1;
+  background: var(--surface-sunken);
+  border-style: dashed;
+  box-shadow: none;
+}
+.tool-card.is-off .tool-card-icon { filter: grayscale(1); opacity: 0.55; box-shadow: none; }
+.tool-card.is-off .tool-card-title,
+.tool-card.is-off .tool-card-open { color: var(--text-muted); }
+.home .tool-card-badge.is-off {
+  min-height: 19px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* ---- the work routes row scrolls sideways: say so ---- */
+.routes-row {
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 56px), transparent);
+}
+.routes-row::-webkit-scrollbar { display: none; }
+:root[dir="ltr"] .routes-row,
+[dir="ltr"] .routes-row {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 56px), transparent);
+}
+
+/* ---- room for the floating buttons at the foot of every page ---- */
+.site-footer { padding-bottom: 88px; }
+@media (max-width: 719.98px) { .site-footer { padding-bottom: 32px; } }
+
+/* ---- phones: comfortable, aligned touch targets ---- */
+@media (max-width: 519.98px) {
+  .source-alternatives {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .source-alternatives .secondary-button {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+  .source-alternatives > :only-child { grid-column: 1 / -1; }
+  .primary-button, .secondary-button { min-height: 44px; }
+}
+
+/* ---- back to top ---- */
+.back-to-top {
+  position: fixed;
+  inset-inline-end: 26px;
+  bottom: 90px;
+  z-index: 74;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-solid, #fff);
+  color: var(--text);
+  box-shadow: var(--shadow-raised);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px) scale(0.9);
+  transition:
+    opacity var(--dur-3) var(--ease-out),
+    transform var(--dur-3) var(--ease-out),
+    visibility 0s linear var(--dur-3),
+    background var(--dur-2) var(--ease-out);
+}
+.back-to-top.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--dur-3) var(--ease-out),
+    transform var(--dur-3) var(--ease-out),
+    visibility 0s,
+    background var(--dur-2) var(--ease-out);
+}
+.back-to-top:hover { background: var(--brand-gradient, var(--accent)); color: #fff; border-color: transparent; }
+@media (max-width: 719.98px) {
+  .back-to-top {
+    inset-inline-end: 16px;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 16px);
+  }
+}
+@media print { .back-to-top { display: none; } }

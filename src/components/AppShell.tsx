@@ -1,3 +1,4 @@
+import { BackToTop } from "./BackToTop";
 import {
   ChevronLeft,
   Cloud,
@@ -423,6 +424,7 @@ export function AppShell({
           </button>
         </div>
       </aside>
+      <BackToTop />
       {overlay && <div className="sidebar-scrim" onClick={() => setNavOpen(false)} aria-hidden="true" />}
 
       <div className="main-column">
