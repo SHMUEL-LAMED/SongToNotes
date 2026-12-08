@@ -1,0 +1,34 @@
+/* A consistent, accessible discovery and conversation layer. */
+.home .hub-hero {
+  border-radius: 28px;
+  padding: clamp(20px, 4vw, 48px);
+  background: radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--brand-2) 12%, transparent), transparent 65%), var(--surface);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+}
+.home .hero-title { letter-spacing: -.045em; line-height: 1.15; }
+.discovery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; margin-block: 24px 38px; }
+.discovery-card { display: flex; align-items: center; gap: 14px; text-align: start; padding: 20px; background: var(--surface); color: var(--text); border: 1px solid color-mix(in srgb, var(--text) 16%, transparent); border-radius: 20px; font: inherit; cursor: pointer; }
+.discovery-card > span:nth-child(2) { flex: 1; min-width: 0; }
+.discovery-card strong, .discovery-card small { display: block; }
+.discovery-card small { margin-top: 5px; color: var(--text-muted); }
+.discovery-icon { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; border-radius: 15px; background: var(--accent-soft); color: var(--accent-text); }
+.discovery-card:hover:not(:disabled) { border-color: var(--accent-text); }
+.discovery-card:disabled { opacity: .5; cursor: not-allowed; }
+.quick-demo { width: 100%; min-height: 46px; margin-top: 12px; border-radius: 12px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.listen-trim { border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 16px; padding: 16px; margin-block: 18px; min-width: 0; }
+.listen-trim legend { font-weight: 600; padding-inline: 8px; }
+.listen-trim audio { display: block; width: 100%; }
+.listen-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.listen-actions button { flex: 1 1 150px; min-height: 44px; }
+.assistant-panel { background: var(--surface); }
+.assistant-panel::before { opacity: .15; }
+.assistant-head { background: var(--surface); border-bottom: 1px solid var(--assistant-card-line); padding-block: 16px; }
+.assistant-messages { gap: 22px; padding-inline: 20px; }
+.assistant-bubble.is-assistant { background: transparent; box-shadow: none; border-color: transparent; }
+.assistant-bubble.is-user { border-radius: 20px 20px 5px 20px; background: var(--accent-soft); color: var(--text); box-shadow: none; }
+.assistant-compose { background: var(--surface); border-radius: 24px; padding: 14px; border: 1px solid color-mix(in srgb, var(--text) 22%, transparent); box-shadow: 0 8px 24px #00000012; }
+.assistant-compose textarea { font-size: 16px; line-height: 1.6; }
+.assistant-suggestion { border-radius: 14px; min-height: 44px; }
+.assistant-bubble-tools { opacity: 1; }
+:where(button, a, input, textarea, select):focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .discovery-card, .quick-demo { transition: none; } }

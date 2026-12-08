@@ -20,6 +20,8 @@ import { ShareButton } from "../components/ShareButton";
 import { Transport } from "../components/Transport";
 import { Waveform } from "../components/Waveform";
 import { buildPeaks, formatTime, type TrimRange } from "../lib/audio";
+import { handOffTo } from "../lib/handoff";
+import { useOfferResult } from "../lib/currentFile";
 import { useAuth } from "../lib/auth";
 import {
   describeSeparationError,
@@ -348,6 +350,24 @@ function RingtoneEditor({ audio, context, userId }: EditorProps) {
     });
   };
 
+  useOfferResult(rendered, `${safeFilename(title)}-ringtone.wav`, () => buildFile()!);
+  const [handoffError, setHandoffError] = useState(false);
+  const [sendingResult, setSendingResult] = useState(false);
+  const [listenTime, setListenTime] = useState(0);
+
+  const sendToNotes = async () => {
+    const file = buildFile();
+    if (!file || sendingResult) return;
+    setSendingResult(true);
+    setHandoffError(false);
+    try {
+      await handOffTo("notes", file, file.name);
+    } catch {
+      setHandoffError(true);
+      setSendingResult(false);
+    }
+  };
+
   // The save button's state is kept with the cut it belongs to, so a
   // different cut is offered for saving again without any resetting.
   const [saved, setSaved] = useState<{ key: string; state: SaveState; message: string | null }>({
@@ -578,6 +598,23 @@ function RingtoneEditor({ audio, context, userId }: EditorProps) {
         cursor={null}
       />
 
+      <fieldset className="listen-trim">
+        <legend>בחירת קטע לפי שמיעה</legend>
+        <audio controls preload="metadata" src={audio.url} onTimeUpdate={(event) => setListenTime(event.currentTarget.currentTime)} />
+        <div className="listen-actions">
+          <button type="button" className="secondary-button" onClick={() => {
+            const start = Math.min(listenTime, Math.max(0, duration - MIN_LENGTH));
+            setTrim({ start, end: Math.min(duration, Math.max(range.end, start + MIN_LENGTH)) });
+            setActiveSection(null);
+          }}>כאן מתחיל הצלצול</button>
+          <button type="button" className="secondary-button" onClick={() => {
+            const end = Math.min(duration, Math.max(MIN_LENGTH, listenTime));
+            setTrim({ start: Math.min(range.start, Math.max(0, end - MIN_LENGTH)), end });
+            setActiveSection(null);
+          }}>כאן נגמר הצלצול</button>
+        </div>
+      </fieldset>
+
       <div className="trim-fields">
         <label>
           <span>התחלה</span>
@@ -793,6 +830,10 @@ function RingtoneEditor({ audio, context, userId }: EditorProps) {
             hint="לוואטסאפ, ל־AirDrop או לקבצים"
           />
         </div>
+        <button type="button" className="secondary-button" disabled={!rendered || sendingResult} onClick={() => void sendToNotes()}>
+          {sendingResult ? "מעביר את הקטע…" : "הפקת תווים מהצלצול"}
+        </button>
+        {handoffError && <p role="alert" className="error-message">העברת הקטע נכשלה. נסו שוב.</p>}
         <SaveButton
           state={saveState}
           onSave={() => {

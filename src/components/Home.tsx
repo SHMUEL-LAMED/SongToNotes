@@ -1,5 +1,8 @@
 import {
   ArrowLeft,
+  Scissors,
+  Music4,
+  Search,
   Check,
   ChevronLeft,
   Clock3,
@@ -157,6 +160,18 @@ export function Home({ onOpen, onOpenWork, disabledTools = NO_TOOLS, onFeedback,
           onOpenWork={onOpenWork}
         />
       )}
+
+      <section className="discovery-grid" aria-label="מה תרצו לעשות?">
+        {[{id:"ringtone", icon:Scissors, title:"יצירת צלצול", description:"בחרו קטע, ערכו והורידו"},
+          {id:"notes", icon:Music4, title:"הפקת תווים", description:"הפכו הקלטה לתווים ותרגלו נגינה"},
+          {id:"identify", icon:Search, title:"זיהוי מנגינה", description:"גלו מהו הקטע שאתם שומעים"}].map(({id,icon: Icon,title,description}) => (
+          <button key={id} type="button" disabled={disabledTools.includes(id)} className="discovery-card" onClick={() => onOpen(id)}>
+            <span className="discovery-icon"><Icon size={24} aria-hidden="true" /></span>
+            <span><strong>{title}</strong><small>{description}</small></span>
+            <ArrowLeft size={20} aria-hidden="true" />
+          </button>
+        ))}
+      </section>
 
       <ToolMosaic onOpen={onOpen} disabledTools={disabledTools} />
 

@@ -33,6 +33,7 @@ export function QuickStart({
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [demoLoading, setDemoLoading] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [sending, setSending] = useState<string | null>(null);
 
@@ -78,6 +79,20 @@ export function QuickStart({
     };
     // Once, when the home page opens.
   }, []);
+
+  const tryDemo = async () => {
+    setDemoLoading(true);
+    setError(null);
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}demo.wav`);
+      if (!response.ok) throw new Error("demo");
+      choose(new File([await response.blob()], "דוגמה.wav", { type: "audio/wav" }));
+    } catch {
+      setError("לא הצלחנו לטעון את הדוגמה. נסו שוב או בחרו קובץ.");
+    } finally {
+      setDemoLoading(false);
+    }
+  };
 
   const onDrop = (event: DragEvent) => {
     event.preventDefault();
@@ -210,6 +225,9 @@ export function QuickStart({
           }}
         />
       </label>
+      <button type="button" className="quick-demo" disabled={demoLoading} onClick={() => void tryDemo()}>
+        {demoLoading ? "טוען דוגמה…" : "נסו עכשיו עם קטע לדוגמה"}
+      </button>
       {error && (
         <p className="error-message" role="alert">
           {error}
