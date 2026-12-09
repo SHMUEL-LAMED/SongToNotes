@@ -42,6 +42,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { useInstallPrompt } from "../lib/install";
 import {
   useCallback,
   useDeferredValue,
@@ -184,6 +185,7 @@ function Card({
 }
 
 export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignInError, initialTab }: Props) {
+  const installer = useInstallPrompt();
   const { user, profile, updateName, signOut, signInWithGoogle } = useAuth();
   const { rules: creditRules, status: credits } = useCredits();
   const userId = user?.id ?? null;
@@ -596,6 +598,16 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
           {onOpenCredits && creditRules.enabled && (
             <button type="button" className="secondary-button me-credits-button" onClick={onOpenCredits}>
               <Zap size={16} /> {credits ? creditsLabel(balanceOf(credits)) : "קרדיטים"}
+            </button>
+          )}
+          {installer.available && (
+            <button
+              type="button"
+              className="secondary-button me-install-button"
+              onClick={() => void installer.install()}
+              title="נפתח בחלון משלו, עם סמל במסך הבית"
+            >
+              <Download size={16} /> התקנת האפליקציה
             </button>
           )}
           <button type="button" className="secondary-button" onClick={onHome}>

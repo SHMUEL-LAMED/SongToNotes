@@ -1,4 +1,5 @@
 import {
+  Download,
   ArrowLeft,
   Calendar,
   Flame,
@@ -13,6 +14,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { useInstallPrompt } from "../lib/install";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useAuth } from "../lib/auth";
 import { balanceOf, creditsLabel } from "../lib/credits";
@@ -47,6 +49,7 @@ const FOCUSABLE =
  * without leaving the tool; everything heavier lives on the page itself.
  */
 export function AccountDrawer({ open, onClose, onOpenWork, onOpenPage, onOpenAdmin, onOpenCredits, onSignInError }: Props) {
+  const installer = useInstallPrompt();
   const { user, profile, signOut, signInWithGoogle } = useAuth();
   const { rules, status: credits } = useCredits();
   const [works, setWorks] = useState<SavedWork[] | null>(null);
@@ -207,6 +210,19 @@ export function AccountDrawer({ open, onClose, onOpenWork, onOpenPage, onOpenAdm
             <span className="quick-item-text">
               <b>{credits ? creditsLabel(balanceOf(credits)) : user ? "הקרדיטים שלך" : `${rules.daily} קרדיטים חינם בכל יום`}</b>
               <small>{user ? "הקישור האישי והזמנת חברים" : "מתחברים ומקבלים, וחברים מביאים עוד"}</small>
+            </span>
+            <ArrowLeft size={15} aria-hidden="true" />
+          </button>
+        )}
+
+        {installer.available && (
+          <button type="button" className="quick-credits quick-install" onClick={() => void installer.install()}>
+            <span className="quick-credits-icon" aria-hidden="true">
+              <Download size={16} />
+            </span>
+            <span className="quick-item-text">
+              <b>התקנת האפליקציה</b>
+              <small>חלון משלה וסמל במסך הבית, בלי חנות אפליקציות</small>
             </span>
             <ArrowLeft size={15} aria-hidden="true" />
           </button>

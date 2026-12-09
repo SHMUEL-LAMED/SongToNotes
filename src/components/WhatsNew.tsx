@@ -9,7 +9,7 @@ const ITEMS = [
   { icon: UploadCloud, title: "גוררים שיר לכל מקום", text: "שחררו קובץ בכל עמוד ובחרו באיזה כלי לפתוח אותו.", keys: true },
   { icon: ClipboardPaste, title: "Ctrl+V מדביק שיר", text: "העתקתם קובץ שמע? הדביקו אותו ישר לאתר.", keys: true },
   { icon: Search, title: "הקישו / לחיפוש", text: "מכל עמוד, בלי עכבר: כלי, עבודה או פעולה.", keys: true },
-  { icon: Download, title: "אפליקציה במכשיר", text: "בדפדפנים שתומכים בכך: „התקנת האפליקציה” בתחתית התפריט.", keys: false },
+  { icon: Download, title: "אפליקציה במכשיר", text: "בדפדפנים שתומכים בכך: „התקנת האפליקציה” באזור האישי.", keys: false },
 ];
 
 function touchOnly() {

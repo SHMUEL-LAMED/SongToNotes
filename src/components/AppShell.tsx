@@ -19,11 +19,9 @@ import {
   UserRound,
   X,
   Zap,
-  Download,
 } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type PropsWithChildren, type ReactNode } from "react";
 import { useAuth } from "../lib/auth";
-import { useInstallPrompt } from "../lib/install";
 import { useFavorites } from "../lib/prefs";
 import { useRail } from "../lib/rail";
 import type { ThemePreference } from "../lib/theme";
@@ -113,7 +111,6 @@ export function AppShell({
   const [scrolled, setScrolled] = useState(() => window.scrollY > 8);
   const desktop = useMediaQuery(DESKTOP_QUERY, true);
   const phone = useMediaQuery(PHONE_QUERY);
-  const installer = useInstallPrompt();
   const [railChoice, setRail] = useRail();
   // The rail is a desktop thing; the drawer and the sheet are always full.
   const rail = desktop && railChoice;
@@ -425,17 +422,6 @@ export function AppShell({
           <button type="button" className="icon-button share-site-button" onClick={closeThen(onOpenShare)} aria-label="שיתוף האתר" title="שיתוף האתר עם חברים">
             <Share2 size={18} />
           </button>
-          {installer.available && (
-            <button
-              type="button"
-              className="install-app-button"
-              onClick={() => void installer.install()}
-              title="התקנת האתר כאפליקציה: נפתח בחלון משלו, עם סמל במסך הבית, וחלק מהכלים עובדים גם בלי רשת"
-            >
-              <Download size={16} aria-hidden="true" />
-              <span>התקנת האפליקציה</span>
-            </button>
-          )}
         </div>
       </aside>
       <BackToTop />
