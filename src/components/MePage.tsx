@@ -1072,7 +1072,6 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
               <p className="admin-empty">עדיין אין קבצים.</p>
             )}
           </Card>
-          <Card title="העלאה לדרייב" icon={<Cloud size={17}/>} hint="בחר כל קובץ מהמכשיר"><input type="file" aria-label="בחירת קובץ לדרייב" onChange={event => { const file = event.currentTarget.files?.[0]; if (file) uploadToDrive(file, file.name, file.type); event.currentTarget.value = ""; }}/></Card>
           <Card title="איפה הקבצים" icon={<Cloud size={17} />}>
             <ul className="admin-facts">
               <li><span>בענן, בתיקייה פרטית שלך</span><b>{cloud.count} <small><bdi dir="ltr">{formatBytes(cloud.bytes)}</bdi></small></b></li>
