@@ -258,6 +258,24 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
     return () => window.clearTimeout(timer);
   }, [load]);
 
+  // A read that failed is tried again by itself: up to three times, a little
+  // further apart each time, and whenever the connection comes back.
+  const retriesRef = useRef(0);
+  useEffect(() => {
+    if (!failed) return;
+    const timer = retriesRef.current < 3
+      ? window.setTimeout(() => {
+          retriesRef.current += 1;
+          load();
+        }, 4000 * (retriesRef.current + 1))
+      : 0;
+    window.addEventListener("online", load);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("online", load);
+    };
+  }, [failed, load]);
+
   useEffect(() => {
     if (tab !== "links" || !userId) return;
     const timer = window.setTimeout(() => {

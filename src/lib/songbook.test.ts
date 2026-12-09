@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { clearSongbookDraft, foldChordLines, peekSongbookDraft, setSongbookDraft, takeSongbookDraft, isChordLine, isChordToken, parseChordSymbol, parseSong, songChords, songToText, transposeChord, transposeSong } from "./songbook";
+import { clearSongbookDraft, readSongbookWip, writeSongbookWip, foldChordLines, peekSongbookDraft, setSongbookDraft, takeSongbookDraft, isChordLine, isChordToken, parseChordSymbol, parseSong, songChords, songToText, transposeChord, transposeSong } from "./songbook";
 
 describe("songbook text", () => {
   it("recognises chord lines and folds them into brackets", () => {
@@ -75,6 +75,25 @@ describe("songbook draft", () => {
     setSongbookDraft({ title: "", body: "[C]" });
     expect(takeSongbookDraft()?.body).toBe("[C]");
     expect(takeSongbookDraft()).toBeNull();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("songbook work in progress", () => {
+  it("is kept as typed, read back whole, and dropped when the page is emptied", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+      removeItem: (key: string) => void store.delete(key),
+    });
+    expect(readSongbookWip()).toBeNull();
+    writeSongbookWip({ title: "ניגון", body: "[Am] שורה", transpose: 2 });
+    expect(readSongbookWip()).toEqual({ title: "ניגון", body: "[Am] שורה", transpose: 2 });
+    writeSongbookWip({ title: "ניגון", body: "   ", transpose: 0 });
+    expect(readSongbookWip()).toBeNull();
+    store.set("musictools.songbook.wip.v1", "{broken");
+    expect(readSongbookWip()).toBeNull();
     vi.unstubAllGlobals();
   });
 });
