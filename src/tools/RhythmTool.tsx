@@ -388,7 +388,7 @@ export function RhythmTool({ initial = null }: Props) {
           </div>
         </div>
 
-        <div className="rhythm-pattern" aria-label="התבנית">
+        <div className="rhythm-pattern" role="group" aria-label="התבנית">
           {pattern.steps.split("").map((step, index) => (
             <span key={index} className={`rhythm-step ${step === "1" ? "is-hit" : ""} ${index % 4 === 0 ? "is-beat" : ""} ${busy && Math.floor(index / 4) === beat ? "is-now" : ""}`} aria-hidden="true" />
           ))}

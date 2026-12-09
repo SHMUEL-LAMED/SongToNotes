@@ -112,7 +112,7 @@
   border: 1px solid var(--line);
 }
 
-.songcard-size-hint { font-weight: 500; font-size: 11.5px; opacity: 0.75; margin-inline-start: 4px; }
+.songcard-size-hint { font-weight: 500; font-size: 11.5px; opacity: 0.9; margin-inline-start: 4px; }
 
 .songcard-swatch {
   width: 18px;

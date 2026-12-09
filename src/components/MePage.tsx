@@ -61,6 +61,7 @@ import { analyticsEnabled, setAnalyticsEnabled } from "../lib/analytics";
 import { useAuth } from "../lib/auth";
 import { balanceOf, creditsLabel } from "../lib/credits";
 import { useCredits } from "../lib/creditsContext";
+import { swipeIgnored, swipeStep } from "../lib/swipe";
 import { canShareFiles, downloadFile, shareFile } from "../lib/export";
 import { clearFiles, type StoredFileInfo } from "../lib/fileStore";
 import {
@@ -234,6 +235,8 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
     canShareFiles(new File([new Uint8Array(1)], "probe.wav", { type: "audio/wav" })),
   );
   const reloadRef = useRef(0);
+  // Swiping sideways on a phone moves between the tabs.
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
 
   const load = useCallback(() => {
     const token = (reloadRef.current += 1);
@@ -598,7 +601,25 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
   /* ---------------------------------------------------------- the page */
 
   return (
-    <div className="me-full" style={{ "--accent-hue": 292 } as CSSProperties}>
+    <div
+      className="me-full"
+      style={{ "--accent-hue": 292 } as CSSProperties}
+      onTouchStart={(event) => {
+        const touch = event.touches[0];
+        swipeRef.current = touch && event.touches.length === 1 && !swipeIgnored(event.target) ? { x: touch.clientX, y: touch.clientY } : null;
+      }}
+      onTouchEnd={(event) => {
+        const start = swipeRef.current;
+        swipeRef.current = null;
+        const touch = event.changedTouches[0];
+        if (!start || !touch || preview) return;
+        const step = swipeStep(touch.clientX - start.x, touch.clientY - start.y, document.dir !== "ltr");
+        if (!step) return;
+        const index = TABS.findIndex((item) => item.id === tab);
+        const next = TABS[index + step];
+        if (next) setTab(next.id);
+      }}
+    >
       <header className="me-hero">
         <div className="me-identity">
           {profile?.avatar_url ? (
