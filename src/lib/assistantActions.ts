@@ -92,7 +92,7 @@ export const TOOL_IDS = [
   "notes", "ringtone", "convert", "video", "vocals", "speed", "metronome", "tuner", "piano",
   "rhythm", "mixer", "ear", "lyrics", "transcript", "chords", "songbook", "tts", "identify", "analyze",
   "beats", "theory", "progressions", "changes",
-  "recorder", "denoise", "joiner", "melody", "visualizer", "voice", "songcard", "drumkit", "setlist", "speechsong",
+  "recorder", "denoise", "joiner", "melody", "visualizer", "voice", "songcard", "drumkit", "speechsong",
 ].filter((id) => findTool(id) !== null);
 
 const LANGUAGE = "auto|he|en|ar|ru|fr|es|de|it|pt|yi|tr|uk|zh|ja|ko|hi|nl|pl";
@@ -219,13 +219,6 @@ export const ACTIONS: ActionSpec[] = [
   define("drumkit", "write", "drumkit.set", "הגדרות התופים", "ערכת צליל (acoustic|electronic|808) ועוצמה (0..100), ומטרונום בקצב (40..240).", ["kit?:acoustic|electronic|808", "volume?:number", "bpm?:number", "click?:boolean"]),
   define("drumkit", "write", "drumkit.export", "הורדת הלולאה", "מוריד את מה שהוקלט כקובץ WAV."),
 
-  // ---- setlist ----
-  define("setlist", "read", "setlist.read", "הסט־ליסט", "שם הסט, השירים לפי הסדר (שם, סולם, קצב, משך) והמשך הכולל."),
-  define("setlist", "write", "setlist.add", "הוספת שיר לסט", "מוסיף שיר לסוף הרשימה.", ["title", "key?", "bpm?:number", ["minutes?:number", "משך בדקות"], "notes?"]),
-  define("setlist", "write", "setlist.remove", "הסרת שיר מהסט", "מסיר שיר לפי מספרו ברשימה (מ־1).", ["index:number"]),
-  define("setlist", "write", "setlist.rename", "שם הסט", "משנה את שם הסט.", ["name"]),
-  define("setlist", "write", "setlist.stage", "מצב במה", "פותח או סוגר את מצב הבמה במסך מלא.", ["on:boolean"]),
-  define("setlist", "write", "setlist.print", "הדפסת הסט", "פותח את חלון ההדפסה עם הרשימה."),
 
   // ---- theory explorer ----
   define("theory", "write", "theory.set", "סולם בסייר התאוריה", "בוחר טוניקה (C, D♭, D, E♭, E, F, F♯, G, A♭, A, B♭, B), סולם או מודוס, משולשים או ספטאקורדים ותצוגה.", [["root?", "שם התו, למשל C או F♯"], "scale?:major|minor|dorian|phrygian|lydian|mixolydian|locrian|harmonicMinor|melodicMinor|majorPentatonic|minorPentatonic|blues", "sevenths?:boolean", "view?:piano|guitar"]),

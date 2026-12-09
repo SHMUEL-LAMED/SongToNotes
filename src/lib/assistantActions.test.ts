@@ -244,6 +244,5 @@ describe("what the model meant", () => {
     const text = describeTools();
     expect(text).toContain("(metronome)");
     expect(text).toContain("(recorder)");
-    expect(text).toContain("(setlist)");
   });
 });

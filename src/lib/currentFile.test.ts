@@ -43,7 +43,6 @@ describe("receivingTools", () => {
     expect(ids).not.toContain("speed");
     // Tools with nothing to do with a song are not offered.
     expect(ids).not.toContain("metronome");
-    expect(ids).not.toContain("setlist");
   });
 
   it("leaves out tools the site has switched off", () => {

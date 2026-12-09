@@ -76,7 +76,6 @@ const VisualizerTool = lazy(() => import("./tools/VisualizerTool").then((module)
 const VoiceTool = lazy(() => import("./tools/VoiceTool").then((module) => ({ default: module.VoiceTool })));
 const SongCardTool = lazy(() => import("./tools/SongCardTool").then((module) => ({ default: module.SongCardTool })));
 const DrumKitTool = lazy(() => import("./tools/DrumKitTool").then((module) => ({ default: module.DrumKitTool })));
-const SetlistTool = lazy(() => import("./tools/SetlistTool").then((module) => ({ default: module.SetlistTool })));
 const SpeechSongTool = lazy(() => import("./tools/SpeechSongTool").then((module) => ({ default: module.SpeechSongTool })));
 
 // The transcriber pulls in the engraver and, through it, the biggest slice of
@@ -729,7 +728,6 @@ function WorkspaceApp() {
               {shown === "voice" && <VoiceTool />}
               {shown === "songcard" && <SongCardTool />}
               {shown === "drumkit" && <DrumKitTool />}
-              {shown === "setlist" && <SetlistTool onOpenWork={openWork} />}
               {shown === "speechsong" && <SpeechSongTool />}
             </Suspense>
           </ToolFrame>

@@ -1,6 +1,6 @@
 import type { TourStep } from "./types";
 
-/** Tours of the words and sharing tools: songbook, video and card, setlist, transcript, lyrics and speech. */
+/** Tours of the words and sharing tools: songbook, video and card, transcript, lyrics and speech. */
 export const WORDS_TOURS: Record<string, TourStep[]> = {
   songbook: [
     {
@@ -143,58 +143,6 @@ export const WORDS_TOURS: Record<string, TourStep[]> = {
       target: ".songcard-send",
       title: "שליחת קישור",
       text: "שולחים בוואטסאפ, בטלגרם ועוד טקסט עם פרטי השיר והקישור, או מעתיקים אותו. את התמונה מצרפים מההורדה.",
-    },
-  ],
-
-  setlist: [
-    {
-      target: '[data-tour="setlist-sets"]',
-      title: "הסטים",
-      text: "אפשר להחזיק כמה סטים: בוחרים סט מהרשימה, ובכפתורים שלידה יוצרים סט חדש, משכפלים או מוחקים.",
-    },
-    {
-      target: ".setlist-manage",
-      title: "שם, שעה ויעד",
-      text: "נותנים לסט שם, שעת התחלה ויעד בדקות. הכול נשמר בדפדפן מיד, גם בלי חיבור.",
-    },
-    {
-      target: ".setlist-summary",
-      title: "משך הסט",
-      text: "כאן רואים את משך הסט, כמה שירים והפסקות, שעת סיום משוערת, והאם הסט ארוך או קצר מהיעד.",
-    },
-    {
-      target: ".setlist-add",
-      title: "הוספת שיר",
-      text: "ממלאים שם, סולם, BPM, משך והערות ולוחצים „הוסף שיר”. „הוסף הפסקה” מכניס הפסקה לסט.",
-    },
-    {
-      target: '[data-tour="setlist-import"]',
-      title: "ייבוא מהשירון",
-      text: "„ייבוא מהשירון” מוסיף שירים ששמרתם בשירון, עם המילים והאקורדים שלהם לבמה.",
-    },
-    {
-      target: ".setlist-list",
-      title: "סדר השירים",
-      text: "גוררים שיר בידית או בחיצים כדי לשנות את הסדר, ומתקנים פרטים במקום. ליד כל שיר רואים מתי הוא מתחיל.",
-    },
-    {
-      target: ".setlist-stage-button",
-      title: "מצב במה",
-      text: "„מצב במה” ממלא את המסך בשיר הנוכחי ובשיר הבא, ושומר על המסך דולק. „הקודם” ו„הבא” מדפדפים.",
-    },
-    {
-      target: ".setlist-stage-toggles",
-      title: "על הבמה",
-      text: "במצב במה אפשר להפעיל פעימה בקצב, קליק, „מילים ואקורדים” משיר מהשירון, ושעון סט שמראה אם מאחרים.",
-    },
-    {
-      title: "מקשים ודוושה",
-      text: "במצב במה חצים, Page Up/Down ורווח מדפדפים בין השירים — גם מדוושת דפדוף. Home ו־End קופצים להתחלה ולסוף.",
-    },
-    {
-      target: ".setlist-actions",
-      title: "הדפסה ושליחה",
-      text: "מדפיסים את הסט, מעתיקים אותו כטקסט, או שולחים בוואטסאפ ללהקה.",
     },
   ],
 

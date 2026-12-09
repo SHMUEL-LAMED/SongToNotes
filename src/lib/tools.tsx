@@ -16,7 +16,6 @@ import {
   Grid3x3,
   Guitar,
   Layers,
-  ListMusic,
   MessageCircleHeart,
   Mic2,
   Music4,
@@ -202,19 +201,6 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["תופים", "מערכת תופים", "נגינה", "מגע", "לופ", "הקלטה"],
     badge: "חדש",
     related: ["beats", "pads", "rhythm"],
-  },
-  {
-    id: "setlist",
-    title: "סט־ליסט להופעה",
-    tagline: "רשימת השירים של הערב",
-    description:
-      "בונים רשימת שירים להופעה — מהשירון או ידנית — עם סולם, קצב ומשך, רואים כמה זמן הסט, ועוברים בין השירים על הבמה במסך מלא.",
-    icon: ListMusic,
-    hue: 210,
-    category: "practice",
-    tags: ["סט ליסט", "הופעה", "רשימת שירים", "במה", "להקה", "שירון"],
-    badge: "חדש",
-    related: ["songbook", "metronome", "songcard"],
   },
   {
     id: "pads",
@@ -596,7 +582,7 @@ export const MENU_GROUPS: { id: string; label: string; tools: string[] }[] = [
   { id: "edit", label: "עריכת שמע", tools: ["vocals", "ringtone", "speed", "convert", "denoise", "voice", "video"] },
   { id: "create", label: "יצירה והפקה", tools: ["mixer", "beats", "progressions", "songbook", "visualizer"] },
   { id: "words", label: "דיבור ומילים", tools: ["transcript", "speechsong", "tts"] },
-  { id: "practice", label: "תרגול ונגינה", tools: ["tuner", "metronome", "piano", "ear", "rhythm", "theory", "setlist"] },
+  { id: "practice", label: "תרגול ונגינה", tools: ["tuner", "metronome", "piano", "ear", "rhythm", "theory"] },
 ];
 
 /** The menu group a tool sits in (a tab: its family's), for the location shown above the page. */

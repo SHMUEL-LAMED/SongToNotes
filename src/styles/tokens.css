@@ -332,10 +332,10 @@
    deck that sets its own hue. The legacy instrument classes are listed
    until every tool renders <Deck>. `.beat-steps` (a row of the drum grid)
    only takes the tokens; the plate is drawn on the grid around it. */
-:root :is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle, .setlist-stage),
-:root :is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle, .setlist-stage) [style*="--accent-hue"],
-:root[data-theme] :is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle, .setlist-stage),
-:root[data-theme] :is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle, .setlist-stage) [style*="--accent-hue"] {
+:root :is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle),
+:root :is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle) [style*="--accent-hue"],
+:root[data-theme] :is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle),
+:root[data-theme] :is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle) [style*="--accent-hue"] {
   --bg: var(--deck-bg);
   --surface: var(--deck-2);
   --surface-2: var(--deck-2);
