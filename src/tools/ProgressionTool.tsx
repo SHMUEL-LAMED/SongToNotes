@@ -1,5 +1,6 @@
 import { uploadToDrive } from "../lib/driveUpload";
-import { Dices, Download, NotebookPen, Pause, Play, RefreshCw, Timer } from "lucide-react";
+import { Dices, Download, NotebookPen, Pause, Play, Redo2, RefreshCw, Timer, Undo2 } from "lucide-react";
+import { useUndoable, useUndoKeys } from "../lib/undo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { downloadFile, notesToMidi } from "../lib/export";
 import {
@@ -79,7 +80,9 @@ export function ProgressionTool() {
   const [initial] = useState(readStored);
   const [key, setKey] = useState(initial.key);
   const [moodId, setMoodId] = useState(initial.mood);
-  const [tokens, setTokens] = useState(initial.tokens);
+  // A progression that got replaced by "new" can be brought back (Ctrl+Z).
+  const { value: tokens, set: setTokens, undo, redo, canUndo, canRedo } = useUndoable(initial.tokens);
+  useUndoKeys(undo, redo);
   const [sevenths, setSevenths] = useState(initial.sevenths);
   const [bpm, setBpm] = useState(initial.bpm);
   const [beats, setBeats] = useState(initial.beats);
@@ -157,7 +160,7 @@ export function ProgressionTool() {
       setTokens(generateTokens(nextMood));
       setSwapping(null);
     },
-    [mood],
+    [mood, setTokens],
   );
 
   // A new mood brings the chord colour that suits it; a new progression in
@@ -265,6 +268,14 @@ export function ProgressionTool() {
         <button type="button" className="primary-button" onClick={() => generate()}>
           <Dices size={17} /> מהלך חדש
         </button>
+        <button type="button" className="secondary-button" onClick={undo} disabled={!canUndo} title="המהלך הקודם (Ctrl+Z)">
+          <Undo2 size={16} /> הקודם
+        </button>
+        {canRedo && (
+          <button type="button" className="secondary-button" onClick={redo} title="חזרה (Ctrl+Y)">
+            <Redo2 size={16} /> חזרה
+          </button>
+        )}
         <label className="checkbox-field">
           <input type="checkbox" checked={sevenths} onChange={(event) => setSevenths(event.target.checked)} />
           <span>אקורדי ספטימה</span>

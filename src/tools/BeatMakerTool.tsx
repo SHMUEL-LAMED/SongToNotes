@@ -4,6 +4,8 @@ import {
   Dices,
   Download,
   Eraser,
+  Redo2,
+  Undo2,
   Layers,
   LoaderCircle,
   Minus,
@@ -16,6 +18,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useUndoable, useUndoKeys } from "../lib/undo";
 import {
   BeatPlayer,
   PRESETS,
@@ -126,7 +129,9 @@ function parseSteps(text: string) {
  */
 export function BeatMakerTool() {
   const [initial] = useState(readStored);
-  const [pattern, setPattern] = useState<Pattern>(initial.pattern);
+  // Every change to the grid can be taken back (Ctrl+Z) and redone (Ctrl+Y).
+  const { value: pattern, set: setPattern, undo, redo, canUndo, canRedo } = useUndoable<Pattern>(initial.pattern);
+  useUndoKeys(undo, redo);
   const [bpm, setBpm] = useState(initial.bpm);
   const [swing, setSwing] = useState(initial.swing);
   const [volume, setVolume] = useState(initial.volume);
@@ -419,6 +424,12 @@ export function BeatMakerTool() {
           </button>
           <button type="button" onClick={() => setPattern(emptyPattern())}>
             <Eraser size={14} /> ניקוי
+          </button>
+          <button type="button" onClick={undo} disabled={!canUndo} title="ביטול (Ctrl+Z)">
+            <Undo2 size={14} /> ביטול
+          </button>
+          <button type="button" onClick={redo} disabled={!canRedo} title="חזרה (Ctrl+Y)">
+            <Redo2 size={14} /> חזרה
           </button>
         </div>
       </div>
