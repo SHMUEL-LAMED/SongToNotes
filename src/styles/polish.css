@@ -286,3 +286,98 @@ p { text-wrap: pretty; }
 .global-drop-action-text b { font-size: 14px; font-weight: 600; }
 .global-drop-action-text small { font-size: 12px; color: var(--text-muted); }
 @media (prefers-reduced-motion: reduce) { .global-drop-frame { transition: none; } }
+
+/* ---- install as an app ---- */
+.sidebar-foot { flex-wrap: wrap; }
+.install-app-button {
+  order: -1;
+  flex: 1 0 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  margin-bottom: 6px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-2);
+  background: var(--brand-gradient, var(--accent));
+  color: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 22px -12px oklch(0.55 0.24 var(--brand-hue, 285) / 0.8);
+  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.install-app-button:hover { transform: translateY(-1px); box-shadow: 0 12px 28px -12px oklch(0.55 0.24 var(--brand-hue, 285) / 0.9); }
+.app[data-rail="true"] .install-app-button { flex: none; width: 40px; height: 40px; min-height: 0; padding: 0; margin: 0; border-radius: 12px; }
+.app[data-rail="true"] .install-app-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- what's new: a small card, once ---- */
+.whats-new {
+  position: fixed;
+  inset-inline-start: calc(var(--sidebar-w) + 24px);
+  bottom: 24px;
+  z-index: 76;
+  width: min(340px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background:
+    linear-gradient(180deg, oklch(0.7 0.2 var(--brand-hue, 285) / 0.1), transparent 120px),
+    var(--surface-solid, #fff);
+  color: var(--text);
+  box-shadow: var(--shadow-overlay);
+  animation: rise var(--dur-4) var(--ease-out) both;
+}
+.app[data-rail="true"] ~ .whats-new,
+:root:has(.app[data-rail="true"]) .whats-new { inset-inline-start: calc(var(--rail-w) + 24px); }
+@media (max-width: 1119.98px) { .whats-new { inset-inline-start: 16px; } }
+@media (max-width: 719.98px) {
+  .whats-new {
+    inset-inline: 12px;
+    width: auto;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 12px);
+  }
+}
+.whats-new-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.whats-new-head h2 { flex: 1; margin: 0; font-size: 16px; font-weight: 700; }
+.whats-new-badge {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--brand-gradient, var(--accent));
+  color: #fff;
+}
+.whats-new-close { width: 32px; height: 32px; min-height: 32px; }
+.whats-new ul { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.whats-new li { display: flex; align-items: flex-start; gap: 10px; }
+.whats-new li > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.whats-new li b { font-size: 13.5px; font-weight: 600; }
+.whats-new li small { font-size: 12.5px; line-height: 1.45; color: var(--text-muted); }
+.whats-new-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: oklch(0.65 0.2 var(--brand-hue, 285) / 0.12);
+  color: oklch(0.55 0.22 var(--brand-hue, 285));
+}
+:root[data-theme="dark"] .whats-new-icon { color: oklch(0.8 0.14 var(--brand-hue, 285)); }
+.whats-new-ok {
+  width: 100%;
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--r-2);
+  background: var(--brand-gradient, var(--accent));
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media print { .whats-new { display: none; } }
