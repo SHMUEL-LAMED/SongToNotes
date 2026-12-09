@@ -42,6 +42,7 @@
   --accent-soft: #ffffff16;
   position: relative;
   isolation: isolate;
+  overflow: clip; /* decorative rings must not create an internal scroll container */
   align-items: center;
   padding: clamp(24px, 4vw, 52px);
   gap: clamp(24px, 4vw, 56px);
