@@ -11,7 +11,7 @@ export function SiteFooter({ onOpen, onFeedback }: { onOpen: (route: string) => 
       <div className="site-footer-top">
         <button type="button" className="brand brand-button" onClick={() => onOpen("home")} aria-label="לדף הבית">
           <span className="brand-mark is-mono">
-            <LogoGlyph />
+            <LogoGlyph mono />
           </span>
           <span className="brand-text">
             <strong>כלי מוזיקה</strong>
