@@ -30,7 +30,7 @@
   --surface-hover: rgba(90, 60, 180, 0.07);
   --text: #16132a;
   --text-soft: #46415e;
-  --text-muted: #736d8c;
+  --text-muted: #655f7e;
   --line: rgba(70, 50, 140, 0.11);
   --line-strong: rgba(70, 50, 140, 0.2);
   --glass-edge: rgba(255, 255, 255, 0.85);
@@ -56,7 +56,7 @@
   --surface-hover: rgba(255, 255, 255, 0.07);
   --text: #f4f2ff;
   --text-soft: #c4bfdc;
-  --text-muted: #8e88aa;
+  --text-muted: #a6a0c2;
   --line: rgba(200, 185, 255, 0.1);
   --line-strong: rgba(200, 185, 255, 0.2);
   --glass-edge: rgba(255, 255, 255, 0.08);

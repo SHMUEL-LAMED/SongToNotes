@@ -502,11 +502,11 @@
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
-  color: #7d7c77;
+  color: #5f5e59;
   pointer-events: none;
   direction: ltr;
 }
-.piano-keys .piano-key.black .piano-key-name { color: rgba(255, 255, 255, 0.5); }
+.piano-keys .piano-key.black .piano-key-name { color: rgba(255, 255, 255, 0.72); }
 .piano-keys .piano-key-name small { font-size: 9px; opacity: 0.8; }
 .piano-stage .piano-lesson-canvas { border-radius: var(--r-2) var(--r-2) 0 0; background: #0b0b0d; }
 

@@ -464,3 +464,8 @@ p { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   .loading-ring { animation-duration: 3s; }
 }
+
+/* Text buttons are easy to hit with a finger, not only with a mouse. */
+@media (pointer: coarse) {
+  .link-button { min-height: 36px; padding-block: 6px; display: inline-flex; align-items: center; }
+}
