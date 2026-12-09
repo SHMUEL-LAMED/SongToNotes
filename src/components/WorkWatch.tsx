@@ -28,8 +28,13 @@ export function WorkWatch() {
   useEffect(() => {
     const s = state.current;
 
+    // The installed app's icon carries a dot while a finished job waits.
+    const badge = navigator as Navigator & { setAppBadge?: () => Promise<void>; clearAppBadge?: () => Promise<void> };
     const restore = () => {
-      if (s.ours && document.title === s.ours) document.title = s.base;
+      if (s.ours && document.title === s.ours) {
+        document.title = s.base;
+        void badge.clearAppBadge?.().catch(() => undefined);
+      }
       s.ours = "";
     };
 
@@ -86,6 +91,7 @@ export function WorkWatch() {
         s.startedAt = 0;
         if (long && document.hidden) {
           setTitle(doneTitle(s.ours ? s.base : document.title));
+          void badge.setAppBadge?.().catch(() => undefined);
           notifyDone();
           return;
         }

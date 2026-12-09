@@ -1,5 +1,6 @@
 import { Mic, MicOff, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useWakeLock } from "../lib/wakeLock";
 import { SaveButton } from "../components/SaveButton";
 import { centsOff, detectPitch, frequencyToMidi, midiToFrequency } from "../lib/dsp";
 import { hebrewNoteName, scientificName } from "../lib/key";
@@ -78,6 +79,7 @@ export function TunerTool({ initial = null }: Props) {
   const [presetId, setPresetId] = useState(restored.presetId);
   const [referenceA4, setReferenceA4] = useState(restored.referenceA4);
   const [listening, setListening] = useState(false);
+  useWakeLock(listening);
   // Waiting for the browser to hand over the microphone (the permission
   // prompt can sit open for a while); the button already offers to cancel.
   const [starting, setStarting] = useState(false);

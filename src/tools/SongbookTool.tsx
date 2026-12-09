@@ -1,6 +1,7 @@
 import { uploadToDrive } from "../lib/driveUpload";
 import { ChevronDown, ChevronUp, Copy, Check, Download, FolderOpen, Languages, Minus, Pause, Play, Plus, Printer, Type, Wand2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useWakeLock } from "../lib/wakeLock";
 import { ChordDiagram } from "../components/ChordDiagram";
 import { CreditCost } from "../components/CreditCost";
 import { ExplainSong } from "../components/ExplainSong";
@@ -65,6 +66,7 @@ export function SongbookTool({ initial = null }: Props) {
   const [beatsPerLine, setBeatsPerLine] = useState(8);
   const [clickOn, setClickOn] = useState(false);
   const [currentLine, setCurrentLine] = useState(-1);
+  useWakeLock(scrolling || (!editing && body.trim().length > 0));
   // A translation and transliteration under every sung line, for the text it was made for.
   const [gloss, setGloss] = useState<{ source: string; items: LyricGloss[] } | null>(null);
   const [glossShown, setGlossShown] = useState(true);
