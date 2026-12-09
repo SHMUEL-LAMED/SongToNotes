@@ -116,6 +116,16 @@ export function GlobalDrop({ current, disabledTools = [] }: { current: string | 
     window.addEventListener("dragend", reset);
     window.addEventListener("blur", reset);
     window.addEventListener("paste", onPaste);
+
+    // The installed app is offered in the computer's "Open with" menu for
+    // audio and video files; a file opened that way arrives here.
+    type LaunchParams = { files?: { getFile: () => Promise<File> }[] };
+    const launch = (window as Window & { launchQueue?: { setConsumer: (consumer: (params: LaunchParams) => void) => void } }).launchQueue;
+    launch?.setConsumer((params) => {
+      const handle = params.files?.[0];
+      if (handle) void handle.getFile().then(take, () => setError("לא הצלחנו לפתוח את הקובץ."));
+    });
+
     return () => {
       window.removeEventListener("dragenter", onEnter);
       window.removeEventListener("dragover", onOver);
