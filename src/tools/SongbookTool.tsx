@@ -1,3 +1,4 @@
+import { LoadingLine } from "../components/LoadingLine";
 import { uploadToDrive } from "../lib/driveUpload";
 import { ChevronDown, ChevronUp, Copy, Check, Download, FolderOpen, Languages, Minus, Pause, Play, Plus, Printer, Type, Wand2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -376,7 +377,7 @@ export function SongbookTool({ initial = null }: Props) {
 
         {showSongs && (
           <div className="songbook-list" role="list">
-            {songs === null && <p className="table-footnote">טוען…</p>}
+            {songs === null && <LoadingLine text="טוען את השירים שלך…" />}
             {songs && songs.length === 0 && <p className="table-footnote">עדיין אין שירים שמורים. כתוב שיר ולחץ "שמור".</p>}
             {songs?.map((song) => (
               <button key={song.id} type="button" role="listitem" className="chip-toggle" onClick={() => openSong(song)}>

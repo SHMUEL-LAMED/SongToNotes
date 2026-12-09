@@ -2,7 +2,7 @@ import { DriveUploadPanel } from "./components/DriveUploadPanel";
 import { CircleSlash, Info, Keyboard, MessageSquareText, Palette, PowerOff, Route as RouteIcon, Share2, Sparkles, UserRound, Wrench, House, Zap } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { AccountDrawer } from "./components/AccountDrawer";
-import { AiAssistant } from "./components/AiAssistant";
+import { AssistantLauncher } from "./components/AssistantLauncher";
 import { AppNotices } from "./components/AppNotices";
 import { AppShell } from "./components/AppShell";
 import { AppearanceDialog } from "./components/AppearanceDialog";
@@ -20,10 +20,10 @@ import { GlobalDrop } from "./components/GlobalDrop";
 import { SignInPrompt } from "./components/SignInPrompt";
 import { SiteFooter } from "./components/SiteFooter";
 import { ToolPromo } from "./components/ToolPromo";
-import { Tour } from "./components/Tour";
 import { ToolFrame } from "./components/ToolFrame";
 import { FeedbackDialog } from "./components/FeedbackDialog";
 import { useAssistantTool } from "./lib/useAssistantTool";
+import { useIdle } from "./lib/useIdle";
 import { isAdmin } from "./lib/admin";
 import { SECTIONS as ADMIN_SECTIONS } from "./components/admin/sections";
 import { setSignedIn, startAnalytics, trackLeave, trackView } from "./lib/analytics";
@@ -33,7 +33,7 @@ import { useCredits } from "./lib/creditsContext";
 import { useRoute } from "./lib/router";
 import { useSiteControl } from "./lib/siteControl";
 import { langForModel } from "./lib/i18n";
-import { recordToolVisit } from "./lib/prefs";
+import { recordToolVisit, useRecentTools } from "./lib/prefs";
 import { useCommandKey } from "./lib/useCommandKey";
 import { PHONE_QUERY, useMediaQuery } from "./lib/useMediaQuery";
 import { ASSISTANT_TARGET, useToolPromo } from "./lib/toolPromo";
@@ -42,54 +42,95 @@ import { createShare, shareTokenFromRoute } from "./lib/share";
 import { useSharePrompt } from "./lib/siteShare";
 import { useSignInPrompt } from "./lib/signInPrompt";
 import { TOOLS, findAnyTool, findTool, pageToolOf } from "./lib/tools";
-import { tourFor } from "./lib/tours";
 import type { DetectedNote } from "./lib/types";
 import { KIND_LABELS, KIND_TOOL, deleteWork, describeWork, listWorks, renameWork, syncLocalWorks, type SavedWork } from "./lib/works";
 import { normalizeSettings, type PendingTranscription, type Settings } from "./tools/settings";
 
 // Every tool is its own chunk: the hub downloads only the shell, and a
 // tool's code arrives the first time somebody opens it.
-const AnalyzeTool = lazy(() => import("./tools/AnalyzeTool").then((module) => ({ default: module.AnalyzeTool })));
-const BeatMakerTool = lazy(() => import("./tools/BeatMakerTool").then((module) => ({ default: module.BeatMakerTool })));
-const ChordsTool = lazy(() => import("./tools/ChordsTool").then((module) => ({ default: module.ChordsTool })));
-const ConvertTool = lazy(() => import("./tools/ConvertTool").then((module) => ({ default: module.ConvertTool })));
-const IdentifyTool = lazy(() => import("./tools/IdentifyTool").then((module) => ({ default: module.IdentifyTool })));
-const TtsTool = lazy(() => import("./tools/TtsTool").then((module) => ({ default: module.TtsTool })));
-const LyricsTool = lazy(() => import("./tools/LyricsTool").then((module) => ({ default: module.LyricsTool })));
-const MixerTool = lazy(() => import("./tools/MixerTool").then((module) => ({ default: module.MixerTool })));
-const PadTool = lazy(() => import("./tools/PadTool").then((module) => ({ default: module.PadTool })));
-const RhythmTool = lazy(() => import("./tools/RhythmTool").then((module) => ({ default: module.RhythmTool })));
-const VideoTool = lazy(() => import("./tools/VideoTool").then((module) => ({ default: module.VideoTool })));
-const SongbookTool = lazy(() => import("./tools/SongbookTool").then((module) => ({ default: module.SongbookTool })));
-const EarTrainingTool = lazy(() => import("./tools/EarTrainingTool").then((module) => ({ default: module.EarTrainingTool })));
-const MetronomeTool = lazy(() => import("./tools/MetronomeTool").then((module) => ({ default: module.MetronomeTool })));
-const ProgressionTool = lazy(() => import("./tools/ProgressionTool").then((module) => ({ default: module.ProgressionTool })));
-const ChangesTool = lazy(() => import("./tools/ChangesTool").then((module) => ({ default: module.ChangesTool })));
-const PianoTool = lazy(() => import("./tools/PianoTool").then((module) => ({ default: module.PianoTool })));
-const RingtoneTool = lazy(() => import("./tools/RingtoneTool").then((module) => ({ default: module.RingtoneTool })));
-const SpeedTool = lazy(() => import("./tools/SpeedTool").then((module) => ({ default: module.SpeedTool })));
-const TheoryTool = lazy(() => import("./tools/TheoryTool").then((module) => ({ default: module.TheoryTool })));
-const TranscriptTool = lazy(() => import("./tools/TranscriptTool").then((module) => ({ default: module.TranscriptTool })));
-const TunerTool = lazy(() => import("./tools/TunerTool").then((module) => ({ default: module.TunerTool })));
-const VocalsTool = lazy(() => import("./tools/VocalsTool").then((module) => ({ default: module.VocalsTool })));
-const RecorderTool = lazy(() => import("./tools/RecorderTool").then((module) => ({ default: module.RecorderTool })));
-const DenoiseTool = lazy(() => import("./tools/DenoiseTool").then((module) => ({ default: module.DenoiseTool })));
-const JoinerTool = lazy(() => import("./tools/JoinerTool").then((module) => ({ default: module.JoinerTool })));
-const MelodyTool = lazy(() => import("./tools/MelodyTool").then((module) => ({ default: module.MelodyTool })));
-const VisualizerTool = lazy(() => import("./tools/VisualizerTool").then((module) => ({ default: module.VisualizerTool })));
-const VoiceTool = lazy(() => import("./tools/VoiceTool").then((module) => ({ default: module.VoiceTool })));
-const SongCardTool = lazy(() => import("./tools/SongCardTool").then((module) => ({ default: module.SongCardTool })));
-const DrumKitTool = lazy(() => import("./tools/DrumKitTool").then((module) => ({ default: module.DrumKitTool })));
-const SpeechSongTool = lazy(() => import("./tools/SpeechSongTool").then((module) => ({ default: module.SpeechSongTool })));
+// The assistant and the tours are large and never needed for the first
+// paint: they load once the page is idle, or the moment they are asked for.
+const AiAssistant = lazy(() => import("./components/AiAssistant").then((module) => ({ default: module.AiAssistant })));
+const TourLayer = lazy(() => import("./components/TourLayer"));
+/**
+ * How each tool's code is fetched: once to show it, and ahead of time for the
+ * tools this visitor opened last, so going back to them is instant.
+ */
+const TOOL_LOADERS = {
+  analyze: () => import("./tools/AnalyzeTool").then((module) => ({ default: module.AnalyzeTool })),
+  beats: () => import("./tools/BeatMakerTool").then((module) => ({ default: module.BeatMakerTool })),
+  chords: () => import("./tools/ChordsTool").then((module) => ({ default: module.ChordsTool })),
+  convert: () => import("./tools/ConvertTool").then((module) => ({ default: module.ConvertTool })),
+  identify: () => import("./tools/IdentifyTool").then((module) => ({ default: module.IdentifyTool })),
+  tts: () => import("./tools/TtsTool").then((module) => ({ default: module.TtsTool })),
+  lyrics: () => import("./tools/LyricsTool").then((module) => ({ default: module.LyricsTool })),
+  mixer: () => import("./tools/MixerTool").then((module) => ({ default: module.MixerTool })),
+  pads: () => import("./tools/PadTool").then((module) => ({ default: module.PadTool })),
+  rhythm: () => import("./tools/RhythmTool").then((module) => ({ default: module.RhythmTool })),
+  video: () => import("./tools/VideoTool").then((module) => ({ default: module.VideoTool })),
+  songbook: () => import("./tools/SongbookTool").then((module) => ({ default: module.SongbookTool })),
+  ear: () => import("./tools/EarTrainingTool").then((module) => ({ default: module.EarTrainingTool })),
+  metronome: () => import("./tools/MetronomeTool").then((module) => ({ default: module.MetronomeTool })),
+  progressions: () => import("./tools/ProgressionTool").then((module) => ({ default: module.ProgressionTool })),
+  changes: () => import("./tools/ChangesTool").then((module) => ({ default: module.ChangesTool })),
+  piano: () => import("./tools/PianoTool").then((module) => ({ default: module.PianoTool })),
+  ringtone: () => import("./tools/RingtoneTool").then((module) => ({ default: module.RingtoneTool })),
+  speed: () => import("./tools/SpeedTool").then((module) => ({ default: module.SpeedTool })),
+  theory: () => import("./tools/TheoryTool").then((module) => ({ default: module.TheoryTool })),
+  transcript: () => import("./tools/TranscriptTool").then((module) => ({ default: module.TranscriptTool })),
+  tuner: () => import("./tools/TunerTool").then((module) => ({ default: module.TunerTool })),
+  vocals: () => import("./tools/VocalsTool").then((module) => ({ default: module.VocalsTool })),
+  recorder: () => import("./tools/RecorderTool").then((module) => ({ default: module.RecorderTool })),
+  denoise: () => import("./tools/DenoiseTool").then((module) => ({ default: module.DenoiseTool })),
+  joiner: () => import("./tools/JoinerTool").then((module) => ({ default: module.JoinerTool })),
+  melody: () => import("./tools/MelodyTool").then((module) => ({ default: module.MelodyTool })),
+  visualizer: () => import("./tools/VisualizerTool").then((module) => ({ default: module.VisualizerTool })),
+  voice: () => import("./tools/VoiceTool").then((module) => ({ default: module.VoiceTool })),
+  songcard: () => import("./tools/SongCardTool").then((module) => ({ default: module.SongCardTool })),
+  drumkit: () => import("./tools/DrumKitTool").then((module) => ({ default: module.DrumKitTool })),
+  speechsong: () => import("./tools/SpeechSongTool").then((module) => ({ default: module.SpeechSongTool })),
+  notes: () => import("./tools/TranscriberTool").then((module) => ({ default: module.TranscriberTool })),
+};
+
+const AnalyzeTool = lazy(TOOL_LOADERS["analyze"]);
+const BeatMakerTool = lazy(TOOL_LOADERS["beats"]);
+const ChordsTool = lazy(TOOL_LOADERS["chords"]);
+const ConvertTool = lazy(TOOL_LOADERS["convert"]);
+const IdentifyTool = lazy(TOOL_LOADERS["identify"]);
+const TtsTool = lazy(TOOL_LOADERS["tts"]);
+const LyricsTool = lazy(TOOL_LOADERS["lyrics"]);
+const MixerTool = lazy(TOOL_LOADERS["mixer"]);
+const PadTool = lazy(TOOL_LOADERS["pads"]);
+const RhythmTool = lazy(TOOL_LOADERS["rhythm"]);
+const VideoTool = lazy(TOOL_LOADERS["video"]);
+const SongbookTool = lazy(TOOL_LOADERS["songbook"]);
+const EarTrainingTool = lazy(TOOL_LOADERS["ear"]);
+const MetronomeTool = lazy(TOOL_LOADERS["metronome"]);
+const ProgressionTool = lazy(TOOL_LOADERS["progressions"]);
+const ChangesTool = lazy(TOOL_LOADERS["changes"]);
+const PianoTool = lazy(TOOL_LOADERS["piano"]);
+const RingtoneTool = lazy(TOOL_LOADERS["ringtone"]);
+const SpeedTool = lazy(TOOL_LOADERS["speed"]);
+const TheoryTool = lazy(TOOL_LOADERS["theory"]);
+const TranscriptTool = lazy(TOOL_LOADERS["transcript"]);
+const TunerTool = lazy(TOOL_LOADERS["tuner"]);
+const VocalsTool = lazy(TOOL_LOADERS["vocals"]);
+const RecorderTool = lazy(TOOL_LOADERS["recorder"]);
+const DenoiseTool = lazy(TOOL_LOADERS["denoise"]);
+const JoinerTool = lazy(TOOL_LOADERS["joiner"]);
+const MelodyTool = lazy(TOOL_LOADERS["melody"]);
+const VisualizerTool = lazy(TOOL_LOADERS["visualizer"]);
+const VoiceTool = lazy(TOOL_LOADERS["voice"]);
+const SongCardTool = lazy(TOOL_LOADERS["songcard"]);
+const DrumKitTool = lazy(TOOL_LOADERS["drumkit"]);
+const SpeechSongTool = lazy(TOOL_LOADERS["speechsong"]);
 
 // The transcriber pulls in the engraver and, through it, the biggest slice of
 // the bundle. Splitting it out keeps the hub and the lighter tools quick to
 // open for someone who never asks for sheet music.
 const ASSISTANT_OPEN_KEY = "musictools.assistant.open.v1";
 
-const TranscriberTool = lazy(() =>
-  import("./tools/TranscriberTool").then((module) => ({ default: module.TranscriberTool })),
-);
+const TranscriberTool = lazy(TOOL_LOADERS["notes"]);
 
 // The admin area is a page one account ever opens; splitting it out keeps it
 // out of everybody else's download.
@@ -174,6 +215,17 @@ function WorkspaceApp() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // The guided tour, and the page it was opened on: moving to another page ends it.
   const [tourRoute, setTourRoute] = useState<string | null>(null);
+  const assistantReady = useIdle(1500);
+  const recentToolIds = useRecentTools();
+  // Once the page is idle, the code of the tools opened last is fetched, so
+  // the next one opens at once instead of waiting on the network.
+  useEffect(() => {
+    if (!assistantReady) return;
+    const loaders: Record<string, (() => Promise<unknown>) | undefined> = TOOL_LOADERS;
+    for (const id of recentToolIds.slice(0, 3)) void loaders[id]?.().catch(() => undefined);
+    // Only the list at the first quiet moment matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assistantReady]);
   const { accent, setAccent } = useAccent();
   const [paletteWorks, setPaletteWorks] = useState<SavedWork[]>([]);
   const control = useSiteControl();
@@ -594,7 +646,11 @@ function WorkspaceApp() {
       <ShareSiteDialog open={shareOpen} onClose={closeShare} onOpenCredits={() => go("credits")} />
       <FeedbackDialog open={feedbackOpen} page={route.slice(0, 40)} onClose={closeFeedback} />
       <SignInPrompt open={signInPrompt.open} onClose={signInPrompt.close} />
-      {tourRoute === route && <Tour key={route} steps={tourFor(route, tool)} onClose={closeTour} />}
+      {tourRoute === route && (
+        <Suspense fallback={null}>
+          <TourLayer key={route} route={route} tool={tool} onClose={closeTour} />
+        </Suspense>
+      )}
 
       {control.banner && !closed && (
         <p
@@ -605,14 +661,20 @@ function WorkspaceApp() {
         </p>
       )}
 
-      <AiAssistant
-        open={assistantOpen}
-        onOpen={() => setAssistantOpen(true)}
-        onClose={() => setAssistantOpen(false)}
-        toolId={tool?.id ?? null}
-        toolTitle={tool?.title ?? null}
-        launcher={!phone}
-      />
+      {assistantReady || assistantOpen ? (
+        <Suspense fallback={!phone ? <AssistantLauncher onOpen={() => setAssistantOpen(true)} /> : null}>
+          <AiAssistant
+            open={assistantOpen}
+            onOpen={() => setAssistantOpen(true)}
+            onClose={() => setAssistantOpen(false)}
+            toolId={tool?.id ?? null}
+            toolTitle={tool?.title ?? null}
+            launcher={!phone}
+          />
+        </Suspense>
+      ) : (
+        !phone && <AssistantLauncher onOpen={() => setAssistantOpen(true)} />
+      )}
 
       <AppNotices>
         <CreditNotices onOpenCredits={() => go("credits")} onSignInError={setShellError} />

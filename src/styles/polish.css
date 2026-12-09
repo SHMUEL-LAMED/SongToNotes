@@ -434,3 +434,33 @@ p { text-wrap: pretty; }
 .palette-empty.is-listening svg { color: oklch(0.62 0.22 25); animation: palette-mic-breathe 1.2s ease-in-out infinite; }
 @keyframes palette-mic-breathe { 50% { transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .palette-empty.is-listening svg { animation: none; } }
+
+/* ---- one clear loading sign, wherever something is on its way ---- */
+
+.loading-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 650;
+}
+.loading-ring {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+.loading-line.is-large { justify-content: center; gap: 14px; margin: 18px 0; font-size: 18px; font-weight: 750; }
+.loading-line.is-large .loading-ring { width: 32px; height: 32px; border-width: 4px; }
+
+/* The page-sized wait (a tool, a page, a shared link) says so plainly. */
+.tool-loading { font-size: 17px; font-weight: 700; color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-ring { animation-duration: 3s; }
+}

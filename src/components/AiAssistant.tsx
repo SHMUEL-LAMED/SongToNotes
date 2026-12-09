@@ -21,6 +21,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { AssistantLauncher } from "./AssistantLauncher";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AssistantHistory } from "./AssistantHistory";
 import { AiError, chatStream, type AssistantMode, type ChatMessage } from "../lib/aiApi";
@@ -922,14 +923,7 @@ function AssistantConversation({ open, onClose, onOpen, toolId = null, toolTitle
 
   return (
     <>
-      {!open && launcher && (
-        <button type="button" className="assistant-launcher" onClick={onOpen} aria-label="פתח את העוזר" title="העוזר (Ctrl+J)">
-          <span className="assistant-launcher-orb" aria-hidden="true">
-            <Sparkles size={17} />
-          </span>
-          <span>עוזר AI</span>
-        </button>
-      )}
+      {!open && launcher && <AssistantLauncher onOpen={onOpen} />}
       {open && (
         <aside ref={panelRef} tabIndex={-1} className={`assistant-panel ${busy ? "is-busy" : ""}`} aria-label="העוזר של כלי מוזיקה">
           <div className="assistant-resize" onPointerDown={startResize} role="separator" aria-orientation="vertical" aria-label="שינוי רוחב העוזר" title="גרור כדי לשנות רוחב" />
