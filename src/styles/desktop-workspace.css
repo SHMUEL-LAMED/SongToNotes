@@ -38,6 +38,7 @@
   .feedback-dialog .feedback-form > .primary-button { align-self: flex-end; justify-self: end; width: auto; min-width: 8rem; }
   .theory-tool .circle-card { background: radial-gradient(circle, #273f4b, #142530 72%); padding: 1.25rem; }
   .theory-tool .fifths-seg:not(.is-on):not(.is-near) { fill: #e5edeb; }
+  :root .theory-tool .fifths-seg.is-near:not(.is-on) { fill: #91dcc8; }
   .theory-tool .fifths-label:not(.is-on) { fill: #172e37; }
   .theory-tool .progressions ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
   .theory-tool .progressions li { display: grid; align-content: start; justify-items: start; gap: .5rem; padding: .85rem; border-inline-start: 3px solid var(--accent); }
