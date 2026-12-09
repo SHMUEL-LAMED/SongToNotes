@@ -1,4 +1,4 @@
-import { Search, Star, X } from "lucide-react";
+import { LayoutGrid, Music2, Scissors, SlidersHorizontal, MessageSquareText, Piano, Search, Star, X } from "lucide-react";
 import { memo, useMemo, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { useFavorites } from "../lib/prefs";
@@ -19,6 +19,15 @@ const BLURBS: Record<string, string> = {
   practice: "האימון היומי: כיוון, קצב, שמיעה ונגינה.",
 };
 
+const FILTER_ICONS = {
+  all: LayoutGrid,
+  notation: Music2,
+  edit: Scissors,
+  create: SlidersHorizontal,
+  words: MessageSquareText,
+  practice: Piano,
+  favorites: Star,
+} as const;
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "הכול" },
   ...MENU_GROUPS.map((group) => ({ id: group.id, label: group.label })),
@@ -129,17 +138,21 @@ export const ToolMosaic = memo(function ToolMosaic({ onOpen, disabledTools }: { 
           )}
         </label>
         <div className="catalog-chips" role="group" aria-label="סינון לפי קבוצה" ref={chipsRef}>
-          {FILTERS.map((item) => (
-            <ChipToggle
-              key={item.id}
-              pressed={filter === item.id}
-              onClick={() => setFilter(item.id)}
-              icon={item.id === "favorites" ? <Star size={14} aria-hidden="true" /> : undefined}
-              count={counts[item.id] ?? 0}
-            >
-              {item.label}
-            </ChipToggle>
-          ))}
+          {FILTERS.map((item) => {
+            const Icon = FILTER_ICONS[item.id as keyof typeof FILTER_ICONS] ?? LayoutGrid;
+            return (
+              <ChipToggle
+                key={item.id}
+                pressed={filter === item.id}
+                onClick={() => setFilter(item.id)}
+                className="catalog-filter"
+                icon={<Icon size={19} aria-hidden="true" />}
+                count={counts[item.id] ?? 0}
+              >
+                <span className="catalog-filter-label">{item.label}</span>
+              </ChipToggle>
+            );
+          })}
         </div>
         <p className="catalog-result" aria-live="polite">
           {shown === 1 ? `מוצג כלי אחד מתוך ${MENU_TOOLS.length}` : `מוצגים ${shown} מתוך ${MENU_TOOLS.length} כלים`}
@@ -244,9 +257,10 @@ function ToolCard({ tool, flagship, off, pinned, onToggle, onOpen }: CardProps) 
         </p>
         {flagship && (
           <p className="tool-card-outputs" aria-hidden="true">
-            <Chip>תווים</Chip>
-            <Chip dir="ltr">MIDI</Chip>
-            <Chip dir="ltr">MusicXML</Chip>
+            <span className="tool-card-output-dot" />
+            <span>תווים</span><span className="tool-card-output-divider">·</span>
+            <bdi dir="ltr">MIDI</bdi><span className="tool-card-output-divider">·</span>
+            <bdi dir="ltr">MusicXML</bdi>
           </p>
         )}
       </div>

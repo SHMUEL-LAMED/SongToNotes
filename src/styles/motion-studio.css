@@ -225,3 +225,94 @@
   .discovery-section .discovery-card:hover > svg { transform:none !important; }
 }
 @media print { .signal-art { display:none; } .home .hub-hero { background:#fff; color:#000; } }
+
+/* Catalog navigator: an integrated search with clearly separated category tiles.
+   Scoped to the home catalog — presets in audio tools remain unchanged. */
+.home .catalog-bar {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "search result" "chips chips";
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  background: var(--surface-solid);
+  box-shadow: var(--shadow-panel);
+}
+.home .catalog-bar .hub-search {
+  min-height: 54px;
+  border-radius: 15px;
+  background: var(--surface-sunken);
+  padding-inline: 16px 12px;
+  border-color: var(--line);
+  gap: 12px;
+}
+.home .catalog-bar .hub-search > svg { color: var(--accent-text); width: 21px; height: 21px; }
+.home .catalog-bar .hub-search input { height: 50px; border-radius: 0; font-size: 16px; }
+.home .catalog-bar .hub-search input:focus-visible { outline: none; }
+.home .catalog-bar .hub-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+.home .catalog-result { padding: 9px 13px; background: var(--surface-sunken); border-radius: 999px; color: var(--text-soft); font-weight: 600; white-space: nowrap; }
+.home .catalog-chips {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 9px;
+  overflow: visible;
+}
+.home .catalog-chips .catalog-filter {
+  position: relative;
+  min-width: 0;
+  min-height: 86px;
+  display: grid;
+  grid-template-rows: 25px auto;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  justify-items: start;
+  gap: 7px 4px;
+  padding: 11px 12px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: var(--surface-sunken);
+  color: var(--text-soft);
+  white-space: normal;
+  text-align: start;
+  box-shadow: none;
+  transition: background .24s, border-color .24s, transform .24s var(--studio-ease), box-shadow .24s;
+}
+.home .catalog-filter > svg { align-self: center; color: var(--accent-text); }
+.home .catalog-filter .catalog-filter-label { grid-column: 1 / -1; grid-row: 2; font-size: 13px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.home .catalog-filter .chip-count {
+  grid-column: 2; grid-row: 1; min-width: 22px; height: 22px;
+  display: grid; place-items: center; border-radius: 8px;
+  padding-inline: 4px; font-size: 11px; font-weight: 600;
+  background: var(--surface-solid); color: var(--text-soft);
+}
+.home .catalog-chips .catalog-filter[aria-pressed="true"] {
+  border-color: #7f9bff;
+  background: linear-gradient(145deg,#24366d,#18284d);
+  color: #fff;
+  box-shadow: 0 7px 20px -9px #5f7bf3a3;
+}
+.home .catalog-filter[aria-pressed="true"] > svg { color: #b5c9ff; }
+.home .catalog-filter[aria-pressed="true"] .chip-count { background: #ffffff20; color: #fff; }
+@media (hover:hover) and (pointer:fine) {
+  .home .catalog-chips .catalog-filter:hover { transform: translateY(-2px); border-color: var(--accent-line); }
+}
+@container (max-width: 850px) {
+  .home .catalog-bar { position: static; }
+  .home .catalog-chips { grid-template-columns: repeat(auto-fit,minmax(106px,1fr)); }
+}
+@media (max-width: 719px) {
+  .home .catalog-bar { grid-template-columns: minmax(0,1fr); grid-template-areas:"search" "chips" "result"; gap:12px; padding:12px; border-radius:18px; position:static; }
+  .home .catalog-result { justify-self:start; }
+  .home .catalog-chips { grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); }
+  .home .catalog-chips .catalog-filter { min-height:76px; }
+}
+@media (prefers-reduced-motion: reduce) { .home .catalog-chips .catalog-filter { transition: none; } }
+/* Formats are informational, not buttons. Keep them as one quiet metadata line. */
+.home .tool-card-outputs {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 7px;
+  padding: 9px 0 0; margin: 5px 0 0;
+  font-size: 12.5px; color: var(--text-soft); font-weight: 500;
+}
+.tool-card-output-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+.tool-card-output-divider { color: var(--text-muted); }
+.home .tool-card-outputs bdi { font: inherit; color: inherit; }
