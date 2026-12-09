@@ -469,3 +469,10 @@ p { text-wrap: pretty; }
 @media (pointer: coarse) {
   .link-button { min-height: 36px; padding-block: 6px; display: inline-flex; align-items: center; }
 }
+
+/* On a phone the step grid scrolls sideways instead of shrinking its cells
+   below a fingertip. */
+@media (pointer: coarse) and (max-width: 760px) {
+  .beat-grid-wrap .beat-grid { min-width: 720px; }
+  .beat-grid-wrap .beat-steps .beat-cell { min-height: 38px; }
+}
