@@ -13,6 +13,7 @@ import { LogoGlyph } from "./components/Logo";
 import { SharePage } from "./components/SharePage";
 import { SharePrompt, ShareSiteDialog } from "./components/SiteShare";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
+import { GlobalDrop } from "./components/GlobalDrop";
 import { SignInPrompt } from "./components/SignInPrompt";
 import { SiteFooter } from "./components/SiteFooter";
 import { ToolPromo } from "./components/ToolPromo";
@@ -559,6 +560,7 @@ function WorkspaceApp() {
 
       <CommandPalette open={paletteOpen} items={commands} onClose={() => setPaletteOpen(false)} />
       <ShortcutsDialog open={shortcutsOpen} onClose={closeShortcuts} />
+      {!shareToken && !admin && <GlobalDrop current={tool && !toolOff ? tool.id : null} disabledTools={control.disabledTools} />}
       <AppearanceDialog
         open={appearanceOpen}
         onClose={closeAppearance}
