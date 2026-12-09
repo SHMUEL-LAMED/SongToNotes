@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { Captions, Download, FileAudio, FileMusic, Smartphone, Wand2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AudioPicker, formatBytes, useAudioFile } from "../components/AudioPicker";
@@ -339,12 +340,12 @@ export function ConvertTool({ initial = null }: Props) {
                 </div>
                 <audio controls src={result.url} className="convert-preview" aria-label="האזנה לתוצאה" />
                 <div className="download-buttons">
-                  <button type="button" onClick={() => downloadFile(result.file, result.file.name, result.file.type)}>
+                  <><button type="button" onClick={() => downloadFile(result.file, result.file.name, result.file.type)}>
                     <Download size={17} />
                     <span>
                       הורד<small>{format.toUpperCase()}</small>
                     </span>
-                  </button>
+                  </button><button type="button" onClick={() => uploadToDrive(result.file, result.file.name, result.file.type)}>העלאה לדרייב</button></>
                   <ShareButton build={() => result.file} title={result.file.name} />
                   <button type="button" onClick={() => void handOffTo("ringtone", result.file, "הקובץ המומר")}>
                     <Smartphone size={17} />

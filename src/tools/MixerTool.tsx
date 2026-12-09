@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { Download, Headphones, Layers, Pause, Play, Plus, Repeat, Square, Trash2, Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AudioFileProblem, formatBytes, openAudioFile } from "../components/AudioPicker";
@@ -437,12 +438,12 @@ export function MixerTool({ initial = null }: Props) {
                   </button>
                 ) : (
                   <>
-                    <button type="button" onClick={() => downloadFile(result.file, result.file.name, result.file.type)}>
+                    <><button type="button" onClick={() => downloadFile(result.file, result.file.name, result.file.type)}>
                       <Download size={17} />
                       <span>
                         הורד<small>{formatBytes(result.file.size)}</small>
                       </span>
-                    </button>
+                    </button><button type="button" onClick={() => uploadToDrive(result.file, result.file.name, result.file.type)}>העלאה לדרייב</button></>
                     <ShareButton build={() => result.file} title={result.file.name} />
                     <button type="button" onClick={() => void handOffTo("convert", result.file, "המיקס")}>
                       <Layers size={17} />

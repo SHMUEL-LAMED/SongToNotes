@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { BookOpen, Check, Copy, Download, Guitar, Music3, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AudioPicker, useAudioFile } from "../components/AudioPicker";
@@ -424,12 +425,12 @@ export function ChordsTool({ initial = null }: Props) {
                 </div>
               </div>
               <div className="download-buttons">
-                <button type="button" onClick={() => { const file = buildFile(); if (file) downloadFile(file, file.name, file.type); }}>
+                <><button type="button" onClick={() => { const file = buildFile(); if (file) downloadFile(file, file.name, file.type); }}>
                   <Download size={17} />
                   <span>
                     TXT<small>דף אקורדים</small>
                   </span>
-                </button>
+                </button><button type="button" onClick={() => { const file = buildFile(); if (file) uploadToDrive(file, file.name, file.type); }}>העלאה לדרייב</button></>
                 <button type="button" onClick={() => void copy()}>
                   {copied ? <Check size={17} /> : <Copy size={17} />}
                   <span>

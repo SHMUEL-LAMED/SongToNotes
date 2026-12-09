@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import {
   Captions,
   Check,
@@ -474,9 +475,9 @@ export function TranscriptTool({ initial = null }: Props) {
     });
   };
 
-  const exportAs = (format: "txt" | "srt" | "vtt") => {
+  const exportAs = (format: "txt" | "srt" | "vtt", toDrive = false) => {
     const file = buildFile(format);
-    if (file) downloadFile(file, file.name, file.type);
+    if (file) (toDrive ? uploadToDrive : downloadFile)(file, file.name, file.type);
   };
 
   const copy = async () => {
@@ -527,10 +528,10 @@ export function TranscriptTool({ initial = null }: Props) {
     }
   };
 
-  const downloadAi = () => {
+  const downloadAi = (toDrive = false) => {
     if (!ai) return;
     const suffix = ai.job === "polish" ? "ערוך" : ai.job === "summarize" ? "סיכום" : `תרגום-${ai.language ?? ""}`;
-    downloadFile(
+    (toDrive ? uploadToDrive : downloadFile)(
       new File([`\uFEFF${ai.text}`], `${safeFilename(`${title}-${suffix}`)}.txt`, { type: "text/plain;charset=utf-8" }),
       `${safeFilename(`${title}-${suffix}`)}.txt`,
       "text/plain;charset=utf-8",
@@ -1003,9 +1004,9 @@ export function TranscriptTool({ initial = null }: Props) {
                     <button type="button" className="link-button" onClick={() => void copyAi()}>
                       {aiCopied ? <Check size={14} /> : <Copy size={14} />} {aiCopied ? "הועתק" : "העתק"}
                     </button>
-                    <button type="button" className="link-button" onClick={downloadAi}>
+                    <><button type="button" className="link-button" onClick={() => downloadAi()}>
                       <Download size={14} /> הורד TXT
-                    </button>
+                    </button><button type="button" className="link-button" onClick={() => downloadAi(true)}>העלאה לדרייב</button></>
                     {ai.job === "polish" && (
                       <button
                         type="button"
@@ -1038,24 +1039,24 @@ export function TranscriptTool({ initial = null }: Props) {
               </div>
             </div>
             <div className="download-buttons">
-              <button type="button" onClick={() => exportAs("txt")} disabled={!segments.length}>
+              <><button type="button" onClick={() => exportAs("txt")} disabled={!segments.length}>
                 <FileText size={17} />
                 <span>
                   TXT<small>טקסט בלבד</small>
                 </span>
-              </button>
-              <button type="button" onClick={() => exportAs("srt")} disabled={!segments.length}>
+              </button><button type="button" onClick={() => exportAs("txt", true)} disabled={!segments.length}>העלאה לדרייב</button></>
+              <><button type="button" onClick={() => exportAs("srt")} disabled={!segments.length}>
                 <Captions size={17} />
                 <span>
                   SRT<small>כתוביות עם זמנים</small>
                 </span>
-              </button>
-              <button type="button" onClick={() => exportAs("vtt")} disabled={!segments.length}>
+              </button><button type="button" onClick={() => exportAs("srt", true)} disabled={!segments.length}>העלאה לדרייב</button></>
+              <><button type="button" onClick={() => exportAs("vtt")} disabled={!segments.length}>
                 <Captions size={17} />
                 <span>
                   VTT<small>כתוביות לאינטרנט</small>
                 </span>
-              </button>
+              </button><button type="button" onClick={() => exportAs("vtt", true)} disabled={!segments.length}>העלאה לדרייב</button></>
               <button type="button" onClick={() => void copy()} disabled={!text.trim()}>
                 {copied ? <Check size={17} /> : <Copy size={17} />}
                 <span>

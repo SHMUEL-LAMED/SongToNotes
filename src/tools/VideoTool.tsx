@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { ArrowLeftRight, Captions, Clapperboard, Download, FileMusic, Guitar, MicVocal, Smartphone, Wand2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { formatBytes, validateAudioFile } from "../components/AudioPicker";
@@ -324,12 +325,12 @@ export function VideoTool() {
                   </div>
                 </div>
                 <div className="download-buttons">
-                  <button type="button" onClick={() => downloadFile(result.file, result.file.name, result.file.type)}>
+                  <><button type="button" onClick={() => downloadFile(result.file, result.file.name, result.file.type)}>
                     <Download size={17} />
                     <span>
                       הורד<small>{result.format.toUpperCase()}</small>
                     </span>
-                  </button>
+                  </button><button type="button" onClick={() => uploadToDrive(result.file, result.file.name, result.file.type)}>העלאה לדרייב</button></>
                   <ShareButton build={() => result.file} title={result.file.name} />
                   {targets.map((target) => {
                     const Icon = target.icon;

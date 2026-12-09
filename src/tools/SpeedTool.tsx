@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { Download, Repeat, Snail, Wand2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AudioPicker, useAudioFile } from "../components/AudioPicker";
@@ -206,10 +207,10 @@ export function SpeedTool({ initial = null }: Props) {
     () => buildFile()!,
   );
 
-  const exportWav = () => {
+  const exportWav = (toDrive = false) => {
     const file = buildFile();
     if (!file) return;
-    downloadFile(file, file.name, "audio/wav");
+    (toDrive ? uploadToDrive : downloadFile)(file, file.name, "audio/wav");
   };
 
   const saveToProfile = () => {
@@ -393,12 +394,12 @@ export function SpeedTool({ initial = null }: Props) {
                 </div>
               </div>
               <div className="download-buttons">
-                <button onClick={exportWav} type="button" disabled={!rendered || busy}>
+                <><button onClick={() => exportWav()} type="button" disabled={!rendered || busy}>
                   <Snail size={17} />
                   <span>
                     WAV<small>{speed}% · <bdi dir="ltr">{semitones > 0 ? "+" : ""}{semitones}</bdi> חצאי טונים</small>
                   </span>
-                </button>
+                </button><button onClick={() => exportWav(true)} type="button" disabled={!rendered || busy}>העלאה לדרייב</button></>
                 <ShareButton build={buildFile} title="גרסה לתרגול" />
               </div>
               <SaveButton

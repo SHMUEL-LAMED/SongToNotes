@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { Circle, Download, Keyboard, Layers, LoaderCircle, Minus, Play, Plus, Square, Timer, Trash2, Undo2, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { MidiButton } from "../components/MidiButton";
@@ -249,7 +250,7 @@ export function DrumKitTool() {
   const [recording, setRecording] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [repeats, setRepeats] = useState(1);
-  const [busy, setBusy] = useState<"download" | "mixer" | null>(null);
+  const [busy, setBusy] = useState<"download" | "drive" | "mixer" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const engineRef = useRef<KitEngine | null>(null);
@@ -638,7 +639,7 @@ export function DrumKitTool() {
 
   /* ---- export ---- */
 
-  const exportLoop = async (target: "download" | "mixer"): Promise<{ file: File } | { error: string }> => {
+  const exportLoop = async (target: "download" | "drive" | "mixer"): Promise<{ file: File } | { error: string }> => {
     if (busy) return { error: "ייצוא אחר כבר רץ." };
     const events = takesRef.current.flatMap((take) => take.events);
     const beats = loopBeatsRef.current;
@@ -654,6 +655,7 @@ export function DrumKitTool() {
       const blob = encodeWav(fromAudioBuffer(buffer));
       const file = new File([blob], `drumkit-${kit}-${bpm}bpm.wav`, { type: "audio/wav" });
       if (target === "download") downloadFile(file, file.name, file.type);
+      else if (target === "drive") uploadToDrive(file, file.name, file.type);
       else {
         stopLoop();
         await handOffTo("mixer", file, "הלולאה מהתופים האלקטרוניים");
@@ -973,12 +975,12 @@ export function DrumKitTool() {
           </div>
         </div>
         <div className="download-buttons">
-          <button type="button" onClick={() => void exportLoop("download")} disabled={Boolean(busy) || !hasLoop}>
+          <><button type="button" onClick={() => void exportLoop("download")} disabled={Boolean(busy) || !hasLoop}>
             {busy === "download" ? <LoaderCircle size={17} className="spin" /> : <Download size={17} />}
             <span>
               הורדת WAV<small>לולאה שחוזרת בדיוק על הקצב</small>
             </span>
-          </button>
+          </button><button type="button" onClick={() => void exportLoop("drive")} disabled={Boolean(busy) || !hasLoop}>העלאה לדרייב</button></>
           <button type="button" onClick={() => void exportLoop("mixer")} disabled={Boolean(busy) || !hasLoop}>
             {busy === "mixer" ? <LoaderCircle size={17} className="spin" /> : <Layers size={17} />}
             <span>

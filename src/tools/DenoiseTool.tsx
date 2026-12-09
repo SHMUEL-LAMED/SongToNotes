@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { Captions, Download, FileAudio, ScanSearch, Wand2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AudioPicker, useAudioFile, type LoadedAudio } from "../components/AudioPicker";
@@ -313,10 +314,10 @@ export function DenoiseTool() {
   // The cleaned recording, not the noisy one, is what goes on to the next tool.
   useOfferResult(stale ? null : result, `${safeFilename(audio?.file.name ?? "clean")}-clean.wav`, () => buildFile()!);
 
-  const download = useCallback((): ActionOutcome => {
+  const download = useCallback((toDrive = false): ActionOutcome => {
     const file = buildFile();
     if (!file) return { ok: false, message: "אין עדיין הקלטה נקייה; קודם מריצים ניקוי" };
-    downloadFile(file, file.name, "audio/wav");
+    (toDrive ? uploadToDrive : downloadFile)(file, file.name, "audio/wav");
     return { ok: true, message: `הקובץ ${file.name} ירד` };
   }, [buildFile]);
 
@@ -571,12 +572,12 @@ export function DenoiseTool() {
                   </div>
                 )}
                 <div className="download-buttons">
-                  <button type="button" onClick={() => download()}>
+                  <><button type="button" onClick={() => download()}>
                     <Download size={17} />
                     <span>
                       הורד<small>קובץ WAV נקי</small>
                     </span>
-                  </button>
+                  </button><button type="button" onClick={() => download(true)}>העלאה לדרייב</button></>
                   <button
                     type="button"
                     onClick={() => {

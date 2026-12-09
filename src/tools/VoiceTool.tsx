@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { BellRing, Download, Loader2, Mic, SlidersHorizontal, Square, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { AudioPicker, useAudioFile } from "../components/AudioPicker";
@@ -137,9 +138,9 @@ export function VoiceTool() {
   // The changed voice is what goes on to the next tool (a ringtone, say).
   useOfferResult(effect === "none" ? null : result, `${safeFilename(audio?.file.name.replace(/\.[^/.]+$/, "") ?? "") || "voice"}-${effect}.wav`, () => buildFile()!);
 
-  const exportWav = () => {
+  const exportWav = (toDrive = false) => {
     const file = buildFile();
-    if (file) downloadFile(file, file.name, "audio/wav");
+    if (file) (toDrive ? uploadToDrive : downloadFile)(file, file.name, "audio/wav");
     return Boolean(file);
   };
 
@@ -363,12 +364,12 @@ export function VoiceTool() {
               </div>
             </div>
             <div className="download-buttons">
-              <button type="button" onClick={exportWav} disabled={!result}>
+              <><button type="button" onClick={() => exportWav()} disabled={!result}>
                 <Mic size={17} />
                 <span>
                   WAV<small>{current.name}{effect === "none" ? "" : ` · ${intensity}`}</small>
                 </span>
-              </button>
+              </button><button type="button" onClick={() => exportWav(true)} disabled={!result}>העלאה לדרייב</button></>
               <button type="button" onClick={sendToRingtone} disabled={!result}>
                 <BellRing size={17} />
                 <span>

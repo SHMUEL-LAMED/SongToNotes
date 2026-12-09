@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { Circle, Download, GraduationCap, Square } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MidiButton } from "../components/MidiButton";
@@ -424,7 +425,7 @@ export function PianoTool() {
     }
   };
 
-  const downloadMidi = () => {
+  const downloadMidi = (toDrive = false) => {
     const data = notesToMidi(recorded, {
       bpm: 120,
       quantized: false,
@@ -432,7 +433,7 @@ export function PianoTool() {
       stepsPerBeat: 4,
       transpose: 0,
     });
-    downloadFile(data, "piano-recording.mid", "audio/midi");
+    (toDrive ? uploadToDrive : downloadFile)(data, "piano-recording.mid", "audio/midi");
   };
 
   useAssistantTool("piano", {
@@ -666,9 +667,9 @@ export function PianoTool() {
           {recording ? "עצור הקלטה" : "הקלט נגינה"}
         </button>
         {!recording && recorded.length > 0 && (
-          <button className="primary-button compact" type="button" onClick={downloadMidi}>
+          <><button className="primary-button compact" type="button" onClick={() => downloadMidi()}>
             <Download size={16} /> הורד MIDI ({recorded.length} תווים)
-          </button>
+          </button><button className="primary-button compact" type="button" onClick={() => downloadMidi(true)}>העלאה לדרייב</button></>
         )}
       </div>
 

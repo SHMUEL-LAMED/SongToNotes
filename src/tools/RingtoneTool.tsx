@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import {
   Cpu,
   Download,
@@ -451,10 +452,10 @@ function RingtoneEditor({ audio, context, userId }: EditorProps) {
     }
   };
 
-  const exportWav = () => {
+  const exportWav = (toDrive = false) => {
     const file = buildFile();
     if (!file) return;
-    downloadFile(file, file.name, "audio/wav");
+    (toDrive ? uploadToDrive : downloadFile)(file, file.name, "audio/wav");
     void saveToProfile(file);
   };
 
@@ -845,7 +846,7 @@ function RingtoneEditor({ audio, context, userId }: EditorProps) {
           </div>
         </div>
         <div className="download-buttons">
-          <button onClick={exportWav} type="button" disabled={!rendered}>
+          <><button onClick={() => exportWav()} type="button" disabled={!rendered}>
             <Smartphone size={17} />
             <span>
               WAV
@@ -853,7 +854,7 @@ function RingtoneEditor({ audio, context, userId }: EditorProps) {
                 {formatTime(length)} · {useInstrumental ? "בלי שירה" : "מוכן לטלפון"}
               </small>
             </span>
-          </button>
+          </button><button onClick={() => exportWav(true)} type="button" disabled={!rendered}>העלאה לדרייב</button></>
           <ShareButton
             build={buildFile}
             title={`צלצול — ${title}`}

@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { Cpu, Download, Headphones, Layers, MicVocal, Minus, Pause, Play, Plus, Sparkles, Square, Volume2, VolumeX, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AiError, separateOnServer, separationAvailability } from "../lib/aiApi";
@@ -572,10 +573,10 @@ export function VocalsTool({ initial = null }: Props) {
     () => buildFile()!,
   );
 
-  const exportWav = () => {
+  const exportWav = (toDrive = false) => {
     const file = buildFile();
     if (!file) return;
-    downloadFile(file, file.name, "audio/wav");
+    (toDrive ? uploadToDrive : downloadFile)(file, file.name, "audio/wav");
   };
 
   const saveToProfile = () => {
@@ -893,9 +894,9 @@ export function VocalsTool({ initial = null }: Props) {
                               <button type="button" className={`mixer-toggle ${track.solo ? "active" : ""}`} onClick={() => updateStem(track.id, { solo: !track.solo })} aria-pressed={track.solo} aria-label={`סולו ${track.name}`} title="סולו">
                                 <Headphones size={15} />
                               </button>
-                              <button type="button" className="link-button" disabled={stemsRendering} onClick={() => void rendering(() => stemFile(track)).then((file) => downloadFile(file, file.name, "audio/wav"))}>
+                              <><button type="button" className="link-button" disabled={stemsRendering} onClick={() => void rendering(() => stemFile(track)).then((file) => downloadFile(file, file.name, "audio/wav"))}>
                                 <Download size={14} /> WAV
-                              </button>
+                              </button><button type="button" className="link-button" disabled={stemsRendering} onClick={() => void rendering(() => stemFile(track)).then((file) => uploadToDrive(file, file.name, "audio/wav"))}>העלאה לדרייב</button></>
                             </div>
                             <div className="mixer-track-controls">
                               <label>
@@ -965,7 +966,7 @@ export function VocalsTool({ initial = null }: Props) {
                       </div>
                       <div className="stem-picks" role="group" aria-label="הורדה מהירה">
                         {STEM_PICKS.filter((pick) => stems.tracks.some((track) => pick.stems.includes(track.id))).map((pick) => (
-                          <button
+                          <><button
                             key={pick.id}
                             type="button"
                             className="stem-pick"
@@ -977,7 +978,13 @@ export function VocalsTool({ initial = null }: Props) {
                               <b>{pick.label}</b>
                               <small>{pick.note}</small>
                             </span>
-                          </button>
+                          </button><button
+                            key={pick.id}
+                            type="button"
+                            className="stem-pick"
+                            disabled={stemsRendering}
+                            onClick={() => void renderPick(pick).then((file) => file && uploadToDrive(file, file.name, "audio/wav"))}
+                          >העלאה לדרייב</button></>
                         ))}
                       </div>
                     </div>
@@ -992,13 +999,13 @@ export function VocalsTool({ initial = null }: Props) {
                         </div>
                       </div>
                       <div className="download-buttons">
-                        <button type="button" disabled={stemsRendering} onClick={() => void renderStemMix().then((file) => file && downloadFile(file, file.name, "audio/wav"))}>
+                        <><button type="button" disabled={stemsRendering} onClick={() => void renderStemMix().then((file) => file && downloadFile(file, file.name, "audio/wav"))}>
                           <Download size={17} />
                           <span>
                             {stemsRendering ? "מרנדר…" : "הורד מיקס"}
                             <small>WAV</small>
                           </span>
-                        </button>
+                        </button><button type="button" disabled={stemsRendering} onClick={() => void renderStemMix().then((file) => file && uploadToDrive(file, file.name, "audio/wav"))}>העלאה לדרייב</button></>
                         <button type="button" disabled={stemsRendering} onClick={() => void rendering(() => stems.tracks.map(stemFile)).then((files) => handOffTo("mixer", files, "הערוצים מהסרת השירה"))}>
                           <Layers size={17} />
                           <span>
@@ -1176,7 +1183,7 @@ export function VocalsTool({ initial = null }: Props) {
                 </div>
               </div>
               <div className="download-buttons">
-                <button onClick={exportWav} type="button" disabled={!result || busy}>
+                <><button onClick={() => exportWav()} type="button" disabled={!result || busy}>
                   <MicVocal size={17} />
                   <span>
                     WAV
@@ -1184,7 +1191,7 @@ export function VocalsTool({ initial = null }: Props) {
                       {target === "instrumental" ? "גרסת קריוקי" : "השירה בלבד"}
                     </small>
                   </span>
-                </button>
+                </button><button onClick={() => exportWav(true)} type="button" disabled={!result || busy}>העלאה לדרייב</button></>
                 <ShareButton
                   build={buildFile}
                   title={target === "instrumental" ? "גרסת קריוקי" : "השירה בלבד"}

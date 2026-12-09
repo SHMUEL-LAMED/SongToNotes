@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { Dices, Download, NotebookPen, Pause, Play, RefreshCw, Timer } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { downloadFile, notesToMidi } from "../lib/export";
@@ -179,11 +180,11 @@ export function ProgressionTool() {
     window.location.assign("#/songbook");
   };
 
-  const downloadMidi = () => {
+  const downloadMidi = (toDrive = false) => {
     // Four passes, so it can be dropped into a project as a section.
     const passes = [0, 1, 2, 3].flatMap((pass) => notes.map((item) => ({ ...item, start: item.start + pass * length })));
     const data = notesToMidi(passes, { bpm, quantized: false, offset: 0, stepsPerBeat: 4, transpose: 0 });
-    downloadFile(data, `progression-${chords.map((chord) => chord.plain).join("-")}-${bpm}bpm.mid`, "audio/midi");
+    (toDrive ? uploadToDrive : downloadFile)(data, `progression-${chords.map((chord) => chord.plain).join("-")}-${bpm}bpm.mid`, "audio/midi");
   };
 
   useAssistantTool("progressions", {
@@ -352,9 +353,9 @@ export function ProgressionTool() {
         <button type="button" className="secondary-button" onClick={toSongbook}>
           <NotebookPen size={16} /> לשירון
         </button>
-        <button type="button" className="secondary-button" onClick={downloadMidi}>
+        <><button type="button" className="secondary-button" onClick={() => downloadMidi()}>
           <Download size={16} /> הורדת MIDI
-        </button>
+        </button><button type="button" className="secondary-button" onClick={() => downloadMidi(true)}>העלאה לדרייב</button></>
       </div>
     </section>
   );

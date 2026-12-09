@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { Download, FileAudio, Headphones, Layers, Mic, Play, Square, Timer, Trash2, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { openAudioFile } from "../components/AudioPicker";
@@ -678,7 +679,7 @@ export function RecorderTool() {
     return new File([blob], "multitrack-mix.wav", { type: "audio/wav" });
   });
 
-  const exportMix = async (): Promise<File | null> => {
+  const exportMix = async (toDrive = false): Promise<File | null> => {
     if (!tracksRef.current.length) return null;
     if (!audibleTracks(tracksRef.current).length) {
       setError("כל הערוצים מושתקים — אין מה לייצא.");
@@ -692,7 +693,7 @@ export function RecorderTool() {
       // An ASCII name: some Chromium builds fall back to a bare "download"
       // for a Hebrew one, which then opens nowhere.
       const file = new File([blob], "multitrack-mix.wav", { type: "audio/wav" });
-      downloadFile(file, file.name, file.type);
+      (toDrive ? uploadToDrive : downloadFile)(file, file.name, file.type);
       return file;
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "הייצוא נכשל.");
@@ -1020,13 +1021,13 @@ export function RecorderTool() {
             </div>
           </div>
           <div className="download-buttons">
-            <button type="button" onClick={() => void exportMix()} disabled={busy !== null || recordingNow}>
+            <><button type="button" onClick={() => void exportMix()} disabled={busy !== null || recordingNow}>
               <Download size={17} />
               <span>
                 {busy === "export" ? "מייצא…" : "הורד מיקס"}
                 <small>WAV סטריאו</small>
               </span>
-            </button>
+            </button><button type="button" onClick={() => void exportMix(true)} disabled={busy !== null || recordingNow}>העלאה לדרייב</button></>
             <button type="button" onClick={() => void sendToMixer()} disabled={busy !== null || recordingNow}>
               <Layers size={17} />
               <span>

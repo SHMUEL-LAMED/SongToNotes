@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { ArrowDown, ArrowUp, Combine, Download, GripVertical, Layers, Loader2, Play, Scissors, Smartphone, Square, Trash2, UploadCloud, Wand2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ACCEPTED_EXTENSIONS, AudioFileProblem, formatBytes, openAudioFile } from "../components/AudioPicker";
@@ -644,11 +645,11 @@ export function JoinerTool() {
   });
 
   /** Renders the join as a file; downloads it unless told otherwise. */
-  const exportJoin = async (as: Format, download = true): Promise<File | null> => {
+  const exportJoin = async (as: Format, download = true, toDrive = false): Promise<File | null> => {
     if (!clips.length || busyRef.current) return null;
     // An MP3 made at another quality is not what was asked for now.
     if (fresh && fresh.file.name.endsWith(`.${as}`) && (as === "wav" || fresh.kbps === kbps)) {
-      if (download) downloadFile(fresh.file, fresh.file.name, fresh.file.type);
+      if (download) (toDrive ? uploadToDrive : downloadFile)(fresh.file, fresh.file.name, fresh.file.type);
       return fresh.file;
     }
     busyRef.current = true;
@@ -676,7 +677,7 @@ export function JoinerTool() {
         file = new File([bytes], `${baseName()}.mp3`, { type: "audio/mpeg" });
       }
       setResult({ file, url: URL.createObjectURL(file), clips: list, transition: how, kbps });
-      if (download) downloadFile(file, file.name, file.type);
+      if (download) (toDrive ? uploadToDrive : downloadFile)(file, file.name, file.type);
       return file;
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "החיבור נכשל.");
@@ -911,12 +912,12 @@ export function JoinerTool() {
             </div>
 
             {!busy && (
-              <button className="primary-button" type="button" onClick={() => void exportJoin(format)} disabled={!clips.length}>
+              <><button className="primary-button" type="button" onClick={() => void exportJoin(format)} disabled={!clips.length}>
                 <Wand2 size={20} /> {clips.length > 1 ? "חבר והורד" : "חתוך והורד"} {format.toUpperCase()}
                 <small>
                   {formatPrecise(total)} · בערך {formatBytes(format === "mp3" ? (total * kbps * 1000) / 8 : total * format0.sampleRate * format0.channels * 2 + 44)}
                 </small>
-              </button>
+              </button><button className="primary-button" type="button" onClick={() => void exportJoin(format, true, true)} disabled={!clips.length}>העלאה לדרייב</button></>
             )}
             {busy && (
               <div className="processing-box" aria-live="polite">
@@ -944,12 +945,12 @@ export function JoinerTool() {
               </div>
               <div className="download-buttons">
                 {fresh && (
-                  <button type="button" onClick={() => downloadFile(fresh.file, fresh.file.name, fresh.file.type)}>
+                  <><button type="button" onClick={() => downloadFile(fresh.file, fresh.file.name, fresh.file.type)}>
                     <Download size={17} />
                     <span>
                       הורד שוב<small>{fresh.file.name.endsWith(".mp3") ? "MP3" : "WAV"}</small>
                     </span>
-                  </button>
+                  </button><button type="button" onClick={() => uploadToDrive(fresh.file, fresh.file.name, fresh.file.type)}>העלאה לדרייב</button></>
                 )}
                 <button type="button" onClick={() => void sendTo("ringtone")} disabled={Boolean(busy)}>
                   <Smartphone size={17} />

@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { BellRing, Download, Layers, Loader2, Music2, SlidersHorizontal, Square, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { AudioPicker, useAudioFile } from "../components/AudioPicker";
@@ -241,9 +242,9 @@ export function SpeechSongTool() {
   // The song is what goes on to the next tool.
   useOfferResult(result, fileName, () => buildFile()!);
 
-  const exportWav = () => {
+  const exportWav = (toDrive = false) => {
     const file = buildFile();
-    if (file) downloadFile(file, file.name, "audio/wav");
+    if (file) (toDrive ? uploadToDrive : downloadFile)(file, file.name, "audio/wav");
     return Boolean(file);
   };
 
@@ -560,12 +561,12 @@ export function SpeechSongTool() {
               </div>
             </div>
             <div className="download-buttons">
-              <button type="button" onClick={exportWav} disabled={!result}>
+              <><button type="button" onClick={() => exportWav()} disabled={!result}>
                 <Download size={17} />
                 <span>
                   WAV<small>{current.label}</small>
                 </span>
-              </button>
+              </button><button type="button" onClick={() => exportWav(true)} disabled={!result}>העלאה לדרייב</button></>
               <button type="button" onClick={() => sendTo("mixer")} disabled={!result}>
                 <Layers size={17} />
                 <span>

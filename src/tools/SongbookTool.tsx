@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { ChevronDown, ChevronUp, Copy, Check, Download, FolderOpen, Languages, Minus, Pause, Play, Plus, Printer, Type, Wand2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChordDiagram } from "../components/ChordDiagram";
@@ -591,12 +592,12 @@ export function SongbookTool({ initial = null }: Props) {
                 הדפס<small>או שמור כ־PDF</small>
               </span>
             </button>
-            <button type="button" onClick={() => { const file = buildFile(); if (file) downloadFile(file, file.name, file.type); }} disabled={!body.trim()}>
+            <><button type="button" onClick={() => { const file = buildFile(); if (file) downloadFile(file, file.name, file.type); }} disabled={!body.trim()}>
               <Download size={17} />
               <span>
                 TXT<small>אקורדים מעל המילים</small>
               </span>
-            </button>
+            </button><button type="button" onClick={() => { const file = buildFile(); if (file) uploadToDrive(file, file.name, file.type); }} disabled={!body.trim()}>העלאה לדרייב</button></>
             <button type="button" onClick={() => void copy()} disabled={!body.trim()}>
               {copied ? <Check size={17} /> : <Copy size={17} />}
               <span>

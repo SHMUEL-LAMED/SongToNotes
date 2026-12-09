@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { Download, Pause, Play, Square, Volume2, Wand2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CreditCost } from "../components/CreditCost";
@@ -413,12 +414,12 @@ export function TtsTool({ initial = null }: Props) {
             </button>
             {result && (
               <>
-                <button type="button" onClick={() => downloadFile(result.file, result.file.name, result.file.type)}>
+                <><button type="button" onClick={() => downloadFile(result.file, result.file.name, result.file.type)}>
                   <Download size={17} />
                   <span>
                     הורד<small>MP3</small>
                   </span>
-                </button>
+                </button><button type="button" onClick={() => uploadToDrive(result.file, result.file.name, result.file.type)}>העלאה לדרייב</button></>
                 <ShareButton build={() => result.file} title={result.file.name} />
                 <button type="button" onClick={() => void handOffTo("convert", result.file, "ההקראה")}>
                   <Wand2 size={17} />

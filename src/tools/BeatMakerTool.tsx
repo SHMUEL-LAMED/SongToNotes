@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import {
   ArrowLeftRight,
   Dices,
@@ -256,7 +257,7 @@ export function BeatMakerTool() {
 
   /** Renders and sends the loop; resolves with the file, or with the reason it did not happen. */
   const exportTo = async (
-    target: "download" | "mixer" | "convert",
+    target: "download" | "drive" | "mixer" | "convert",
     length = bars,
   ): Promise<{ file: File } | { error: string }> => {
     if (busy) return { error: "ייצוא אחר כבר רץ." };
@@ -270,6 +271,7 @@ export function BeatMakerTool() {
     try {
       const file = await render(length);
       if (target === "download") downloadFile(file, file.name, file.type);
+      else if (target === "drive") uploadToDrive(file, file.name, file.type);
       else await handOffTo(target, file, "הביט ממכונת התופים");
       return { file };
     } catch (caught) {
@@ -513,12 +515,12 @@ export function BeatMakerTool() {
           </div>
         </div>
         <div className="download-buttons">
-          <button type="button" onClick={() => void exportTo("download")} disabled={Boolean(busy)}>
+          <><button type="button" onClick={() => void exportTo("download")} disabled={Boolean(busy)}>
             {busy === "download" ? <LoaderCircle size={17} className="spin" /> : <Download size={17} />}
             <span>
               הורדת WAV<small>{bars} תיבות · {bpm} BPM</small>
             </span>
-          </button>
+          </button><button type="button" onClick={() => void exportTo("drive")} disabled={Boolean(busy)}>העלאה לדרייב</button></>
           <button type="button" onClick={() => void exportTo("mixer")} disabled={Boolean(busy)}>
             {busy === "mixer" ? <LoaderCircle size={17} className="spin" /> : <Layers size={17} />}
             <span>

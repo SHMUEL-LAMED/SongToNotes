@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { Dices, Download, History, Lock, LockOpen, Music, Pause, Piano, Play, Repeat, Shuffle } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { downloadFile } from "../lib/export";
@@ -304,9 +305,9 @@ export function MelodyTool() {
   /* ---- taking it away ---- */
 
   const downloadMidi = useCallback(
-    (tune: Melody = melody) => {
+    (tune: Melody = melody, toDrive = false) => {
       const data = melodyToMidi(tune, bpm, chords);
-      downloadFile(data, `melody-${plainKey(keyLabel(tune.settings.key, tune.settings.scale))}-${tune.settings.mood}-${bpm}bpm-${seedCode(tune.settings.rhythmSeed, tune.settings.noteSeed)}.mid`, "audio/midi");
+      (toDrive ? uploadToDrive : downloadFile)(data, `melody-${plainKey(keyLabel(tune.settings.key, tune.settings.scale))}-${tune.settings.mood}-${bpm}bpm-${seedCode(tune.settings.rhythmSeed, tune.settings.noteSeed)}.mid`, "audio/midi");
     },
     [bpm, chords, melody],
   );
@@ -539,13 +540,13 @@ export function MelodyTool() {
       </div>
 
       <div className="download-buttons melody-downloads">
-        <button type="button" onClick={() => downloadMidi()}>
+        <><button type="button" onClick={() => downloadMidi()}>
           <Download size={20} />
           <span>
             הורדת MIDI
             <small>{chords ? "ערוץ מנגינה וערוץ אקורדים" : "המנגינה בלבד"}</small>
           </span>
-        </button>
+        </button><button type="button" onClick={() => downloadMidi(undefined, true)}>העלאה לדרייב</button></>
         <button type="button" onClick={learnOnPiano}>
           <Piano size={20} />
           <span>

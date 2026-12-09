@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+import { uploadToDrive } from "../lib/driveUpload";
 import { Captions, Download, FileText, LogIn, Wand2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AudioPicker, useAudioFile } from "../components/AudioPicker";
@@ -391,13 +393,13 @@ export function LyricsTool({ initial = null }: Props) {
                     ["txt", "TXT", "המילים בלבד"],
                   ] as const
                 ).map(([format, label, note]) => (
-                  <button key={format} type="button" onClick={() => { const file = buildFile(format); if (file) downloadFile(file, file.name, file.type); }}>
+                  <Fragment key={format}><button type="button" onClick={() => { const file = buildFile(format); if (file) downloadFile(file, file.name, file.type); }}>
                     {format === "srt" ? <Captions size={17} /> : <FileText size={17} />}
                     <span>
                       {label}
                       <small>{note}</small>
                     </span>
-                  </button>
+                  </button><button type="button" onClick={() => { const file = buildFile(format); if (file) uploadToDrive(file, file.name, file.type); }}>העלאה לדרייב</button></Fragment>
                 ))}
                 <ShareButton build={() => buildFile("lrc")} title={`מילים — ${title}`} />
               </div>

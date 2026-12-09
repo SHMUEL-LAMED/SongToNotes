@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { createDemoAudio } from "../lib/demoAudio";
 import {
   AudioLines,
@@ -220,7 +221,7 @@ export function TranscriberTool({ initial }: Props) {
   // The staff only exists while its tab is open. Printing or saving it from
   // another tab used to do nothing at all (print) or ask the visitor to go and
   // open the tab (image); now the tab opens and the action runs once drawn.
-  const pendingSheetRef = useRef<"print" | "svg" | null>(null);
+  const pendingSheetRef = useRef<"print" | "svg" | "drive-svg" | null>(null);
   const playerRef = useRef<NotePlayer | null>(null);
 
   const transcriber = useTranscriber();
@@ -641,14 +642,14 @@ export function TranscriberTool({ initial }: Props) {
 
   // ---- downloads ----
 
-  function download(kind: "midi" | "musicxml" | "abc" | "csv" | "svg" | "tab") {
+  function download(kind: "midi" | "musicxml" | "abc" | "csv" | "svg" | "tab", toDrive = false) {
     const base = safeFilename(title);
     if (kind === "tab") {
-      downloadFile(guitarTab, `${base}-tab.txt`, "text/plain;charset=utf-8");
+      (toDrive ? uploadToDrive : downloadFile)(guitarTab, `${base}-tab.txt`, "text/plain;charset=utf-8");
       return;
     }
     if (kind === "midi") {
-      downloadFile(
+      (toDrive ? uploadToDrive : downloadFile)(
         notesToMidi(notes, {
           bpm: tempo.bpm,
           quantized: true,
@@ -660,34 +661,34 @@ export function TranscriberTool({ initial }: Props) {
         "audio/midi",
       );
     } else if (kind === "musicxml") {
-      downloadFile(
+      (toDrive ? uploadToDrive : downloadFile)(
         scoreToMusicXml(score),
         `${base}.musicxml`,
         "application/vnd.recordare.musicxml+xml;charset=utf-8",
       );
     } else if (kind === "abc") {
-      downloadFile(abc, `${base}.abc`, "text/vnd.abc;charset=utf-8");
+      (toDrive ? uploadToDrive : downloadFile)(abc, `${base}.abc`, "text/vnd.abc;charset=utf-8");
     } else if (kind === "csv") {
-      downloadFile(
+      (toDrive ? uploadToDrive : downloadFile)(
         notesToCsv(notes, keySignature, settings.transpose),
         `${base}.csv`,
         "text/csv;charset=utf-8",
       );
     } else {
-      withSheet("svg");
+      withSheet(toDrive ? "drive-svg" : "svg");
     }
   }
 
-  function runSheetAction(action: "print" | "svg", staff: SVGSVGElement) {
+  function runSheetAction(action: "print" | "svg" | "drive-svg", staff: SVGSVGElement) {
     if (action === "print") {
       printSheet(staff, title);
       return;
     }
     const svg = sheetToSvg(staff);
-    if (svg) downloadFile(svg, `${safeFilename(title)}.svg`, "image/svg+xml;charset=utf-8");
+    if (svg) (action === "drive-svg" ? uploadToDrive : downloadFile)(svg, `${safeFilename(title)}.svg`, "image/svg+xml;charset=utf-8");
   }
 
-  function withSheet(action: "print" | "svg") {
+  function withSheet(action: "print" | "svg" | "drive-svg") {
     if (sheetSvgRef.current) {
       runSheetAction(action, sheetSvgRef.current);
       return;
@@ -1444,9 +1445,9 @@ export function TranscriberTool({ initial }: Props) {
               )}
               {activeTab === "tab" && (
                 <>
-                  <button className="icon-button" type="button" onClick={() => download("tab")} aria-label="הורד את הטאבים" title="הורדה כקובץ טקסט">
+                  <><button className="icon-button" type="button" onClick={() => download("tab")} aria-label="הורד את הטאבים" title="הורדה כקובץ טקסט">
                     <Download size={17} />
-                  </button>
+                  </button><button className="secondary-button compact" type="button" onClick={() => download("tab", true)} aria-label="העלאה לדרייב" title="העלאה לדרייב">העלאה לדרייב</button></>
                   <button className="icon-button" type="button" onClick={() => void copyTab()} aria-label="העתק את הטאבים" title={copied ? "הועתק!" : "העתק את הטאבים"}>
                     {copied ? <Check size={17} /> : <Copy size={17} />}
                   </button>
@@ -1578,48 +1579,48 @@ export function TranscriberTool({ initial }: Props) {
               </div>
             </div>
             <div className="download-buttons">
-              <button onClick={() => download("musicxml")} type="button">
+              <><button onClick={() => download("musicxml")} type="button">
                 <FileMusic size={17} />
                 <span>
                   MusicXML<small>MuseScore ותוכנות תווים</small>
                 </span>
-              </button>
-              <button onClick={() => download("midi")} type="button">
+              </button><button onClick={() => download("musicxml", true)} type="button">העלאה לדרייב</button></>
+              <><button onClick={() => download("midi")} type="button">
                 <ListMusic size={17} />
                 <span>
                   MIDI<small>תוכנות אולפן ונגינה</small>
                 </span>
-              </button>
-              <button onClick={() => download("svg")} type="button">
+              </button><button onClick={() => download("midi", true)} type="button">העלאה לדרייב</button></>
+              <><button onClick={() => download("svg")} type="button">
                 <Image size={17} />
                 <span>
                   תמונת תווים<small>SVG להדפסה ולשיתוף</small>
                 </span>
-              </button>
+              </button><button onClick={() => download("svg", true)} type="button">העלאה לדרייב</button></>
               <button onClick={() => withSheet("print")} type="button">
                 <Printer size={17} />
                 <span>
                   הדפסה / PDF<small>דף תווים להדפסה</small>
                 </span>
               </button>
-              <button onClick={() => download("tab")} type="button">
+              <><button onClick={() => download("tab")} type="button">
                 <Guitar size={17} />
                 <span>
                   טאבים לגיטרה<small>קובץ טקסט לנגינה</small>
                 </span>
-              </button>
-              <button onClick={() => download("abc")} type="button">
+              </button><button onClick={() => download("tab", true)} type="button">העלאה לדרייב</button></>
+              <><button onClick={() => download("abc")} type="button">
                 <FileMusic size={17} />
                 <span>
                   ABC<small>קובץ תווים טקסטואלי</small>
                 </span>
-              </button>
-              <button onClick={() => download("csv")} type="button">
+              </button><button onClick={() => download("abc", true)} type="button">העלאה לדרייב</button></>
+              <><button onClick={() => download("csv")} type="button">
                 <ListMusic size={17} />
                 <span>
                   CSV<small>רשימת כל התווים</small>
                 </span>
-              </button>
+              </button><button onClick={() => download("csv", true)} type="button">העלאה לדרייב</button></>
             </div>
           </div>
         </section>

@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { loadArtwork, readVisualizerMedia, seekVideo, waitForVideo } from "../lib/visualizerMedia";
 import {
   Clapperboard,
@@ -1029,11 +1030,15 @@ export function VisualizerTool() {
                   />
                 </div>
                 <div className="visualizer-stage-bar">
-                  <button type="button" className="secondary-button" disabled={recording || !mediaReady} onClick={() => {
+                  <><button type="button" className="secondary-button" disabled={recording || !mediaReady} onClick={() => {
                     engine.canvas?.toBlob((blob) => {
                       if (blob) downloadFile(blob, `${title || "תמונה-לשיתוף"}.png`, "image/png");
                     }, "image/png");
-                  }}><Download size={16} /> הורד תמונה</button>
+                  }}><Download size={16} /> הורד תמונה</button><button type="button" className="secondary-button" disabled={recording || !mediaReady} onClick={() => {
+                    engine.canvas?.toBlob((blob) => {
+                      if (blob) uploadToDrive(blob, `${title || "תמונה-לשיתוף"}.png`, "image/png");
+                    }, "image/png");
+                  }}>העלאה לדרייב</button></>
                   {playing ? (
                     <button type="button" className="secondary-button" onClick={stopPreview}>
                       <Square size={16} /> עצור
@@ -1345,12 +1350,12 @@ export function VisualizerTool() {
                 </div>
                 <video className={`visualizer-result-video is-${aspect}`} src={result.url} controls playsInline aria-label="הסרטון שנוצר" />
                 <div className="download-buttons">
-                  <button type="button" onClick={() => downloadFile(result.blob, result.name, result.blob.type)}>
+                  <><button type="button" onClick={() => downloadFile(result.blob, result.name, result.blob.type)}>
                     <Download size={17} />
                     <span>
                       הורד את הסרטון<small>{result.type.extension.toUpperCase()}</small>
                     </span>
-                  </button>
+                  </button><button type="button" onClick={() => uploadToDrive(result.blob, result.name, result.blob.type)}>העלאה לדרייב</button></>
                   <ShareButton build={() => new File([result.blob], result.name, { type: result.blob.type })} title={title || result.name} />
                 </div>
               </div>

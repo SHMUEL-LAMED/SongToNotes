@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { currentLang } from "../lib/i18n";
 import {
   Archive,
@@ -392,6 +393,8 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
 
   const download = (work: SavedWork) =>
     void withFile(work, (file) => downloadFile(file, file.name, file.type || "audio/wav"));
+
+  const drive = (work: SavedWork) => void withFile(work, (file) => uploadToDrive(file, file.name, file.type));
 
   const share = (work: SavedWork) =>
     void withFile(work, async (file) => {
@@ -939,6 +942,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
                           <button type="button" className="icon-button" aria-label="הורד את הקובץ" onClick={() => download(work)}>
                             <Download size={17} />
                           </button>
+                          <button type="button" className="icon-button" title="העלאה לדרייב" aria-label="העלאה לדרייב" onClick={() => drive(work)}><Cloud size={17} /></button>
                           {canShare && (
                             <button type="button" className="icon-button" aria-label="שתף את הקובץ" onClick={() => share(work)}>
                               <Share2 size={17} />
@@ -1019,6 +1023,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
               <p className="admin-empty">עדיין אין קבצים.</p>
             )}
           </Card>
+          <Card title="העלאה לדרייב" icon={<Cloud size={17}/>} hint="בחר כל קובץ מהמכשיר"><input type="file" aria-label="בחירת קובץ לדרייב" onChange={event => { const file = event.currentTarget.files?.[0]; if (file) uploadToDrive(file, file.name, file.type); event.currentTarget.value = ""; }}/></Card>
           <Card title="איפה הקבצים" icon={<Cloud size={17} />}>
             <ul className="admin-facts">
               <li><span>בענן, בתיקייה פרטית שלך</span><b>{cloud.count} <small><bdi dir="ltr">{formatBytes(cloud.bytes)}</bdi></small></b></li>
@@ -1262,6 +1267,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
                   <button type="button" className="secondary-button" onClick={() => download(preview)}>
                     <Download size={16} /> הורדה
                   </button>
+                  <button type="button" className="secondary-button" onClick={() => drive(preview)}><Cloud size={16}/> העלאה לדרייב</button>
                 </>
               )}
             </div>

@@ -1,3 +1,4 @@
+import { uploadToDrive } from "../lib/driveUpload";
 import { Check, Copy, Download, FolderOpen, ImagePlus, Link2, Share2, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ShareTargetButtons } from "../components/SiteShare";
@@ -526,14 +527,14 @@ export function SongCardTool() {
   const share = useMemo(() => shareText(fields), [fields]);
   const { chords, invalid } = useMemo(() => parseChords(fields.chords), [fields.chords]);
 
-  const download = useCallback(async () => {
+  const download = useCallback(async (toDrive = false) => {
     const file = await renderFile();
     if (!file) {
       setStatus({ tone: "error", text: "לא הצלחנו ליצור את התמונה" });
       return null;
     }
-    downloadFile(file, file.name, file.type);
-    setStatus({ tone: "ok", text: `${file.name} ירד` });
+    (toDrive ? uploadToDrive : downloadFile)(file, file.name, file.type);
+    setStatus({ tone: "ok", text: toDrive ? "הקובץ מוכן להעלאה לדרייב" : `${file.name} ירד` });
     return file;
   }, [renderFile]);
 
@@ -660,7 +661,7 @@ export function SongCardTool() {
           </div>
 
           <div className="download-buttons songcard-actions">
-            <button type="button" onClick={() => void download()}>
+            <><button type="button" onClick={() => void download()}>
               <Download size={20} />
               <span>
                 הורדת התמונה
@@ -668,7 +669,7 @@ export function SongCardTool() {
                   <bdi dir="ltr">PNG · {width}×{height}</bdi>
                 </small>
               </span>
-            </button>
+            </button><button type="button" onClick={() => void download(true)}>העלאה לדרייב</button></>
             {SHARE_PROBE && (
               <button
                 type="button"

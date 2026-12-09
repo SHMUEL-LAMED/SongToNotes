@@ -1,3 +1,4 @@
+import { DriveUploadPanel } from "./components/DriveUploadPanel";
 import { CircleSlash, Info, Keyboard, MessageSquareText, Palette, PowerOff, Route as RouteIcon, Share2, Sparkles, UserRound, Wrench, House, Zap } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { AccountDrawer } from "./components/AccountDrawer";
@@ -766,5 +767,5 @@ function WorkspaceApp() {
 // The studio paints at once: who is signed in comes from the session this
 // browser keeps (see lib/auth.tsx), not from waiting on the client library.
 export default function App() {
-  return <WorkspaceApp />;
+  return <><WorkspaceApp /><DriveUploadPanel /></>;
 }
