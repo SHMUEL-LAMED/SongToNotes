@@ -209,7 +209,12 @@ export function listLocalWorks(): SavedWork[] {
   }
 }
 
+/** The last full listing per account, so a second visit shows it at once. */
+const listingCache = new Map<string, SavedWork[]>();
+
 function writeLocalWorks(items: SavedWork[]) {
+  // Any change here makes the remembered listing stale.
+  listingCache.clear();
   try {
     localStorage.setItem(WORKS_KEY, JSON.stringify(items.slice(0, LOCAL_LIMIT)));
   } catch {
@@ -440,7 +445,28 @@ export async function syncLocalFiles(userId: string) {
  * transcriptions and ringtones, and — without an account, or when the server
  * cannot be reached — the local history alone.
  */
+/**
+ * What can be shown before the server answers: the last full listing of
+ * this session, or else what this device holds. Null when there is nothing,
+ * so an empty page is not mistaken for an empty account.
+ */
+export function cachedWorks(userId?: string | null): SavedWork[] | null {
+  const cached = listingCache.get(userId ?? "");
+  if (cached) return cached;
+  const local = sortNewestFirst([
+    ...listLocalWorks(),
+    ...listLocalRingtones().map((item) => fromRingtone(item, true)),
+  ]);
+  return local.length ? local : null;
+}
+
 export async function listWorks(userId?: string | null): Promise<SavedWork[]> {
+  const result = await readWorks(userId);
+  listingCache.set(userId ?? "", result);
+  return result;
+}
+
+async function readWorks(userId?: string | null): Promise<SavedWork[]> {
   const local = listLocalWorks();
   if (!userId) {
     const ringtones = listLocalRingtones().map((item) => fromRingtone(item, true));
@@ -449,16 +475,19 @@ export async function listWorks(userId?: string | null): Promise<SavedWork[]> {
 
   // Ringtone rows made while signed out go up inside listRingtones, and the
   // file sync that follows needs those rows to exist.
-  const ringtones = await listRingtones(userId)
+  // The reads that do not depend on the ringtone upload start alongside it,
+  // rather than one round trip after another.
+  const ringtonesRead = listRingtones(userId)
     .then((rows) => rows.map((item) => fromRingtone(item, false)))
     .catch(() => listLocalRingtones().map((item) => fromRingtone(item, true)));
   // Offline, or with the server down, the list is what this device holds:
   // a failed read used to reject the whole listing, and the home page, the
   // drawer and the personal area all showed an empty history instead.
   const supabase = await getSupabase().catch(() => null);
-  if (!supabase) return sortNewestFirst([...local, ...ringtones]);
-  const [uploaded, remote, transcriptions] = await Promise.all([
-    syncLocalWorks(userId).catch(() => [] as SavedWork[]),
+  if (!supabase) return sortNewestFirst([...local, ...(await ringtonesRead)]);
+  const [ringtones, uploaded, remote, transcriptions] = await Promise.all([
+    ringtonesRead,
+    ringtonesRead.then(() => syncLocalWorks(userId)).catch(() => [] as SavedWork[]),
     Promise.resolve(
       supabase
         .from("works")
@@ -637,6 +666,7 @@ export async function renameWork(
 }
 
 export async function deleteWork(work: SavedWork, userId?: string | null): Promise<void> {
+  listingCache.clear();
   await deleteFile(work.id);
   if (userId && work.filePath) {
     // A file that will not go is left for the next delete; the row is what

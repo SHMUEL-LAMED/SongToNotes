@@ -11,6 +11,7 @@ import {
   CloudOff,
   Copy,
   Download,
+  Loader2,
   Ear,
   Eye,
   FileJson,
@@ -96,6 +97,7 @@ import {
   downloadWorkFile,
   getWorkFile,
   listWorkFiles,
+  cachedWorks,
   listWorks,
   renameWork,
   restoreWork,
@@ -199,7 +201,8 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
     setRouteTab(initialTab);
     setTab(isTab(initialTab) ? initialTab : "overview");
   }
-  const [works, setWorks] = useState<SavedWork[] | null>(null);
+  const [works, setWorks] = useState<SavedWork[] | null>(() => cachedWorks(userId));
+  const [syncing, setSyncing] = useState(true);
   const [files, setFiles] = useState<StoredFileInfo[]>([]);
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -235,6 +238,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
   const load = useCallback(() => {
     const token = (reloadRef.current += 1);
     setFailed(false);
+    setSyncing(true);
     void Promise.all([
       listWorks(userId).catch(() => {
         setFailed(true);
@@ -244,7 +248,8 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
     ]).then(([nextWorks, nextFiles]) => {
       if (token !== reloadRef.current) return;
       setFiles(nextFiles);
-      setWorks(nextWorks ?? []);
+      setWorks((current) => nextWorks ?? current ?? []);
+      setSyncing(false);
     });
   }, [userId]);
 
@@ -700,7 +705,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
       {tab === "overview" && (
         <div className="account-center-grid">
           <Card title="המשך מהמקום שעצרת" icon={<Clock size={19} />} hint="העבודות האחרונות שלך" actions={<button type="button" className="secondary-button compact" onClick={() => setTab("gallery")}>כל העבודות</button>}>
-            {works === null ? <p>טוען…</p> : all.length ? <div className="account-center-recent">
+            {works === null ? <WorksLoading compact /> : all.length ? <div className="account-center-recent">
               {all.slice(0, 6).map((work) => <button type="button" key={work.id} className="quick-item" onClick={() => onOpenWork(work)}>
                 <WorkThumb work={work} className="is-tiny" />
                 <span className="quick-item-text"><b>{work.title}</b><small>{KIND_LABELS[work.kind]} · {formatDate(work.createdAt)}</small></span>
@@ -835,8 +840,13 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
             </div>
           )}
 
+          {works !== null && syncing && (
+            <p className="me-syncing" role="status">
+              <Loader2 size={16} className="spin" aria-hidden="true" /> מעדכן מהפרופיל…
+            </p>
+          )}
           {works === null ? (
-            <p className="empty-history">טוען את מה ששמרת…</p>
+            <WorksLoading />
           ) : all.length === 0 ? (
             <div className="me-empty">
               <span className="tool-intro-icon">
@@ -1279,3 +1289,20 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
 }
 
 export default MePage;
+
+/** A clear sign that the saved works are on their way, shaped like the grid. */
+function WorksLoading({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className={`me-loading ${compact ? "is-compact" : ""}`} role="status" aria-live="polite">
+      <div className="me-loading-head">
+        <span className="me-loading-ring" aria-hidden="true" />
+        <strong>טוען את מה ששמרת…</strong>
+      </div>
+      <div className="me-loading-grid" aria-hidden="true">
+        {Array.from({ length: compact ? 3 : 6 }, (_, index) => (
+          <span key={index} className="me-loading-card" style={{ animationDelay: `${index * 0.12}s` }} />
+        ))}
+      </div>
+    </div>
+  );
+}
