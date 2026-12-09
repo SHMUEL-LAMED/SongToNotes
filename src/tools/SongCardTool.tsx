@@ -1,3 +1,4 @@
+import { LoadingLine } from "../components/LoadingLine";
 import { uploadToDrive } from "../lib/driveUpload";
 import { Check, Copy, Download, FolderOpen, ImagePlus, Link2, Share2, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -717,7 +718,7 @@ export function SongCardTool() {
             </div>
             {showImports && (
               <div className="songcard-imports">
-                {imports === null && <p className="table-footnote">טוען…</p>}
+                {imports === null && <LoadingLine text="טוען שירים שמורים…" />}
                 {imports?.length === 0 && <p className="table-footnote">אין עדיין שירים שמורים. שירים מהשירון וניתוחי סולם וקצב יופיעו כאן.</p>}
                 {imports && imports.length > 0 && (
                   <div className="songcard-import-list" role="list">

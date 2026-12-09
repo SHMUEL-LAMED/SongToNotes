@@ -1,3 +1,4 @@
+import { LoadingLine } from "../components/LoadingLine";
 import { uploadToDrive } from "../lib/driveUpload";
 import { ChevronDown, ChevronUp, Copy, Check, Download, FolderOpen, Languages, Minus, Pause, Play, Plus, Printer, Type, Wand2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -13,7 +14,9 @@ import { useAuth } from "../lib/auth";
 import { textCost } from "../lib/credits";
 import { useCredits } from "../lib/creditsContext";
 import { downloadFile, safeFilename } from "../lib/export";
-import { clearSongbookDraft, foldChordLines, parseChordSymbol, parseSong, songChords, songToText, peekSongbookDraft, transposeSong } from "../lib/songbook";
+import { clearSongbookDraft, foldChordLines, parseChordSymbol, parseSong, songChords, songToText, peekSongbookDraft,
+  readSongbookWip,
+  writeSongbookWip, transposeSong } from "../lib/songbook";
 import { useAssistantTool } from "../lib/useAssistantTool";
 import { useSaveWork } from "../lib/useSaveWork";
 import { listWorks, type SavedWork } from "../lib/works";
@@ -47,7 +50,8 @@ export function SongbookTool({ initial = null }: Props) {
     const opened = readInitial(initial);
     if (opened) return opened;
     const draft = peekSongbookDraft();
-    return draft ? { ...draft, transpose: 0 } : null;
+    if (draft) return { ...draft, transpose: 0 };
+    return readSongbookWip();
   });
   // Cleared only once the page is really on screen (see peekSongbookDraft).
   useEffect(() => clearSongbookDraft(), []);
@@ -57,6 +61,11 @@ export function SongbookTool({ initial = null }: Props) {
   const [flats, setFlats] = useState(false);
   const [fontSize, setFontSize] = useState(18);
   const [editing, setEditing] = useState(!restored?.body);
+  // What is on the page is kept on this device a moment after each change.
+  useEffect(() => {
+    const timer = window.setTimeout(() => writeSongbookWip({ title, body, transpose }), 400);
+    return () => window.clearTimeout(timer);
+  }, [title, body, transpose]);
   const [scrolling, setScrolling] = useState(false);
   const [scrollSpeed, setScrollSpeed] = useState(30);
   // "tempo" moves line by line to the song's beat, the way a teleprompter
@@ -376,7 +385,7 @@ export function SongbookTool({ initial = null }: Props) {
 
         {showSongs && (
           <div className="songbook-list" role="list">
-            {songs === null && <p className="table-footnote">טוען…</p>}
+            {songs === null && <LoadingLine text="טוען את השירים שלך…" />}
             {songs && songs.length === 0 && <p className="table-footnote">עדיין אין שירים שמורים. כתוב שיר ולחץ "שמור".</p>}
             {songs?.map((song) => (
               <button key={song.id} type="button" role="listitem" className="chip-toggle" onClick={() => openSong(song)}>

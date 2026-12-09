@@ -1,3 +1,4 @@
+import { LoadingLine } from "./LoadingLine";
 import {
   Download,
   ArrowLeft,
@@ -22,7 +23,7 @@ import { useCredits } from "../lib/creditsContext";
 import { isStarred, loadMarks } from "../lib/marks";
 import { monthCount, streak, topKind } from "../lib/me";
 import { findTool } from "../lib/tools";
-import { KIND_LABELS, KIND_TOOL, describeWork, listWorks, type SavedWork } from "../lib/works";
+import { KIND_LABELS, KIND_TOOL, cachedWorks, describeWork, listWorks, type SavedWork } from "../lib/works";
 import { WorkThumb } from "./WorkThumb";
 
 type Props = {
@@ -52,7 +53,7 @@ export function AccountDrawer({ open, onClose, onOpenWork, onOpenPage, onOpenAdm
   const installer = useInstallPrompt();
   const { user, profile, signOut, signInWithGoogle } = useAuth();
   const { rules, status: credits } = useCredits();
-  const [works, setWorks] = useState<SavedWork[] | null>(null);
+  const [works, setWorks] = useState<SavedWork[] | null>(() => cachedWorks(user?.id ?? null));
   const [query, setQuery] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [now, setNow] = useState(() => new Date());
@@ -248,7 +249,7 @@ export function AccountDrawer({ open, onClose, onOpenWork, onOpenPage, onOpenAdm
           <button type="button" aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly(true)}><Star size={15}/> מועדפים</button>
         </div>
         {works === null ? (
-          <p className="empty-history">טוען…</p>
+          <LoadingLine text="טוען את מה ששמרת…" />
         ) : recent.length === 0 ? (
           <p className="empty-history">{all.length ? "אין התאמה." : "עדיין לא שמרת כלום. בכל כלי יש כפתור „שמור באזור האישי”."}</p>
         ) : (

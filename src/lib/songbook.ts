@@ -43,6 +43,35 @@ export function clearSongbookDraft() {
   }
 }
 
+const WIP_KEY = "musictools.songbook.wip.v1";
+
+/**
+ * The song being written, kept on this device as it is typed, so a refresh,
+ * a closed tab or a crash never loses it.
+ */
+export function readSongbookWip(): { title: string; body: string; transpose: number } | null {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(WIP_KEY) || "null") as { title?: unknown; body?: unknown; transpose?: unknown } | null;
+    if (!parsed || typeof parsed.body !== "string" || !parsed.body.trim()) return null;
+    return {
+      title: typeof parsed.title === "string" ? parsed.title : "",
+      body: parsed.body,
+      transpose: typeof parsed.transpose === "number" && Number.isFinite(parsed.transpose) ? Math.round(parsed.transpose) : 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function writeSongbookWip(wip: { title: string; body: string; transpose: number }) {
+  try {
+    if (wip.body.trim()) localStorage.setItem(WIP_KEY, JSON.stringify(wip));
+    else localStorage.removeItem(WIP_KEY);
+  } catch {
+    // Storage blocked or full: the page still works, only without the copy.
+  }
+}
+
 /** The waiting draft, and it stops waiting. */
 export function takeSongbookDraft(): { title: string; body: string } | null {
   const draft = peekSongbookDraft();

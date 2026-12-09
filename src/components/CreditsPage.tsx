@@ -1,3 +1,4 @@
+import { LoadingLine } from "./LoadingLine";
 import {
   ArrowLeft,
   CalendarClock,
@@ -108,7 +109,7 @@ export function CreditsPage({ onOpen, onSignInError }: Props) {
           ) : (
             <div className="credits-balance is-loading" role="status">
               {loading ? (
-                <p>טוען את הקרדיטים…</p>
+                <LoadingLine text="טוען את הקרדיטים…" large />
               ) : (
                 <p>
                   לא הצלחנו לטעון את הקרדיטים.{" "}

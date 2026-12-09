@@ -26,7 +26,7 @@ import { useCredits } from "../lib/creditsContext";
 import { markShared } from "../lib/siteShare";
 import { clearRecentTools, useFavorites, useRecentTools } from "../lib/prefs";
 import { MENU_TOOLS, findTool, type ToolDefinition } from "../lib/tools";
-import { KIND_LABELS, KIND_TOOL, describeWork, listWorks, type SavedWork } from "../lib/works";
+import { KIND_LABELS, KIND_TOOL, cachedWorks, describeWork, listWorks, type SavedWork } from "../lib/works";
 import { Button, Chip, SectionHead } from "../ui";
 import { QuickStart } from "./QuickStart";
 import { SiteFooter } from "./SiteFooter";
@@ -85,7 +85,7 @@ export function Home({ onOpen, onOpenWork, disabledTools = NO_TOOLS, onFeedback,
   const { user, profile } = useAuth();
   const { favorites } = useFavorites();
   const recentTools = useRecentTools();
-  const [works, setWorks] = useState<SavedWork[]>([]);
+  const [works, setWorks] = useState<SavedWork[]>(() => (cachedWorks(user?.id ?? null) ?? []).slice(0, 4));
   const [now] = useState(() => new Date());
 
   useEffect(() => {
