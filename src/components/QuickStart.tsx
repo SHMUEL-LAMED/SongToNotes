@@ -205,8 +205,17 @@ export function QuickStart({
         }}
         onDrop={onDrop}
       >
-        <span className="quick-drop-icon" aria-hidden="true">
-          <UploadCloud size={22} />
+        <span className="signal-art" aria-hidden="true">
+          <span className="signal-bars">
+            {Array.from({ length: 39 }, (_, index) => {
+              const envelope = 0.24 + 0.76 * Math.abs(Math.sin(index * 0.24));
+              const height = Math.round(10 + 78 * envelope * (0.28 + 0.72 * Math.abs(Math.sin(index * 2.39))));
+              return <i key={index} style={{ "--signal-h": `${height}%`, "--signal-delay": `${index * 22}ms` } as CSSProperties} />;
+            })}
+          </span>
+          <span className="signal-orbit signal-orbit-outer" />
+          <span className="signal-orbit signal-orbit-inner" />
+          <span className="quick-drop-icon"><UploadCloud size={28} /></span>
         </span>
         <strong>גררו שיר, הקלטה או סרטון לכאן</strong>
         <span>או לחצו לבחירת קובץ — ונציע מה אפשר לעשות איתו</span>

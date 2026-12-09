@@ -1,0 +1,226 @@
+/* Motion Studio — a more cinematic, responsive workspace.
+   Decorative motion finishes on its own; no sound is implied by the artwork. */
+:root {
+  --studio-ink: #09162b;
+  --studio-blue: #5c79ff;
+  --studio-mint: #64efd0;
+  --studio-violet: #b493ff;
+  --studio-ease: cubic-bezier(.18,.78,.24,1);
+  --brand-gradient: linear-gradient(118deg, #5678f3, #8e66e9 52%, #39bba6);
+}
+:root:not([data-theme="dark"]) {
+  --bg: #f2f5fa;
+  --bg-deep: #e7edf8;
+  --sidebar-bg: rgba(248,251,255,.94);
+  --aurora-a: #b9c9f35c;
+  --aurora-b: #d6c6f34d;
+  --aurora-c: #bcece34d;
+  --aurora-d: #d5e6fa55;
+}
+:root[data-theme="dark"] {
+  --bg: #080e1c;
+  --bg-deep: #060b16;
+  --sidebar-bg: rgba(13,21,38,.94);
+  --surface-solid: #131e33;
+  --aurora-a: #263b824d;
+  --aurora-b: #51328445;
+  --aurora-c: #155b6745;
+  --aurora-d: #263b8240;
+}
+
+/* A bolder home hero: a studio console on one side, a quiet editorial
+   headline on the other. This palette stays legible in either theme. */
+.home .hub-hero {
+  --text: #f5f8ff;
+  --text-soft: #d6e2f8;
+  --text-muted: #c2cee3;
+  --line: #ffffff26;
+  --line-strong: #ffffff43;
+  --surface: #ffffff0b;
+  --surface-2: #ffffff12;
+  --accent-text: #a7ffe8;
+  --accent-soft: #ffffff16;
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  padding: clamp(24px, 4vw, 52px);
+  gap: clamp(24px, 4vw, 56px);
+  border-radius: 34px;
+  border: 1px solid #7089d054;
+  background: radial-gradient(ellipse at 90% 5%, #344c9360, transparent 55%),
+    radial-gradient(ellipse at 5% 100%, #1a8a8f38, transparent 65%), #0b172b;
+  box-shadow: 0 26px 65px -34px #0717349c;
+}
+.home .hub-hero::before {
+  inset: 0;
+  height: auto;
+  background: repeating-linear-gradient(0deg, transparent 0 39px, #92b6f109 39px 40px),
+              repeating-linear-gradient(90deg, transparent 0 39px, #92b6f109 39px 40px);
+  opacity: 1;
+  mask: none;
+  -webkit-mask: none;
+  animation: none;
+}
+.home .hub-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto -20% -67% 28%;
+  height: 105%;
+  border: 1px solid #8fc7ff24;
+  border-radius: 50%;
+  box-shadow: 0 0 0 38px #8fc7ff09, 0 0 0 78px #8fc7ff08, 0 0 0 120px #8fc7ff05;
+  pointer-events: none;
+  z-index: 0;
+}
+.home .hero-copy { gap: 18px; }
+.home .hero-title { font-size: clamp(34px, 3.3vw + 14px, 65px); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; }
+.home .hero-title em { background-image: linear-gradient(108deg,#9dcbff,#c2aeff 55%,#8cf8d8); background-size: 150% 100%; color: transparent; animation: studio-title-glint 2s ease-out 1 both; }
+.home .hero-kicker { color: #d8e9ff; background: #ffffff13; border-color: #ffffff24; }
+.home .hero-bar { width: 84px; background: linear-gradient(90deg,#71f7d4,#8aa4ff); box-shadow: 0 0 18px #6aefd65c; transform-origin: right; }
+.home .hero-lead { color: #d4dff1; font-size: 16px; line-height: 1.75; }
+.home .hero-pillars svg { color: #97e4db; }
+.home .hero-pillars li { color: #dce7fb; }
+.home .hero-actions .hero-cta { color: #101e37; background: linear-gradient(115deg,#8ddaf9,#a5a8ff); border: 0; box-shadow: 0 9px 26px #7083ff55; }
+.home .hero-actions .btn-secondary { color: #e9f2ff; background: #ffffff12; border-color: #ffffff3b; }
+.home .quick-start.deck {
+  background: linear-gradient(150deg,#182741,#0a1325 70%);
+  border: 1px solid #7f9ccf45;
+  border-radius: 26px;
+  padding: clamp(16px, 2vw, 24px);
+  box-shadow: 0 22px 45px #03081555, inset 0 1px 0 #ffffff13;
+}
+.home .quick-start.deck::before { opacity: .7; background: conic-gradient(from var(--ring, 0deg),#81aaff,#8672ff,#73e8d0,#81aaff); animation: ring-turn 3.5s ease-out 1; }
+.home .quick-drop { background: #0b1528; border-color: #7496c75e; padding: 18px 14px 24px; gap: 11px; overflow: hidden; }
+.home .quick-drop strong { color: #f0f5ff; font-size: 19px; }
+.home .quick-drop > span:not([class]), .home .quick-formats { color: #bacbe3; }
+.home .quick-demo { background: #162947; color: #e1edff; border-color: #4c6694; font-weight: 600; transition: background .25s, border-color .25s, transform .2s; }
+.home .quick-demo:hover { background: #233c60; border-color: #91aeef; }
+.signal-art {
+  position: relative; display: grid; place-items: center; width: min(100%, 320px);
+  height: 124px; margin: 2px auto 6px; isolation: isolate;
+}
+.signal-bars { position: absolute; inset: 15px 0; display: flex; align-items: center; justify-content: space-between; gap: 3px; direction: ltr; mask-image: linear-gradient(90deg,transparent,#000 14% 86%,transparent); }
+.signal-bars i { display:block; width: 100%; height: var(--signal-h); border-radius: 5px; background: linear-gradient(180deg,#8d9fff,#59e8cb); opacity: .62; transform-origin: center; animation: studio-signal 1.65s var(--studio-ease) var(--signal-delay) 2; }
+.signal-orbit { position: absolute; border: 1px solid #a6c8ff45; border-radius: 50%; pointer-events: none; background: #101e37a0; animation: studio-orbit 1.1s var(--studio-ease) both; }
+.signal-orbit-outer { width: 112px; height: 112px; border-style: dashed; }
+.signal-orbit-inner { width: 90px; height: 90px; background: #182b4a; box-shadow: 0 0 32px #829bff40; }
+.home .signal-art .quick-drop-icon { z-index: 1; position: relative; width: 66px; height: 66px; margin: 0; border-radius: 22px; background: linear-gradient(135deg,#a1ccff,#a5a4f9); color: #10203b; box-shadow: 0 8px 22px #7b91fd60; transition: transform .3s var(--studio-ease); }
+.home .quick-drop:is(:hover,:focus-within) .quick-drop-icon { transform: translateY(-4px) scale(1.06); }
+@keyframes studio-signal { 0%,100% { transform: scaleY(1); } 35% { transform: scaleY(.28); } 70% { transform: scaleY(1.12); } }
+@keyframes studio-orbit { from { opacity: 0; transform: scale(.6) rotate(-45deg); } to { opacity: 1; transform: none; } }
+@keyframes studio-title-glint { from { background-position: 100% 50%; } to { background-position: 0 50%; } }
+
+/* Action tiles make the three common tasks immediately recognizable. */
+.discovery-section { display: grid; gap: 14px; }
+.discovery-section .discovery-grid { margin: 0; gap: 16px; }
+.discovery-section .discovery-card {
+  --tile: #6278ed;
+  flex-direction: column; align-items: flex-start; position: relative; min-height: 182px;
+  padding: 22px; border-radius: 24px; isolation: isolate; overflow: hidden;
+  background: radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--tile) 17%,transparent),transparent 75%),var(--surface-solid);
+  border-color: color-mix(in srgb,var(--tile) 26%,var(--line));
+  box-shadow: 0 12px 26px -20px color-mix(in srgb,var(--tile) 70%,transparent);
+  transition: transform .33s var(--studio-ease), box-shadow .33s, border-color .33s;
+}
+.discovery-section .discovery-notes { --tile: #8664ce; }
+.discovery-section .discovery-identify { --tile: #179888; }
+.discovery-section .discovery-card::before {
+  content:""; position:absolute; z-index:-1; width: 130px; height:130px;
+  inset-inline-end:-28px; bottom:-48px; border-radius:50%;
+  border: 1px solid color-mix(in srgb,var(--tile) 24%,transparent);
+  box-shadow:0 0 0 20px color-mix(in srgb,var(--tile) 8%,transparent),0 0 0 40px color-mix(in srgb,var(--tile) 4%,transparent);
+  transition: transform .5s var(--studio-ease);
+}
+.discovery-section .discovery-icon { width:56px; height:56px; border-radius:18px; background: color-mix(in srgb,var(--tile) 18%,var(--surface-solid)); color: var(--text); transition: transform .35s var(--studio-ease); }
+.discovery-section .discovery-card strong { font-size: 20px; }
+.discovery-section .discovery-card small { font-size: 14px; color: var(--text-soft); }
+.discovery-section .discovery-card > svg { position: absolute; inset-inline-end: 22px; top: 24px; color: var(--text-soft); transition: transform .3s var(--studio-ease); }
+@media (hover:hover) and (pointer:fine) {
+  .discovery-section .discovery-card:not(:disabled):hover { transform: translateY(-6px); border-color: var(--tile); box-shadow:0 25px 45px -25px var(--tile); }
+  .discovery-card:not(:disabled):hover .discovery-icon { transform: rotate(-7deg) scale(1.08); }
+  .discovery-card:not(:disabled):hover::before { transform:scale(1.25); }
+  .discovery-card:not(:disabled):hover > svg { transform: translateX(-5px); }
+}
+
+/* Catalog, menus and tool workspaces: sharper surfaces, moving accents,
+   tactile press feedback, and finite staggered arrivals. */
+.home .catalog-group-head { padding-block: 8px; }
+.home .tool-card:not(.is-off) {
+  border-radius: 22px; padding-block: 20px; min-height: 108px;
+  background: radial-gradient(ellipse at 100% 0%,var(--accent-tint),transparent 70%),var(--surface-solid);
+  box-shadow: 0 8px 22px -18px color-mix(in srgb,var(--accent) 60%,#000);
+}
+.home .tool-card-icon { border-radius:14px; }
+.home .tool-card-title { font-size: 16px; }
+.home .tool-card.is-flagship:not(.is-off) { background: radial-gradient(ellipse at 100% 0%,var(--accent-soft),transparent 80%),var(--surface-solid); }
+.home .catalog-bar { border-radius: 18px; }
+.sidebar .nav-item { transition: background .22s, color .22s, box-shadow .22s; }
+.sidebar .nav-icon { transition: transform .25s var(--studio-ease),color .22s; }
+.sidebar .nav-item.is-current { box-shadow: inset 0 0 0 1px var(--accent-line); }
+.sidebar .nav-item:not(.is-off):hover .nav-icon { transform: scale(1.14); }
+.topbar { border-bottom-color: var(--line-strong); }
+.tool-masthead.tool-intro {
+  border-radius:26px; border-color:var(--line-strong);
+  background: radial-gradient(ellipse at 100% 0%,var(--accent-soft),transparent 65%),var(--surface-solid);
+  box-shadow: var(--shadow-panel);
+}
+.tool-masthead.tool-intro::after { animation: eq-sway 1.8s ease-in-out 2 alternate; }
+.masthead-icon { animation: studio-pop .55s var(--studio-ease) both; }
+.masthead-rule { height:3px; background:var(--accent-grad); transform-origin:right; }
+.tool-frame .panel, .tool-frame .workspace-section { border-radius: 22px; }
+.tool-frame .panel { background-color: var(--surface-solid); }
+.tool-frame .tool-tabs { border-radius: 16px; }
+.waveform { border-radius: 18px; box-shadow: 0 10px 24px -20px var(--accent); }
+.waveform-selection { opacity: .19; transition: opacity .2s; }
+.assistant-panel .assistant-head { background: linear-gradient(130deg,var(--accent-tint),transparent 65%),var(--surface-solid); }
+.assistant-panel .assistant-compose:focus-within { border-color:var(--accent-line); box-shadow:0 0 0 3px var(--accent-tint); }
+.assistant-turn { animation: studio-rise .32s var(--studio-ease) both; }
+.assistant-suggestion, .quick-action { transition: background .25s, border-color .25s, transform .25s var(--studio-ease); }
+@media (hover:hover) and (pointer:fine) {
+  .assistant-suggestion:not(:disabled):hover, .quick-action:not(:disabled):hover { transform: translateY(-2px); }
+  .tool-card:not(.is-off):hover .tool-card-star { transition: transform .25s; }
+  .tool-card-star:hover { transform: scale(1.12); }
+}
+@keyframes studio-rise { from { opacity:.35; translate: 0 13px; } to { opacity:1; translate: 0 0; } }
+@keyframes studio-pop { from { opacity:.45; transform: scale(.85); } to { opacity:1; transform:none; } }
+.home .hero-copy > * { animation: studio-rise .65s var(--studio-ease) both; }
+.home .hero-copy > :nth-child(2) { animation-delay: 65ms; }
+.home .hero-copy > :nth-child(3) { animation-delay: 120ms; }
+.home .hero-copy > :nth-child(4) { animation-delay: 180ms; }
+.home .hero-copy > :nth-child(5) { animation-delay: 235ms; }
+.home .hero-copy > :nth-child(6) { animation-delay: 290ms; }
+.discovery-section .discovery-card { animation: studio-rise .55s var(--studio-ease) both; }
+.discovery-section .discovery-card:nth-child(2) { animation-delay: 90ms; }
+.discovery-section .discovery-card:nth-child(3) { animation-delay: 180ms; }
+/* Scroll-driven reveals enhance supported browsers, leaving every card
+   visible and functional in others. Never animate a focus target out of view. */
+@supports (animation-timeline: view()) {
+  .catalog-group-head, .catalog-grid .tool-card, .routes .route {
+    animation: studio-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 38%;
+  }
+  .catalog-grid .tool-card:focus-within, .routes .route:focus-within { animation:none; }
+}
+/* Existing decorative, infinite background effects now settle. Keep playback
+   meters, loading indicators and other real status motion unchanged. */
+.app::before { animation: aurora-drift 4s ease-out 1 both; }
+.drop-zone:hover .upload-icon { animation-iteration-count: 2; }
+@media (max-width: 719px) {
+  .home .hub-hero { padding: 23px; border-radius:24px; }
+  .home .hero-title { font-size: clamp(30px, 7.5vw, 45px); }
+  .signal-art { height:108px; }
+  .signal-orbit-outer { width:100px; height:100px; }
+  .signal-orbit-inner { width:80px; height:80px; }
+  .discovery-section .discovery-card { min-height: 150px; padding:18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal-bars i, .signal-orbit, .home .hero-copy > *, .home .hero-title em,
+  .discovery-section .discovery-card, .catalog-group-head, .catalog-grid .tool-card,
+  .routes .route, .masthead-icon, .assistant-turn { animation: none !important; }
+  .discovery-section .discovery-card, .signal-art .quick-drop-icon,
+  .sidebar .nav-icon, .tool-card-icon, .assistant-suggestion, .quick-action { transition:none; }
+  .discovery-section .discovery-card:hover, .discovery-section .discovery-card:hover .discovery-icon,
+  .discovery-section .discovery-card:hover > svg { transform:none !important; }
+}
+@media print { .signal-art { display:none; } .home .hub-hero { background:#fff; color:#000; } }

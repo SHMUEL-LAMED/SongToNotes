@@ -161,16 +161,19 @@ export function Home({ onOpen, onOpenWork, disabledTools = NO_TOOLS, onFeedback,
         />
       )}
 
-      <section className="discovery-grid" aria-label="מה תרצו לעשות?">
+      <section className="discovery-section" aria-labelledby="discovery-title">
+        <SectionHead id="discovery-title" kicker="מתחילים ליצור" title="מה תרצו לעשות היום?" />
+        <div className="discovery-grid">
         {[{id:"ringtone", icon:Scissors, title:"יצירת צלצול", description:"בחרו קטע, ערכו והורידו"},
           {id:"notes", icon:Music4, title:"הפקת תווים", description:"הפכו הקלטה לתווים ותרגלו נגינה"},
           {id:"identify", icon:Search, title:"זיהוי מנגינה", description:"גלו מהו הקטע שאתם שומעים"}].map(({id,icon: Icon,title,description}) => (
-          <button key={id} type="button" disabled={disabledTools.includes(id)} className="discovery-card" onClick={() => onOpen(id)}>
+          <button key={id} type="button" disabled={disabledTools.includes(id)} className={`discovery-card discovery-${id}`} onClick={() => onOpen(id)}>
             <span className="discovery-icon"><Icon size={24} aria-hidden="true" /></span>
             <span><strong>{title}</strong><small>{description}</small></span>
             <ArrowLeft size={20} aria-hidden="true" />
           </button>
         ))}
+        </div>
       </section>
 
       <ToolMosaic onOpen={onOpen} disabledTools={disabledTools} />
