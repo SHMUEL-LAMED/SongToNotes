@@ -1,11 +1,13 @@
-import { ClipboardPaste, Download, Search, Sparkles, UploadCloud, X } from "lucide-react";
+import { ClipboardPaste, Download, Mic, Search, Sparkles, UploadCloud, X } from "lucide-react";
+import { speechRecognition } from "../lib/voiceSearch";
 import { useEffect, useState } from "react";
 
 /** Bump when the list below changes, so returning visitors see it once more. */
-const SEEN_KEY = "musictools.whatsnew.v2026-12";
+const SEEN_KEY = "musictools.whatsnew.v2026-12b";
 
-/** `keys`: only for a device with a keyboard and a mouse. */
+/** `keys`: only for a device with a keyboard and a mouse; `voice`: only where the browser hears speech. */
 const ITEMS = [
+  { icon: Mic, title: "חיפוש בקול", text: "בחיפוש לוחצים על המיקרופון ואומרים „תפתח את המטרונום”. זהו.", keys: false, voice: true },
   { icon: UploadCloud, title: "גוררים שיר לכל מקום", text: "שחררו קובץ בכל עמוד ובחרו באיזה כלי לפתוח אותו.", keys: true },
   { icon: ClipboardPaste, title: "Ctrl+V מדביק שיר", text: "העתקתם קובץ שמע? הדביקו אותו ישר לאתר.", keys: true },
   { icon: Search, title: "הקישו / לחיפוש", text: "מכל עמוד, בלי עכבר: כלי, עבודה או פעולה.", keys: true },
@@ -32,7 +34,9 @@ function seen() {
 export function WhatsNew({ paused = false }: { paused?: boolean }) {
   const [open, setOpen] = useState(false);
 
-  const items = touchOnly() ? ITEMS.filter((item) => !item.keys) : ITEMS;
+  const touch = touchOnly();
+  const hears = speechRecognition() !== null;
+  const items = ITEMS.filter((item) => !(touch && item.keys) && !(item.voice && !hears));
 
   useEffect(() => {
     if (seen()) return;

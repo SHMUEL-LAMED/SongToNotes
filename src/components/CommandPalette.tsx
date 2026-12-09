@@ -1,4 +1,5 @@
-import { Command, CornerDownLeft, Search, SearchX } from "lucide-react";
+import { Command, CornerDownLeft, Mic, Search, SearchX } from "lucide-react";
+import { speechRecognition, spokenQuery, type Recognition } from "../lib/voiceSearch";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 /**
@@ -80,6 +81,93 @@ export function CommandPalette({
 
   const shown = useMemo(() => rankCommands(items, query), [items, query]);
 
+  // Voice: say what you are after ("תפתח לי את המטרונום") and the palette
+  // searches for it; when one result stands out, it opens by itself.
+  const canListen = useMemo(() => speechRecognition() !== null, []);
+  const [listening, setListening] = useState(false);
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  const recognitionRef = useRef<Recognition | null>(null);
+  const autoPickRef = useRef(0);
+
+  const stopListening = () => {
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+    setListening(false);
+  };
+
+  const listen = () => {
+    if (listening) {
+      stopListening();
+      return;
+    }
+    const Speech = speechRecognition();
+    if (!Speech) return;
+    const recognition = new Speech();
+    recognition.lang = "he-IL";
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+      let text = "";
+      let final = false;
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        text += event.results[i][0]?.transcript ?? "";
+        if (event.results[i].isFinal) final = true;
+      }
+      if (!final) {
+        setQuery(text);
+        setVoiceNote("מקשיב…");
+        return;
+      }
+      const spoken = spokenQuery(text, items);
+      const found = rankCommands(items, spoken);
+      setQuery(spoken);
+      setCursor(0);
+      const top = found[0];
+      const clear = top && (found.length === 1 || top.label.toLowerCase().startsWith(spoken.toLowerCase()));
+      if (clear) {
+        setVoiceNote(`שמענו „${text.trim()}” — פותחים: ${top.label}`);
+        window.clearTimeout(autoPickRef.current);
+        autoPickRef.current = window.setTimeout(() => {
+          onClose();
+          top.run();
+        }, 900);
+      } else {
+        setVoiceNote(found.length ? `שמענו „${text.trim()}”. בחרו מהרשימה.` : `שמענו „${text.trim()}”, ולא מצאנו התאמה.`);
+      }
+    };
+    recognition.onerror = (event) => {
+      setVoiceNote(
+        event.error === "not-allowed" || event.error === "service-not-allowed"
+          ? "צריך לאשר לדפדפן גישה למיקרופון."
+          : event.error === "no-speech"
+            ? "לא שמענו כלום. נסו שוב."
+            : "החיפוש הקולי לא הצליח הפעם. נסו שוב.",
+      );
+    };
+    recognition.onend = () => {
+      recognitionRef.current = null;
+      setListening(false);
+    };
+    recognitionRef.current = recognition;
+    setVoiceNote("מקשיב… אמרו מה אתם מחפשים");
+    setListening(true);
+    try {
+      recognition.start();
+    } catch {
+      stopListening();
+      setVoiceNote("החיפוש הקולי לא הצליח הפעם. נסו שוב.");
+    }
+  };
+
+  // Closing stops the microphone and any pending automatic pick.
+  useEffect(() => {
+    if (open) return;
+    window.clearTimeout(autoPickRef.current);
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+  }, [open]);
+
   // Every opening starts afresh: closing with Esc or a click outside used to
   // leave the last query and a cursor past the end of a shorter list.
   const [wasOpen, setWasOpen] = useState(open);
@@ -89,6 +177,8 @@ export function CommandPalette({
       setQuery("");
       setCursor(0);
     }
+    setListening(false);
+    setVoiceNote(null);
   }
 
   // Focus goes back where it was — the search button, a tool's control —
@@ -122,6 +212,7 @@ export function CommandPalette({
   if (!open) return null;
 
   const pick = (item: CommandItem) => {
+    window.clearTimeout(autoPickRef.current);
     onClose();
     item.run();
   };
@@ -162,12 +253,30 @@ export function CommandPalette({
             placeholder="כלי, עבודה שמורה או פעולה…"
             aria-label="חיפוש"
             onChange={(event) => {
+              window.clearTimeout(autoPickRef.current);
               setQuery(event.target.value);
               setCursor(0);
             }}
           />
+          {canListen && (
+            <button
+              type="button"
+              className={`palette-mic ${listening ? "is-listening" : ""}`}
+              onClick={listen}
+              aria-pressed={listening}
+              aria-label={listening ? "הפסקת ההאזנה" : "חיפוש בקול"}
+              title={listening ? "הפסקת ההאזנה" : "חיפוש בקול: אמרו מה אתם מחפשים"}
+            >
+              <Mic size={17} aria-hidden="true" />
+            </button>
+          )}
           <kbd>Esc</kbd>
         </label>
+        {voiceNote && (
+          <p className="palette-voice-note" role="status">
+            {voiceNote}
+          </p>
+        )}
         <ul className="palette-list" role="listbox" ref={listRef} aria-label="תוצאות">
           {thumb && (
             <li
@@ -177,10 +286,16 @@ export function CommandPalette({
               style={{ "--row-y": `${thumb.y}px`, "--row-h": `${thumb.h}px` } as CSSProperties}
             />
           )}
-          {shown.length === 0 && (
+          {shown.length === 0 && !listening && (
             <li className="palette-empty">
               <SearchX size={22} aria-hidden="true" />
               <span>לא נמצא כלום.</span>
+            </li>
+          )}
+          {shown.length === 0 && listening && (
+            <li className="palette-empty is-listening">
+              <Mic size={22} aria-hidden="true" />
+              <span>ממשיכים להקשיב…</span>
             </li>
           )}
           {shown.map((item, index) => {
