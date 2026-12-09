@@ -290,14 +290,15 @@ export function TtsTool({ initial = null }: Props) {
   return (
     <section className="tool-body tts-tool">
       <div className="workspace-card">
-        <textarea
+        <label className="writing-label" htmlFor="tts-script">טקסט להקראה</label>
+        <textarea id="tts-script"
           className="transcript-text tts-text"
           value={text}
           onChange={(event) => setText(event.target.value.slice(0, MAX_CHARS))}
           placeholder="כתוב כאן מה להקריא…"
           rows={8}
           aria-label="הטקסט להקראה"
-          dir="auto"
+          dir={text ? "auto" : "rtl"}
           maxLength={MAX_CHARS}
         />
         <div className="tts-meta">

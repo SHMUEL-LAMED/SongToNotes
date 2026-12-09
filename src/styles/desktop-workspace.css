@@ -1,0 +1,60 @@
+.writing-label { display: block; margin-block-end: .65rem; font-weight: 650; }
+
+@media screen and (min-width: 760px) {
+  .home .aura-pledge { display: grid; grid-template-columns: minmax(12rem, 1fr) 3fr; align-items: start; gap: 2rem; }
+  .home .aura-pledge h2 { font-size: clamp(1.45rem, 2vw, 2.1rem); max-width: 15ch; }
+  .aura-pledge .pledge-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 2rem; border: 0; }
+  .aura-pledge .pledge-list li { display: grid; grid-template-columns: 2rem 1fr; align-content: start; gap: .35rem .7rem; padding: .8rem 0 0; border: 0; border-block-start: var(--hair); }
+  .aura-pledge .pledge-icon { grid-row: span 2; }
+  .aura-pledge .pledge-list .pledge-icon { width: 2rem; height: 2rem; background: var(--accent-tint); color: var(--accent); box-shadow: none; }
+  .aura-pledge .pledge-list p { grid-column: 2; }
+  .site-footer .site-footer-top { justify-content: flex-start; gap: clamp(2rem, 7vw, 7rem); align-items: start; }
+  .site-footer .site-footer-links { flex: 1; justify-content: flex-start; gap: 3rem; }
+  .site-footer .site-footer-col { align-items: start; }
+  .tool-frame .tool-masthead.tool-intro { background: var(--surface); border-inline-start: .35rem solid var(--accent); }
+  .tool-frame .tool-masthead.tool-intro::after {
+    inset-block: auto .5rem; height: 48%; transform-origin: center;
+    mask: url("./header-wave.svg") center / contain no-repeat;
+    background: var(--accent); opacity: .32; animation: none;
+  }
+  .songbook-tool .songbook-editor, .tts-tool .tts-text {
+    text-align: start; min-height: 9rem; height: 12rem; resize: vertical;
+    line-height: 2rem; padding: 1rem 1.35rem; border-radius: .65rem;
+    border-inline-start: 3px solid var(--accent);
+    background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--line) calc(2rem - 1px) 2rem) 0 1.35rem / 100% 2rem, var(--surface);
+  }
+  .tts-tool .settings-panel, .songbook-tool .songbook-editor-tools { padding: 1rem; background: var(--surface-2); border: var(--hair); border-radius: .7rem; box-shadow: none; }
+  .tts-tool .downloads-card { border-inline-start: 3px solid var(--accent); box-shadow: none; }
+  .account-drawer .quick-figures { gap: 0; padding-block: .55rem; border-block: var(--hair); }
+  .account-drawer .quick-figures div { background: transparent; box-shadow: none; border: 0; border-radius: 0; padding: .35rem; }
+  .account-drawer .quick-figures div + div { border-inline-start: var(--hair); }
+  .account-drawer .quick-figures svg { display: none; }
+  .account-drawer .quick-list li + li { border-block-start: var(--hair); }
+  .assistant-empty .assistant-capabilities, .assistant-empty .assistant-hero-orb { display: none; }
+  .assistant-messages .assistant-empty { align-items: stretch; text-align: start; padding-block: 1.5rem; }
+  .assistant-empty .assistant-suggestion { border-inline-start: 3px solid var(--accent); text-align: start; }
+  .feedback-dialog .feedback-form { gap: .65rem; }
+  .feedback-form label { font-weight: 650; }
+  .feedback-dialog .feedback-form > .primary-button { align-self: flex-end; justify-self: end; width: auto; min-width: 8rem; }
+  .theory-tool .circle-card { background: radial-gradient(circle, #273f4b, #142530 72%); padding: 1.25rem; }
+  .theory-tool .fifths-seg:not(.is-on):not(.is-near) { fill: #e5edeb; }
+  .theory-tool .fifths-label:not(.is-on) { fill: #172e37; }
+  .theory-tool .progressions ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .theory-tool .progressions li { display: grid; align-content: start; justify-items: start; gap: .5rem; padding: .85rem; border-inline-start: 3px solid var(--accent); }
+  .theory-tool .progressions li > span { margin: 0; padding-inline: .4rem; }
+  .theory-tool .chord-card { border-radius: .5rem; box-shadow: none; border-block-end-width: 3px; }
+  .rhythm-tool .rhythm-pattern { background: #192735; border-radius: .8rem; padding: .8rem; }
+  .rhythm-tool .rhythm-step:not(.is-hit):not(.is-now) { background: #405465; border-color: #677d8c; }
+  .rhythm-tool .rhythm-pad:not(.is-live) {
+    background: repeating-radial-gradient(circle at center, transparent 0 28px, #ffffff0e 29px 30px), #203240;
+    color: #fff; opacity: 1; border: 2px solid #567889;
+  }
+  .rhythm-tool .rhythm-actions { justify-content: center; }
+  .rhythm-tool .rhythm-actions button { width: auto; min-width: 16rem; flex: 0 1 auto; }
+}
+@media screen and (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .assistant-empty .assistant-suggestion, .theory-tool .chord-card { transition: transform 160ms ease, border-color 160ms ease; }
+  .assistant-empty .assistant-suggestion:hover, .theory-tool .chord-card:hover { transform: translateY(-3px); }
+  .theory-tool .progressions li:focus-within { transform: translateY(-2px); }
+  .rhythm-tool .rhythm-pad.is-live:active { transform: scale(.98); }
+}

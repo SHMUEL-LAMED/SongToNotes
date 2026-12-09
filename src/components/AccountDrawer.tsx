@@ -172,7 +172,7 @@ export function AccountDrawer({ open, onClose, onOpenWork, onOpenPage, onOpenAdm
               <Sparkles size={14} /> האזור האישי
             </p>
             <h2>{user ? profile?.full_name || "החשבון שלי" : "מה שיצרת כאן"}</h2>
-            <p className="me-subtitle">{user ? user.email : "בלי חשבון — נשמר במכשיר הזה בלבד"}</p>
+            <p className="me-subtitle">{user ? <bdi dir="ltr">{user.email}</bdi> : "בלי חשבון — נשמר במכשיר הזה בלבד"}</p>
           </div>
         </header>
 

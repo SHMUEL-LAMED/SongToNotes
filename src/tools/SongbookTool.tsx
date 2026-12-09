@@ -385,14 +385,15 @@ export function SongbookTool({ initial = null }: Props) {
 
         {editing ? (
           <>
-            <textarea
+            <label className="writing-label" htmlFor="songbook-body">מילים ואקורדים</label>
+            <textarea id="songbook-body"
               className="songbook-editor"
               value={body}
               onChange={(event) => setBody(event.target.value)}
               placeholder={`כתוב את המילים, ואת האקורד בסוגריים מרובעים לפני המילה שבה הוא מתחלף:\n${EXAMPLE}`}
               rows={14}
               aria-label="מילים ואקורדים"
-              dir="auto"
+              dir={body ? "auto" : "rtl"}
               spellCheck={false}
             />
             <div className="songbook-editor-tools">

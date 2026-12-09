@@ -82,7 +82,8 @@ function FeedbackSheet({ page, onClose }: { page: string; onClose: () => void })
                 </button>
               ))}
             </div>
-            <textarea
+            <label htmlFor="feedback-message">מה תרצה לספר לנו?</label>
+            <textarea id="feedback-message"
               className="field feedback-message"
               value={message}
               onChange={(event) => setMessage(event.target.value)}
@@ -93,7 +94,8 @@ function FeedbackSheet({ page, onClose }: { page: string; onClose: () => void })
               placeholder={PROMPTS[kind]}
               dir="auto"
             />
-            <input
+            <label htmlFor="feedback-contact">כתובת מייל לתשובה (רשות)</label>
+            <input id="feedback-contact"
               className="field"
               type="text"
               value={contact}
@@ -102,7 +104,7 @@ function FeedbackSheet({ page, onClose }: { page: string; onClose: () => void })
               autoComplete="email"
               inputMode="email"
               aria-label="מייל לתשובה, לא חובה"
-              placeholder="מייל לתשובה (לא חובה)"
+              placeholder="name@example.com"
               dir="auto"
             />
             <p className="feedback-note">
