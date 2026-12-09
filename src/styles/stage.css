@@ -7,7 +7,7 @@
 
    The legacy instrument surfaces (.metronome-stage, .tuner-stage,
    .ear-stage, .piano-stage, .pad-grid, the drum machine, .drumkit-stage,
-   .theory-circle, .setlist-stage) are drawn as decks here until their tools
+   .theory-circle) are drawn as decks here until their tools
    render <Deck>. Their own sheets (tools.css, studio.css and the tools'
    code-split CSS) load later and still paint glass and gradients, so the
    rules below double a class or name a parent to outrank them whatever the
@@ -25,8 +25,7 @@
 .beat-deck.beat-deck,
 .beat-grid-wrap.beat-grid-wrap,
 .drumkit-stage.drumkit-stage,
-.theory-circle.theory-circle,
-.setlist-stage.setlist-stage {
+.theory-circle.theory-circle {
   background: var(--deck-bg);
   color: var(--deck-text);
   border: 1px solid var(--deck-line);
@@ -52,14 +51,6 @@
 .tuner-stage::after,
 .drumkit-stage::before,
 .pad-grid::before { content: none; }
-/* The stage mode of the set list fills the screen: a plate without edges. */
-.setlist-stage.setlist-stage,
-.setlist-stage.setlist-stage:fullscreen {
-  background: var(--deck-bg);
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
 
 /* ---- the deck's head: a kicker, and a live LED at the far end ---- */
 
@@ -100,7 +91,7 @@
 
 /* ---- controls on a deck: 48px to the touch, 56 for the main action ---- */
 
-:is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .beat-deck, .drumkit-stage, .setlist-stage) :is(.btn, .secondary-button, .transport-button, .chip-toggle) { min-height: 48px; }
+:is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .beat-deck, .drumkit-stage) :is(.btn, .secondary-button, .transport-button, .chip-toggle) { min-height: 48px; }
 :is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .beat-deck) :is(.btn-lg, .primary-button) { min-height: 56px; font-size: 16px; }
 :is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage) .btn-sm { min-height: 40px; }
 
@@ -131,7 +122,7 @@
 .readout-sm .readout-value { font-size: var(--fs-read-sm); font-weight: 500; }
 .readout.is-live .readout-value { color: var(--accent-text); }
 /* On a deck the value is an LED. */
-:is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .beat-deck, .setlist-stage) .readout-value {
+:is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .beat-deck) .readout-value {
   color: var(--led-text);
   text-shadow: 0 0 18px oklch(0.82 0.14 var(--accent-hue) / 0.35);
 }
@@ -621,32 +612,6 @@
 }
 
 /* ==========================================================================
-   The set list's stage mode: the song on a full-screen plate
-   ========================================================================== */
-
-.setlist-stage .setlist-stage-label { font-size: clamp(14px, 2.4vw, 20px); font-weight: 600; letter-spacing: var(--track-label); color: var(--led-text); }
-.setlist-stage .setlist-stage-title { font-weight: 700; letter-spacing: -0.015em; color: var(--deck-text); }
-.setlist-stage.is-break .setlist-stage-title { color: var(--deck-muted); }
-.setlist-stage .setlist-stage-meta { font-family: var(--font-mono); font-weight: 600; }
-.setlist-stage .setlist-stage-key { color: var(--led-text); text-shadow: 0 0 18px oklch(0.82 0.14 var(--accent-hue) / 0.35); }
-.setlist-stage .setlist-stage-bpm small,
-.setlist-stage .setlist-stage-length { color: var(--deck-muted); }
-.setlist-stage .setlist-stage-dot { background: var(--led); box-shadow: var(--led-glow); }
-.setlist-stage .setlist-stage-position { font-family: var(--font-mono); font-weight: 600; color: var(--deck-muted); }
-.setlist-stage .setlist-stage-chip {
-  border-radius: var(--r-2);
-  border-color: var(--deck-line-strong);
-  background: var(--deck-2);
-  color: var(--deck-text);
-  box-shadow: none;
-}
-.setlist-stage .setlist-stage-chip:hover:not(:disabled) { border-color: var(--led); transform: none; }
-.setlist-stage .setlist-stage-chip.is-on,
-.setlist-stage .setlist-stage-chip[aria-pressed="true"] { border-color: var(--led); background: var(--accent-soft); color: var(--led-text); }
-.setlist-stage .setlist-stage-lyrics { border-radius: var(--r-3); border-color: var(--deck-line); background: var(--deck-2); }
-.setlist-stage .setlist-stage-notes { color: var(--deck-text); opacity: 0.85; }
-
-/* ==========================================================================
    Reduced motion: LEDs change state without pulsing
    ========================================================================== */
 
@@ -656,6 +621,5 @@
   .metronome-stage .beat-dot,
   .beat-grid-wrap .beat-steps .beat-cell,
   .pad-grid .pad { transition: none; }
-  .setlist-stage .setlist-stage-dot { animation: none; }
 }
 .piano-status .piano-held.is-idle { font-family: var(--font-sans); font-size: 13px; font-weight: 400; color: var(--text-muted); direction: rtl; }
