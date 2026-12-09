@@ -766,3 +766,21 @@
 .primary-button + .credit-cost { justify-content: center; }
 .identify-actions .credit-cost { flex-basis: 100%; justify-content: center; }
 .assistant-cost { white-space: nowrap; }
+
+/* Account center: shared controls and responsive dashboard. */
+.account-center-grid { display:grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap:18px; align-items:start; }
+.account-center-recent { display:grid; gap:8px; }
+.account-center-recent .quick-item { width:100%; display:flex; align-items:center; gap:12px; text-align:start; border:1px solid var(--line); border-radius:14px; padding:12px; background:var(--surface-sunken); color:var(--text); }
+.account-center-recent .quick-item-text { flex:1; min-width:0; }
+.account-center-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.account-center-actions button { display:flex; flex-direction:column; align-items:flex-start; gap:9px; padding:16px; min-width:0; border:1px solid var(--line-strong); border-radius:16px; background:var(--surface-solid); color:var(--text); text-align:start; font:inherit; cursor:pointer; }
+.account-center-actions small { color:var(--text-muted); }
+.account-center-actions svg { color:var(--accent-text); }
+.account-center-actions button:hover,.account-center-recent .quick-item:hover { border-color:var(--accent-text); }
+.account-quick-switch { display:flex; gap:6px; flex-wrap:wrap; padding:6px; background:var(--surface-sunken); border:1px solid var(--line); border-radius:14px; margin-block:8px; }
+.account-quick-switch button { flex:1; min-width:max-content; display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid transparent; border-radius:10px; padding:10px 14px; background:transparent; color:var(--text-muted); font:inherit; font-weight:600; cursor:pointer; }
+.account-quick-switch button[aria-pressed="true"] { background:var(--surface-solid); border-color:var(--line-strong); color:var(--text); }
+.credits-section-nav button[aria-pressed="true"] { border-color:var(--credits-gold-line); color:var(--credits-gold-text); }
+.credits-page .credits-hero { border-radius:24px; overflow:hidden; }
+.credits-page .credits-balance { border-radius:22px; }
+@media(max-width:760px) { .account-center-grid { grid-template-columns:minmax(0,1fr); } .credits-section-nav button { flex:1 1 42%; min-width:0; } }

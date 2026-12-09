@@ -66,6 +66,7 @@ export function CreditsPage({ onOpen, onSignInError }: Props) {
   const { user, signInWithGoogle } = useAuth();
   const { rules, status, loading, refresh, invite } = useCredits();
   const owner = isAdmin(user);
+  const [section, setSection] = useState<"summary" | "prices" | "history" | "help">("summary");
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -129,21 +130,26 @@ export function CreditsPage({ onOpen, onSignInError }: Props) {
         </p>
       )}
 
-      {user && status && (
+      <nav className="account-quick-switch credits-section-nav" aria-label="חלקי הקרדיטים">
+        {([["summary", "סקירה והטבות"], ["prices", "מחירון כלים"], ["history", "תנועות בחשבון"], ["help", "עזרה"]] as const).map(([id, title]) =>
+          <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)}>{title}</button>
+        )}
+      </nav>
+      {section === "summary" && user && status && (
         <div className="credits-grid">
           <LinkCard status={status} rules={rules} />
           <FriendsCard status={status} rules={rules} />
         </div>
       )}
 
-      {user && status?.canClaim && <ClaimCard rules={rules} />}
+      {section === "summary" && user && status?.canClaim && <ClaimCard rules={rules} />}
 
-      <HowItWorks rules={rules} />
-      <PriceList rules={rules} onOpen={onOpen} />
+      {section === "summary" && <HowItWorks rules={rules} />}
+      {section === "prices" && <PriceList rules={rules} onOpen={onOpen} />}
 
-      {user && status && <HistoryCard status={status} onRefresh={refresh} loading={loading} />}
+      {section === "history" && (user && status ? <HistoryCard status={status} onRefresh={refresh} loading={loading} /> : <section className="me-panel"><p>יש להתחבר ולטעון את החשבון כדי לראות תנועות.</p>{!user && <button className="primary-button compact" type="button" onClick={signIn}>התחברות</button>}</section>)}
 
-      <Questions rules={rules} />
+      {section === "help" && <Questions rules={rules} />}
     </div>
   );
 }
@@ -587,6 +593,8 @@ function PriceList({ rules, onOpen }: { rules: CreditRules; onOpen: (route: stri
 /* ------------------------------------------------------------ history */
 
 function HistoryCard({ status, onRefresh, loading }: { status: CreditStatus; onRefresh: () => void; loading: boolean }) {
+  const [filter, setFilter] = useState<"all" | "spent" | "earned">("all");
+  const entries = status.history.filter((entry) => filter === "all" || (filter === "spent" ? entry.delta < 0 : entry.delta > 0));
   return (
     <section className="me-panel credits-history" aria-labelledby="credits-history-title">
       <header className="me-panel-head">
@@ -600,11 +608,12 @@ function HistoryCard({ status, onRefresh, loading }: { status: CreditStatus; onR
           <RefreshCw size={15} className={loading ? "is-spinning" : ""} /> רענון
         </button>
       </header>
-      {status.history.length === 0 ? (
-        <p className="admin-empty">עדיין אין תנועות. הן יופיעו כאן אחרי הפעולה הראשונה בשרת, או כשמישהו ייכנס לקישור שלך.</p>
+      <div className="account-quick-switch" role="group" aria-label="סינון תנועות">{([["all", "הכול"], ["spent", "חיובים"], ["earned", "זיכויים"]] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>)}</div>
+      {entries.length === 0 ? (
+        <p className="admin-empty">אין תנועות להצגה בסינון הנוכחי.</p>
       ) : (
         <ul className="credits-history-list">
-          {status.history.map((entry) => (
+          {entries.map((entry) => (
             <li key={entry.id} className={`is-${entry.kind} ${entry.refunded ? "is-refunded" : ""}`}>
               <span className="credits-history-when">{formatWhen(entry.at)}</span>
               <span className="credits-history-what">

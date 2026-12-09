@@ -117,9 +117,10 @@ import { WorkThumb } from "./WorkThumb";
  * is the whole thing.
  */
 
-type Tab = "gallery" | "insights" | "files" | "links" | "privacy";
+type Tab = "overview" | "gallery" | "insights" | "files" | "links" | "privacy";
 
 const TABS: { id: Tab; label: string; icon: typeof Star }[] = [
+  { id: "overview", label: "סקירה", icon: Sparkles },
   { id: "gallery", label: "הגלריה", icon: LayoutGrid },
   { id: "insights", label: "תובנות", icon: Flame },
   { id: "files", label: "קבצים", icon: HardDrive },
@@ -187,13 +188,13 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
   const { rules: creditRules, status: credits } = useCredits();
   const userId = user?.id ?? null;
 
-  const [tab, setTab] = useState<Tab>(isTab(initialTab) ? initialTab : "gallery");
+  const [tab, setTab] = useState<Tab>(isTab(initialTab) ? initialTab : "overview");
   // The page stays mounted when the address moves between `#/me` and
   // `#/me/links` (typed, or back and forward), so the tab follows the route.
   const [routeTab, setRouteTab] = useState(initialTab);
   if (routeTab !== initialTab) {
     setRouteTab(initialTab);
-    setTab(isTab(initialTab) ? initialTab : "gallery");
+    setTab(isTab(initialTab) ? initialTab : "overview");
   }
   const [works, setWorks] = useState<SavedWork[] | null>(null);
   const [files, setFiles] = useState<StoredFileInfo[]>([]);
@@ -680,6 +681,30 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
           );
         })}
       </nav>
+
+      {tab === "overview" && (
+        <div className="account-center-grid">
+          <Card title="המשך מהמקום שעצרת" icon={<Clock size={19} />} hint="העבודות האחרונות שלך" actions={<button type="button" className="secondary-button compact" onClick={() => setTab("gallery")}>כל העבודות</button>}>
+            {works === null ? <p>טוען…</p> : all.length ? <div className="account-center-recent">
+              {all.slice(0, 6).map((work) => <button type="button" key={work.id} className="quick-item" onClick={() => onOpenWork(work)}>
+                <WorkThumb work={work} className="is-tiny" />
+                <span className="quick-item-text"><b>{work.title}</b><small>{KIND_LABELS[work.kind]} · {formatDate(work.createdAt)}</small></span>
+                <ArrowRight size={16} />
+              </button>)}
+            </div> : <p>אין עדיין עבודות שמורות. אפשר להתחיל בכל כלי.</p>}
+          </Card>
+          <Card title="ניהול החשבון" icon={<ShieldCheck size={19} />} hint="כל האפשרויות במקום אחד">
+            <div className="account-center-actions">
+              <button type="button" onClick={() => { setKind("all"); setTag(null); setQuery(""); setStarredOnly(true); setTab("gallery"); }}><Star size={20}/><b>מועדפים</b><small>{starredCount} פריטים</small></button>
+              <button type="button" onClick={() => setTab("files")}><HardDrive size={20}/><b>קבצים ואחסון</b><small>{formatBytes(fileBytes)}</small></button>
+              <button type="button" onClick={() => setTab("links")}><Link2 size={20}/><b>שיתופים</b><small>ניהול קישורים</small></button>
+              <button type="button" onClick={() => setTab("insights")}><Flame size={20}/><b>פעילות</b><small>{thisMonth} החודש</small></button>
+              <button type="button" onClick={() => setTab("privacy")}><ShieldCheck size={20}/><b>הגדרות ופרטיות</b><small>ניהול נתונים</small></button>
+              {onOpenCredits && creditRules.enabled && <button type="button" onClick={onOpenCredits}><Zap size={20}/><b>קרדיטים</b><small>{credits ? creditsLabel(balanceOf(credits)) : "יתרה והטבות"}</small></button>}
+            </div>
+          </Card>
+        </div>
+      )}
 
       {/* ================================================== gallery */}
       {tab === "gallery" && (

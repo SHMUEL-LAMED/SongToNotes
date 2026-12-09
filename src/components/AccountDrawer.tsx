@@ -7,6 +7,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Star,
   Trophy,
   UserRound,
   X,
@@ -16,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { useAuth } from "../lib/auth";
 import { balanceOf, creditsLabel } from "../lib/credits";
 import { useCredits } from "../lib/creditsContext";
+import { isStarred, loadMarks } from "../lib/marks";
 import { monthCount, streak, topKind } from "../lib/me";
 import { findTool } from "../lib/tools";
 import { KIND_LABELS, KIND_TOOL, describeWork, listWorks, type SavedWork } from "../lib/works";
@@ -49,6 +51,7 @@ export function AccountDrawer({ open, onClose, onOpenWork, onOpenPage, onOpenAdm
   const { rules, status: credits } = useCredits();
   const [works, setWorks] = useState<SavedWork[] | null>(null);
   const [query, setQuery] = useState("");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const panelRef = useRef<HTMLElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -56,6 +59,7 @@ export function AccountDrawer({ open, onClose, onOpenWork, onOpenPage, onOpenAdm
 
   const close = useCallback(() => {
     setQuery("");
+    setFavoritesOnly(false);
     onClose();
   }, [onClose]);
   const closeRef = useRef(close);
@@ -140,8 +144,9 @@ export function AccountDrawer({ open, onClose, onOpenWork, onOpenPage, onOpenAdm
     const list = needle
       ? all.filter((work) => `${work.title} ${KIND_LABELS[work.kind]} ${describeWork(work)}`.toLowerCase().includes(needle))
       : all;
-    return list.slice(0, 8);
-  }, [all, query]);
+    const marks = favoritesOnly ? loadMarks() : null;
+    return (marks ? list.filter((work) => isStarred(marks, work.id)) : list).slice(0, 8);
+  }, [all, query, favoritesOnly]);
 
   if (!open) return null;
 
@@ -222,6 +227,10 @@ export function AccountDrawer({ open, onClose, onOpenWork, onOpenPage, onOpenAdm
           />
         </label>
 
+        <div className="account-quick-switch" role="group" aria-label="סינון עבודות">
+          <button type="button" aria-pressed={!favoritesOnly} onClick={() => setFavoritesOnly(false)}>אחרונים</button>
+          <button type="button" aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly(true)}><Star size={15}/> מועדפים</button>
+        </div>
         {works === null ? (
           <p className="empty-history">טוען…</p>
         ) : recent.length === 0 ? (
