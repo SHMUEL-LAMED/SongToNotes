@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 
 const SHORTCUTS: { label: string; keys: string[] }[] = [
   { label: "חיפוש כלי, עבודה או פעולה", keys: ["Ctrl", "K"] },
+  { label: "חיפוש מהיר מכל מקום", keys: ["/"] },
   { label: "פתיחה וסגירה של העוזר", keys: ["Ctrl", "J"] },
   { label: "רשימת הקיצורים הזאת", keys: ["?"] },
   { label: "כיווץ והרחבה של התפריט הצדדי", keys: ["Ctrl", "B"] },

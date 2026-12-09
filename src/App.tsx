@@ -13,6 +13,7 @@ import { LogoGlyph } from "./components/Logo";
 import { SharePage } from "./components/SharePage";
 import { SharePrompt, ShareSiteDialog } from "./components/SiteShare";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
+import { WhatsNew } from "./components/WhatsNew";
 import { GlobalDrop } from "./components/GlobalDrop";
 import { SignInPrompt } from "./components/SignInPrompt";
 import { SiteFooter } from "./components/SiteFooter";
@@ -288,6 +289,21 @@ function WorkspaceApp() {
       .catch(() => setPaletteWorks([]));
   }, [user]);
   useCommandKey(openPalette);
+  // "/" anywhere outside a text field opens the search too, as on most sites
+  // (on a Hebrew layout the same key types ".", so the key's place counts).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+      if (event.key !== "/" && event.code !== "Slash") return;
+      const target = event.target as HTMLElement | null;
+      if (target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable)) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      event.preventDefault();
+      openPalette();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openPalette]);
   const closeShortcuts = useCallback(() => setShortcutsOpen(false), []);
   const closeAppearance = useCallback(() => setAppearanceOpen(false), []);
   const closeShare = useCallback(() => setShareOpen(false), []);
@@ -560,6 +576,9 @@ function WorkspaceApp() {
 
       <CommandPalette open={paletteOpen} items={commands} onClose={() => setPaletteOpen(false)} />
       <ShortcutsDialog open={shortcutsOpen} onClose={closeShortcuts} />
+      {!shareToken && !admin && (
+        <WhatsNew paused={paletteOpen || shortcutsOpen || appearanceOpen || accountOpen || shareOpen || feedbackOpen || signInPrompt.open || sharePrompt.open || tourRoute !== null} />
+      )}
       {!shareToken && !admin && <GlobalDrop current={tool && !toolOff ? tool.id : null} disabledTools={control.disabledTools} />}
       <AppearanceDialog
         open={appearanceOpen}
