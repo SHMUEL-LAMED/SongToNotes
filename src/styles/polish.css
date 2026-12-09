@@ -287,33 +287,6 @@ p { text-wrap: pretty; }
 .global-drop-action-text small { font-size: 12px; color: var(--text-muted); }
 @media (prefers-reduced-motion: reduce) { .global-drop-frame { transition: none; } }
 
-/* ---- install as an app ---- */
-.sidebar-foot { flex-wrap: wrap; }
-.install-app-button {
-  order: -1;
-  flex: 1 0 100%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 38px;
-  margin-bottom: 6px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--r-2);
-  background: var(--brand-gradient, var(--accent));
-  color: #fff;
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 8px 22px -12px oklch(0.55 0.24 var(--brand-hue, 285) / 0.8);
-  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
-}
-.install-app-button:hover { transform: translateY(-1px); box-shadow: 0 12px 28px -12px oklch(0.55 0.24 var(--brand-hue, 285) / 0.9); }
-.app[data-rail="true"] .install-app-button { flex: none; width: 40px; height: 40px; min-height: 0; padding: 0; margin: 0; border-radius: 12px; }
-.app[data-rail="true"] .install-app-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
 /* ---- what's new: a small card, once ---- */
 .whats-new {
   position: fixed;
@@ -381,3 +354,37 @@ p { text-wrap: pretty; }
   cursor: pointer;
 }
 @media print { .whats-new { display: none; } }
+
+/* ---- work watch: offer to call the user back when long work ends ---- */
+.work-watch-offer {
+  position: fixed;
+  inset-inline-start: calc(var(--sidebar-w) + 24px);
+  bottom: 24px;
+  z-index: 77;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(420px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background:
+    linear-gradient(180deg, oklch(0.7 0.2 var(--brand-hue, 285) / 0.1), transparent 90px),
+    var(--surface-solid, #fff);
+  color: var(--text);
+  box-shadow: var(--shadow-overlay);
+  animation: rise var(--dur-4) var(--ease-out) both;
+}
+.work-watch-offer > svg { flex: none; color: var(--accent, currentColor); }
+.work-watch-offer p { flex: 1; margin: 0; font-size: 14px; line-height: 1.45; }
+.work-watch-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+:root:has(.app[data-rail="true"]) .work-watch-offer { inset-inline-start: calc(var(--rail-w) + 24px); }
+@media (max-width: 1119.98px) { .work-watch-offer { inset-inline-start: 16px; } }
+@media (max-width: 719.98px) {
+  .work-watch-offer {
+    inset-inline: 12px;
+    width: auto;
+    flex-wrap: wrap;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 12px);
+  }
+}

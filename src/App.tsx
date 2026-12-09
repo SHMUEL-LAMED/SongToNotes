@@ -14,6 +14,7 @@ import { SharePage } from "./components/SharePage";
 import { SharePrompt, ShareSiteDialog } from "./components/SiteShare";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { WhatsNew } from "./components/WhatsNew";
+import { WorkWatch } from "./components/WorkWatch";
 import { GlobalDrop } from "./components/GlobalDrop";
 import { SignInPrompt } from "./components/SignInPrompt";
 import { SiteFooter } from "./components/SiteFooter";
@@ -579,6 +580,7 @@ function WorkspaceApp() {
       {!shareToken && !admin && (
         <WhatsNew paused={paletteOpen || shortcutsOpen || appearanceOpen || accountOpen || shareOpen || feedbackOpen || signInPrompt.open || sharePrompt.open || tourRoute !== null} />
       )}
+      {!admin && <WorkWatch />}
       {!shareToken && !admin && <GlobalDrop current={tool && !toolOff ? tool.id : null} disabledTools={control.disabledTools} />}
       <AppearanceDialog
         open={appearanceOpen}
