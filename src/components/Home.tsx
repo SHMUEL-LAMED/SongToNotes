@@ -1,20 +1,15 @@
 import {
   ArrowLeft,
-  Scissors,
-  Music4,
-  Search,
   Check,
   ChevronLeft,
   Clock3,
   Cloud,
   Copy,
   Gift,
-  LockKeyhole,
   ShieldCheck,
   Sparkles,
   Star,
   WifiOff,
-  Wand2,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -25,9 +20,11 @@ import { balanceOf, creditsLabel, referralLink } from "../lib/credits";
 import { useCredits } from "../lib/creditsContext";
 import { markShared } from "../lib/siteShare";
 import { clearRecentTools, useFavorites, useRecentTools } from "../lib/prefs";
-import { MENU_TOOLS, findTool, type ToolDefinition } from "../lib/tools";
+import { findTool, type ToolDefinition } from "../lib/tools";
 import { KIND_LABELS, KIND_TOOL, cachedWorks, describeWork, listWorks, type SavedWork } from "../lib/works";
-import { Button, Chip, SectionHead } from "../ui";
+import { Button, SectionHead } from "../ui";
+import { spotlight } from "../lib/spotlight";
+import { FinalCall, HomeHero, StatsBand, ToolMarquee, WaysIn } from "./HomeHero";
 import { QuickStart } from "./QuickStart";
 import { SiteFooter } from "./SiteFooter";
 import { ToolMosaic } from "./ToolMosaic";
@@ -55,13 +52,6 @@ const PROMISES: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: WifiOff, title: "עובד גם בלי רשת", text: "אפשר להתקין את האתר כאפליקציה, ורוב הכלים ממשיכים לעבוד גם במצב טיסה." },
   { icon: Cloud, title: "הכול נשמר, אם תרצו", text: "מתחברים עם Google, וכל מה שיצרתם מחכה באזור האישי — מכל מכשיר." },
   { icon: Sparkles, title: "עוזר שעושה", text: "מבקשים בשפה חופשית, והעוזר פותח כלים, מכוון מטרונום, כותב לשירון ושומר." },
-];
-
-/** The three things the hero promises in a line each. */
-const PILLARS: { icon: LucideIcon; text: string }[] = [
-  { icon: LockKeyhole, text: "פרטי — העיבוד בדפדפן" },
-  { icon: WifiOff, text: "עובד גם בלי רשת" },
-  { icon: Cloud, text: "נשמר אם מתחברים" },
 ];
 
 /** The default for `disabledTools`, one array for good, so the memoised parts of the page see the same prop every render. */
@@ -111,42 +101,18 @@ export function Home({ onOpen, onOpenWork, disabledTools = NO_TOOLS, onFeedback,
   const scrollToCatalog = () => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <div className="home">
-      <section className="hub-hero" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <Chip className="hero-kicker">{firstName ? `${greeting(now)}, ${firstName}` : "הסטודיו המוזיקלי שלך, בדפדפן"}</Chip>
-          <h1 id="hero-title" className="hero-title">
-            {/* One sentence for readers; the coloured words are for the eye. */}
-            <span className="sr-only">הופכים כל שיר לתווים, לאקורדים, לקריוקי.</span>
-            <span aria-hidden="true">
-              הופכים כל שיר <em>לתווים</em>, <em>לאקורדים</em>, <em>לקריוקי</em>.
-            </span>
-          </h1>
-          <span className="hero-bar" aria-hidden="true" />
-          <p className="hero-lead">
-            תווים מכל שיר, קריוקי, אקורדים, צלצולים, מכונת תופים, טיונר ועוד — {MENU_TOOLS.length} כלים, ורובם רצים
-            אצלך במכשיר, בלי להעלות את הקובץ.
-          </p>
-          <div className="hero-actions">
-            <Button variant="primary" size="lg" className="hero-cta" icon={<Wand2 size={18} aria-hidden="true" />} onClick={() => onOpen("notes")}>
-              הפכו שיר לתווים
-            </Button>
-            <Button size="lg" onClick={scrollToCatalog}>
-              לכל הכלים <ArrowLeft size={16} aria-hidden="true" />
-            </Button>
-          </div>
-          <ul className="hero-pillars">
-            {PILLARS.map(({ icon: Icon, text }) => (
-              <li key={text}>
-                <Icon size={16} aria-hidden="true" />
-                {text}
-              </li>
-            ))}
-          </ul>
-        </div>
-
+    <div className="home" onPointerMove={spotlight}>
+      <HomeHero
+        kicker={firstName ? `${greeting(now)}, ${firstName}` : "הסטודיו המוזיקלי שלך, בדפדפן"}
+        onOpen={onOpen}
+        onCatalog={scrollToCatalog}
+      >
         <QuickStart disabledTools={disabledTools} onOther={onOpenPalette} />
-      </section>
+      </HomeHero>
+
+      <ToolMarquee onOpen={onOpen} disabledTools={disabledTools} />
+
+      <StatsBand />
 
       {(favoriteTools.length > 0 || recent.length > 0 || works.length > 0) && (
         <Studio
@@ -161,20 +127,7 @@ export function Home({ onOpen, onOpenWork, disabledTools = NO_TOOLS, onFeedback,
         />
       )}
 
-      <section className="discovery-section" aria-labelledby="discovery-title">
-        <SectionHead id="discovery-title" kicker="מתחילים ליצור" title="מה תרצו לעשות היום?" />
-        <div className="discovery-grid">
-        {[{id:"ringtone", icon:Scissors, title:"יצירת צלצול", description:"בחרו קטע, ערכו והורידו"},
-          {id:"notes", icon:Music4, title:"הפקת תווים", description:"הפכו הקלטה לתווים ותרגלו נגינה"},
-          {id:"identify", icon:Search, title:"זיהוי מנגינה", description:"גלו מהו הקטע שאתם שומעים"}].map(({id,icon: Icon,title,description}) => (
-          <button key={id} type="button" disabled={disabledTools.includes(id)} className={`discovery-card discovery-${id}`} onClick={() => onOpen(id)}>
-            <span className="discovery-icon"><Icon size={24} aria-hidden="true" /></span>
-            <span><strong>{title}</strong><small>{description}</small></span>
-            <ArrowLeft size={20} aria-hidden="true" />
-          </button>
-        ))}
-        </div>
-      </section>
+      <WaysIn onOpen={onOpen} disabledTools={disabledTools} />
 
       <ToolMosaic onOpen={onOpen} disabledTools={disabledTools} />
 
@@ -183,6 +136,8 @@ export function Home({ onOpen, onOpenWork, disabledTools = NO_TOOLS, onFeedback,
       <CreditsBand onOpen={onOpen} />
 
       <Pledge />
+
+      <FinalCall onOpen={onOpen} />
 
       <SiteFooter onOpen={onOpen} onFeedback={onFeedback} />
     </div>
