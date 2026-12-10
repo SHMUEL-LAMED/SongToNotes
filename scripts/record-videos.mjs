@@ -33,7 +33,8 @@ const { chromium } = await loadPlaywright();
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const BASE = process.env.RECORD_BASE ?? "http://localhost:5173/SongToNotes/";
-const OUT = join(ROOT, "public", "videos");
+const OUT = process.env.RECORD_OUT ?? join(ROOT, "public", "videos");
+mkdirSync(OUT, { recursive: true });
 const W = 1280;
 const H = 720;
 const FPS = 25;
@@ -960,14 +961,17 @@ const list = ids.length ? ids : Object.keys(TOOLS);
 for (const id of list) {
   if (!TOOLS[id]) {
     console.log(`${id}: no steps written for it`);
+    process.exitCode = 1;
     continue;
   }
   mouse = { x: W * 0.62, y: H * 0.55 };
   try {
     const log = await record(browser, id);
     console.log(log.join("\n"));
+    if (log.some((line) => line.includes("! not found:"))) process.exitCode = 1;
   } catch (err) {
     console.log(`${id}: FAILED — ${err.message.split("\n")[0]}`);
+    process.exitCode = 1;
   }
 }
 await browser.close();

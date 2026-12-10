@@ -41,6 +41,26 @@ jobs:
         run: npm run lint
       - name: Test
         run: npm run test
+      - name: Restore recorded tutorials
+        uses: actions/cache@v4
+        with:
+          path: .video-cache
+          key: tutorials-v1-${{ hashFiles('src/**', 'scripts/record-videos.mjs', 'scripts/refresh-videos.mjs', 'package-lock.json', 'public/demo.wav') }}
+          restore-keys: tutorials-v1-
+      - name: Refresh tutorials automatically
+        timeout-minutes: 35
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          ffmpeg -version
+          npx playwright install --with-deps chromium
+          npx vite --host 127.0.0.1 --port 5173 > /tmp/tutorial-vite.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5173/SongToNotes/ >/dev/null; then break; fi
+            sleep 2
+          done
+          RECORD_BASE=http://127.0.0.1:5173/SongToNotes/ node scripts/refresh-videos.mjs
       - name: Build
         run: npm run build
       - name: Configure Pages
