@@ -151,6 +151,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     badge: "חדש",
     quick: "סרטון מהשיר",
     related: ["songcard", "video", "convert"],
+    video: true,
   },
   {
     id: "voice",
