@@ -136,6 +136,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["מנגינה", "לחן", "הלחנה", "midi", "השראה", "יצירה"],
     badge: "חדש",
     related: ["progressions", "piano", "songbook"],
+    video: true,
   },
   {
     id: "visualizer",
