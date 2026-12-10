@@ -1,7 +1,7 @@
 import { Loader2 } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { currentOffer, sendOffer } from "../lib/currentFile";
-import { familyOf, findTool } from "../lib/tools";
+import { familyOf, findTool, isNewTool } from "../lib/tools";
 
 /**
  * The tabs of a tool that brings several together. Each tab is a tool with an
@@ -82,6 +82,7 @@ export function ToolTabs({ current }: { current: string }) {
           >
             {moving === tab.id ? <Loader2 size={16} className="spin" /> : <Icon size={16} />}
             <span>{tab.label}</span>
+            {isNewTool(tab.id) && <span className="nav-badge">חדש</span>}
           </a>
         );
       })}

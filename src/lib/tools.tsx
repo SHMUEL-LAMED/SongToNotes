@@ -37,6 +37,14 @@ import {
   Voicemail,
 } from "lucide-react";
 
+declare const __TOOL_ADDED_AT__: Record<string, number>;
+
+const addedAt = typeof __TOOL_ADDED_AT__ === "undefined" ? {} : __TOOL_ADDED_AT__;
+export function isNewTool(id: string, now = Date.now(), dates: Record<string, number> = addedAt): boolean {
+  const date = dates[id];
+  return typeof date === "number" && now >= date && now - date < 30 * 24 * 60 * 60 * 1000;
+}
+
 export type ToolCategory = "create" | "practice" | "analyze";
 
 export type ToolDefinition = {
@@ -582,6 +590,15 @@ export const ALL_TOOLS: ToolDefinition[] = [
     video: true,
   },
 ];
+
+// Dynamic getters keep the existing badge consumers and expiry behavior consistent.
+for (const tool of ALL_TOOLS) {
+  const originalBadge = tool.badge;
+  Object.defineProperty(tool, "badge", {
+    enumerable: true,
+    get: () => isNewTool(tool.id) ? "חדש" : originalBadge,
+  });
+}
 
 /**
  * Tools that did nearly the same job, each with a small extra, now live

@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ALL_TOOLS, MENU_GROUPS, MENU_TOOLS, TOOLS, TOOL_FAMILIES, familyOf, findAnyTool, findTool, isTabOnly, menuGroupLabel, pageToolOf } from "./tools";
+import { ALL_TOOLS, MENU_GROUPS, MENU_TOOLS, TOOLS, TOOL_FAMILIES, familyOf, findAnyTool, findTool, isTabOnly, isNewTool, menuGroupLabel, pageToolOf } from "./tools";
 import { WORKFLOWS } from "./workflows";
 
 describe("hidden tools", () => {
@@ -85,5 +85,19 @@ describe("how-to videos", () => {
       const ids = files.filter((name) => name.endsWith(extension)).map((name) => name.slice(0, -extension.length));
       expect(ids.sort(), extension).toEqual(withVideo);
     }
+  });
+});
+
+
+describe("new tool badges", () => {
+  it("expire exactly 30 days after introduction and never mark existing tools", () => {
+    const start = 1700000000000;
+    const month = 30 * 24 * 60 * 60 * 1000;
+    const dates = { upcoming: start };
+    expect(isNewTool("upcoming", start - 1, dates)).toBe(false);
+    expect(isNewTool("upcoming", start, dates)).toBe(true);
+    expect(isNewTool("upcoming", start + month - 1, dates)).toBe(true);
+    expect(isNewTool("upcoming", start + month, dates)).toBe(false);
+    expect(isNewTool("existing", start, dates)).toBe(false);
   });
 });

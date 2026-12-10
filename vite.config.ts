@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -313,9 +314,30 @@ function toolPages(): Plugin {
   };
 }
 
+// Existing tools are deliberately excluded. New IDs get their first main-branch
+// introduction timestamp from Git, rather than resetting on every deployment.
+const EXISTING_TOOL_IDS = new Set(["recorder","denoise","joiner","melody","visualizer","voice","speechsong","songcard","drumkit","pads","notes","ringtone","beats","convert","video","vocals","mixer","lyrics","tts","speed","metronome","tuner","piano","progressions","theory","changes","rhythm","ear","sing","reading","chordbook","calculator","songbook","transcript","chords","identify","analyze"]);
+function toolAddedDates(): Record<string, number> {
+  const source = readFileSync(new URL("./src/lib/tools.tsx", import.meta.url), "utf8");
+  const dates: Record<string, number> = {};
+  for (const match of source.matchAll(/^    id: "([^"]+)",/gm)) {
+    const id = match[1];
+    if (EXISTING_TOOL_IDS.has(id)) continue;
+    try {
+      const history = execFileSync("git", ["log", "--first-parent", "--reverse", "--format=%ct", "-S", 'id: "' + id + '"', "--", "src/lib/tools.tsx"], { encoding: "utf8" }).trim();
+      const timestamp = Number(history.split("\n")[0]);
+      if (timestamp > 0) dates[id] = timestamp * 1000;
+    } catch {
+      // Local builds without Git history can still run.
+    }
+  }
+  return dates;
+}
+
 export default defineConfig({
   base: "/SongToNotes/",
   define: {
+    __TOOL_ADDED_AT__: JSON.stringify(toolAddedDates()),
     __SEPARATION_MODEL_BYTES__: JSON.stringify(separationModelBytes()),
   },
   plugins: [
