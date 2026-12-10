@@ -1,8 +1,9 @@
-import { ArrowLeft, Cloud, LockKeyhole, Music4, Scissors, Search, Sparkles, Wand2, WifiOff, type LucideIcon } from "lucide-react";
-import { memo, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowLeft, Cloud, Clapperboard, LockKeyhole, Music4, Scissors, Search, Sparkles, Wand2, WifiOff, type LucideIcon } from "lucide-react";
+import { memo, useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { spotlight } from "../lib/spotlight";
-import { MENU_TOOLS } from "../lib/tools";
+import { MENU_TOOLS, TOOLS, findTool, type ToolDefinition } from "../lib/tools";
 import { Button } from "../ui";
+import { VideoPlayer } from "./ToolVideo";
 
 /**
  * The home page's front: the headline with its turning word, the live
@@ -216,6 +217,70 @@ export const WaysIn = memo(function WaysIn({ onOpen, disabledTools }: { onOpen: 
             </span>
           </button>
         ))}
+      </div>
+    </section>
+  );
+});
+
+/** The tools whose videos the home page offers first, in this order. */
+const TOUR = ["notes", "vocals", "chordbook", "sing", "ringtone", "beats", "reading", "piano"];
+
+/**
+ * A row of short how-to videos: pick a tool on the side, watch it work on
+ * the stage. Once one has been played, picking another plays it at once.
+ */
+export const VideoTour = memo(function VideoTour({ onOpen, disabledTools }: { onOpen: (id: string) => void; disabledTools: string[] }) {
+  const tools = TOUR.map(findTool).filter((tool): tool is ToolDefinition => Boolean(tool?.video && !disabledTools.includes(tool.id)));
+  const [current, setCurrent] = useState(TOUR[0]);
+  const [watching, setWatching] = useState(false);
+  const onStart = useCallback(() => setWatching(true), []);
+  const tool = tools.find((item) => item.id === current) ?? tools[0];
+  if (!tool) return null;
+  const total = TOOLS.filter((item) => item.video).length;
+  return (
+    <section className="px-tour" aria-labelledby="tour-title">
+      <header className="px-head">
+        <p className="px-eyebrow">
+          <Clapperboard size={14} aria-hidden="true" /> סרטוני הסבר
+        </p>
+        <h2 id="tour-title">רואים — ומבינים בחצי דקה</h2>
+        <p className="section-lead">לכל כלי יש סרטון קצר שמראה בדיוק איך משתמשים בו — {total} סרטונים, פחות מדקה כל אחד.</p>
+      </header>
+      <div className="px-tour-body" style={{ "--accent-hue": tool.hue } as CSSProperties}>
+        <div className="px-tour-list" role="group" aria-label="בחירת סרטון">
+          {tools.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className="px-tour-pick"
+                aria-pressed={item.id === tool.id}
+                style={{ "--accent-hue": item.hue } as CSSProperties}
+                onClick={() => setCurrent(item.id)}
+              >
+                <span className="px-tour-icon" aria-hidden="true">
+                  <Icon size={18} />
+                </span>
+                <span className="px-tour-text">
+                  <strong>{item.title}</strong>
+                  <small>{item.tagline}</small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="px-tour-stage">
+          <VideoPlayer key={tool.id} tool={tool} autoStart={watching} onStart={onStart} />
+          <div className="px-tour-foot">
+            <p>
+              <strong>{tool.title}</strong> — {tool.tagline}
+            </p>
+            <Button variant="secondary" onClick={() => onOpen(tool.id)}>
+              פתחו את הכלי <ArrowLeft size={16} aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
       </div>
     </section>
   );

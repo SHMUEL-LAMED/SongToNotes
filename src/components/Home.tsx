@@ -24,7 +24,7 @@ import { findTool, type ToolDefinition } from "../lib/tools";
 import { KIND_LABELS, KIND_TOOL, cachedWorks, describeWork, listWorks, type SavedWork } from "../lib/works";
 import { Button, SectionHead } from "../ui";
 import { spotlight } from "../lib/spotlight";
-import { FinalCall, HomeHero, StatsBand, ToolMarquee, WaysIn } from "./HomeHero";
+import { FinalCall, HomeHero, StatsBand, ToolMarquee, VideoTour, WaysIn } from "./HomeHero";
 import { QuickStart } from "./QuickStart";
 import { SiteFooter } from "./SiteFooter";
 import { ToolMosaic } from "./ToolMosaic";
@@ -128,6 +128,8 @@ export function Home({ onOpen, onOpenWork, disabledTools = NO_TOOLS, onFeedback,
       )}
 
       <WaysIn onOpen={onOpen} disabledTools={disabledTools} />
+
+      <VideoTour onOpen={onOpen} disabledTools={disabledTools} />
 
       <ToolMosaic onOpen={onOpen} disabledTools={disabledTools} />
 

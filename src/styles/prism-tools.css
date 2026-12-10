@@ -304,14 +304,14 @@
 :root .tool-frame .next-step:hover .next-step-go { transform: translateX(calc(var(--dir, 1) * -4px)); }
 
 /* The video's cover: a small stage of its own with a glowing play button. */
-:root .tool-frame .tool-video-frame {
+:root :is(.tool-frame, .px-tour) .tool-video-frame {
   border-radius: 22px;
   border: 1px solid oklch(0.8 0.14 var(--accent-hue) / 0.2);
   background: #07060b;
   transition: box-shadow 0.5s var(--px-ease);
 }
-:root .tool-frame .tool-video-frame:not(.is-started):hover { box-shadow: 0 30px 70px -30px oklch(0.5 0.24 var(--accent-hue) / 0.9); }
-:root .tool-frame .tool-video-cover {
+:root :is(.tool-frame, .px-tour) .tool-video-frame:not(.is-started):hover { box-shadow: 0 30px 70px -30px oklch(0.5 0.24 var(--accent-hue) / 0.9); }
+:root :is(.tool-frame, .px-tour) .tool-video-cover {
   isolation: isolate;
   padding-bottom: 10%;
   background:
@@ -319,7 +319,7 @@
     radial-gradient(40% 60% at 12% 100%, oklch(0.6 0.2 calc(var(--accent-hue) + 55) / 0.4), transparent 70%),
     linear-gradient(180deg, #110f1a, #07060b);
 }
-:root .tool-frame .tool-video-cover::before {
+:root :is(.tool-frame, .px-tour) .tool-video-cover::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -330,13 +330,13 @@
   -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 45%, #000, transparent 75%);
   mask-image: radial-gradient(ellipse 60% 60% at 50% 45%, #000, transparent 75%);
 }
-:root .tool-frame .tool-video-cover span {
+:root :is(.tool-frame, .px-tour) .tool-video-cover span {
   font-size: clamp(20px, 2vw + 10px, 34px);
   font-weight: 800;
   letter-spacing: -0.03em;
 }
-:root .tool-frame .tool-video-cover svg { color: oklch(0.85 0.13 var(--accent-hue)); opacity: 0.8; }
-:root .tool-frame .tool-video-play-mark {
+:root :is(.tool-frame, .px-tour) .tool-video-cover svg { color: oklch(0.85 0.13 var(--accent-hue)); opacity: 0.8; }
+:root :is(.tool-frame, .px-tour) .tool-video-play-mark {
   width: 76px;
   height: 76px;
   border-radius: 50%;
@@ -345,7 +345,7 @@
   box-shadow: 0 0 0 10px oklch(0.8 0.14 var(--accent-hue) / 0.14), 0 0 0 22px oklch(0.8 0.14 var(--accent-hue) / 0.06), 0 20px 50px -10px oklch(0.6 0.24 var(--accent-hue) / 0.9);
   transition: transform 0.5s var(--px-ease);
 }
-:root .tool-frame .tool-video-play:hover .tool-video-play-mark { transform: scale(1.08); }
+:root :is(.tool-frame, .px-tour) .tool-video-play:hover .tool-video-play-mark { transform: scale(1.08); }
 
 /* ------------------------------------------------------------ the page sky
    A tool's page is lit by its own hue from the top corner. */
@@ -385,6 +385,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root .tool-frame .next-step,
-  :root .tool-frame .tool-video-frame,
-  :root .tool-frame .tool-video-play-mark { transition: none; }
+  :root :is(.tool-frame, .px-tour) .tool-video-frame,
+  :root :is(.tool-frame, .px-tour) .tool-video-play-mark { transition: none; }
+}
+
+/* ---- December practice tools: calculator cards ----
+   The deck's column flex made each field (flex: 1 1 120px) a 120px-tall
+   row, leaving large gaps; the cards stack as a tight grid instead. */
+.tool-frame .ear-stage.calc-card.calc-card { display: grid; gap: 14px; align-content: start; }
+.tool-frame .calc-card > .calc-field { flex: none; }
+.tool-frame .calc-card h2 { font-size: 1.15rem; letter-spacing: -0.01em; }
+@media (max-width: 560px) {
+  .tool-frame .calc-table th, .tool-frame .calc-table td { padding: 6px 4px; }
+  .tool-frame .calc-table { font-size: 0.86rem; }
 }

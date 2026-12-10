@@ -481,6 +481,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["שירה", "פיתוח קול", "התאמת גובה", "סולפז׳", "מיקרופון", "חזנות", "תרגול קול"],
     badge: "חדש",
     related: ["tuner", "ear", "piano"],
+    video: true,
   },
   {
     id: "reading",
@@ -494,6 +495,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["קריאת תווים", "חמשה", "מפתח סול", "מפתח פה", "תווים למתחילים", "סולפז׳", "תרגול"],
     badge: "חדש",
     related: ["piano", "ear", "theory"],
+    video: true,
   },
   {
     id: "chordbook",
@@ -507,6 +509,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["מילון אקורדים", "אקורדים לגיטרה", "אקורדים לפסנתר", "קאפו", "מה האקורד", "היפוך", "מתחילים"],
     badge: "חדש",
     related: ["songbook", "chords", "theory"],
+    video: true,
   },
   {
     id: "calculator",
@@ -520,6 +523,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["bpm", "טאפ טמפו", "דיליי", "מילישניות", "תדר", "הרץ", "מחשבון", "הפקה"],
     badge: "חדש",
     related: ["metronome", "speed", "beats"],
+    video: true,
   },
   {
     id: "songbook",
