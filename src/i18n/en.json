@@ -2585,5 +2585,7 @@
  "הקובץ ארוך מדי למכשיר הזה (כ־{0}), אז נפתחו {1} הדקות הראשונות.": "The file is too long for this device (about {0}), so the first {1} minutes were opened.",
  "„{0}”: {1}": "“{0}”: {1}",
  "קובץ ה־WAV הזה בפורמט שלא נתמך כאן.": "This WAV file is in a format that isn't supported here.",
- "לא הצלחנו לקרוא את קובץ ה־MP3.": "We couldn't read the MP3 file."
+ "לא הצלחנו לקרוא את קובץ ה־MP3.": "We couldn't read the MP3 file.",
+ "הגדרות ופרטיות": "Settings and privacy",
+ "בהיר או כהה, וצבע האתר. נשמר בדפדפן הזה.": "Light or dark, and the site colour. Saved in this browser."
 }

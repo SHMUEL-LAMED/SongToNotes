@@ -25,6 +25,7 @@ import {
   LogIn,
   LogOut,
   Maximize2,
+  Palette,
   Pause,
   Pencil,
   Play,
@@ -52,6 +53,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentProps,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -109,6 +111,7 @@ import {
 import { zipBlob } from "../lib/zip";
 import { BarList, ConfirmButton, Meter, StatTile, TimeChart, WeekHeatmap } from "./Charts";
 import { WorkThumb } from "./WorkThumb";
+import { AppearanceControls } from "./AppearanceDialog";
 
 /**
  * The personal area as a page of its own: everything this person made on the
@@ -130,7 +133,7 @@ const TABS: { id: Tab; label: string; icon: typeof Star }[] = [
   { id: "insights", label: "תובנות", icon: Flame },
   { id: "files", label: "קבצים", icon: HardDrive },
   { id: "links", label: "הקישורים שלי", icon: Link2 },
-  { id: "privacy", label: "פרטיות ונתונים", icon: ShieldCheck },
+  { id: "privacy", label: "הגדרות ופרטיות", icon: ShieldCheck },
 ];
 
 const sinceFormat = new Intl.DateTimeFormat("he-IL", { month: "long", year: "numeric" });
@@ -150,6 +153,8 @@ type Props = {
   onSignInError: (message: string) => void;
   /** Where the page opens when it is reached from a link: `#/me/links`. */
   initialTab?: string | null;
+  /** Light or dark, and the site's colour: the same controls as the „מראה” dialog. */
+  appearance?: ComponentProps<typeof AppearanceControls>;
 };
 
 function isTab(value: string | null | undefined): value is Tab {
@@ -163,6 +168,7 @@ function Card({
   actions,
   children,
   className = "",
+  hue,
 }: {
   title: string;
   icon?: ReactNode;
@@ -170,9 +176,11 @@ function Card({
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Tints the card's icon chip; the settings cards each have their own. */
+  hue?: number;
 }) {
   return (
-    <section className={`me-panel ${className}`}>
+    <section className={`me-panel ${className}`} style={hue === undefined ? undefined : ({ "--accent-hue": hue } as CSSProperties)}>
       <header className="me-panel-head">
         <div>
           <h2>
@@ -188,7 +196,7 @@ function Card({
   );
 }
 
-export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignInError, initialTab }: Props) {
+export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignInError, initialTab, appearance }: Props) {
   const installer = useInstallPrompt();
   const { user, profile, updateName, signOut, signInWithGoogle } = useAuth();
   const { rules: creditRules, status: credits } = useCredits();
@@ -1208,9 +1216,15 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
 
       {/* ================================================== privacy */}
       {tab === "privacy" && (
-        <div className="admin-grid">
+        <div className="admin-grid me-settings">
+          {appearance && (
+            <Card title="מראה" icon={<Palette size={17} />} hint="בהיר או כהה, וצבע האתר. נשמר בדפדפן הזה." className="me-settings-look" hue={300}>
+              <AppearanceControls {...appearance} />
+            </Card>
+          )}
+
           {onOpenAdmin && (
-            <Card title="אזור ניהול" icon={<ShieldCheck size={17} />} hint="פתוח לחשבון של בעל האתר בלבד" className="me-admin-card">
+            <Card title="אזור ניהול" icon={<ShieldCheck size={17} />} hint="פתוח לחשבון של בעל האתר בלבד" className="me-admin-card" hue={25}>
               <p className="admin-foot-note">מה קורה באתר — אילו כלים נפתחים, מתי, מה עובד ומה נשבר — בלי לדעת מי עשה מה.</p>
               <button type="button" className="primary-button compact" onClick={onOpenAdmin}>
                 <ShieldCheck size={16} /> כניסה לאזור הניהול
@@ -1219,7 +1233,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
           )}
 
           {user && (
-            <Card title="השם שיוצג באתר" icon={<UserRound size={17} />}>
+            <Card title="השם שיוצג באתר" icon={<UserRound size={17} />} hue={205}>
               <div className="me-name-field">
                 <input value={name} maxLength={80} aria-label="שם תצוגה" onChange={(event) => setNameDraft(event.target.value)} />
                 <button
@@ -1241,7 +1255,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
             </Card>
           )}
 
-          <Card title="מדידה אנונימית" icon={<Eye size={17} />} hint="מה האתר סופר על עצמו">
+          <Card title="מדידה אנונימית" icon={<Eye size={17} />} hint="מה האתר סופר על עצמו" hue={160}>
             <label className="switch-row">
               <input
                 type="checkbox"
@@ -1261,7 +1275,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
             </label>
           </Card>
 
-          <Card title="המידע שלי" icon={<FileJson size={17} />} hint="עותק של כל מה שהחשבון מחזיק">
+          <Card title="המידע שלי" icon={<FileJson size={17} />} hint="עותק של כל מה שהחשבון מחזיק" hue={70}>
             <p className="admin-foot-note">
               קובץ JSON אחד עם הפרופיל, כל הפריטים מכל הכלים, הקישורים והשיחות עם העוזר, ורשימת הקבצים בענן. לקבצים
               עצמם יש ZIP בלשונית „קבצים”.
