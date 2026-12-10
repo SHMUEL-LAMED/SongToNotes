@@ -428,6 +428,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["תאוריה", "סולמות", "מודוסים", "מעגל הקווינטות", "אקורדים", "הרמוניה"],
     badge: "חדש",
     related: ["piano", "ear", "songbook"],
+    video: true,
   },
   {
     id: "changes",
