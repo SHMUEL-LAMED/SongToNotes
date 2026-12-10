@@ -105,6 +105,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["ניקוי רעשים", "רחש", "זמזום", "הקלטה", "שיפור איכות", "פודקאסט"],
     quick: "ניקוי רעשים",
     related: ["transcript", "convert", "recorder"],
+    video: true,
   },
   {
     id: "joiner",
@@ -186,6 +187,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     category: "create",
     tags: ["שיתוף", "כרטיס", "תמונה", "סטורי", "אינסטגרם", "וואטסאפ"],
     related: ["visualizer", "songbook", "analyze"],
+    video: true,
   },
   {
     id: "drumkit",
@@ -198,6 +200,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     category: "practice",
     tags: ["תופים", "מערכת תופים", "נגינה", "מגע", "לופ", "הקלטה"],
     related: ["beats", "pads", "rhythm"],
+    video: true,
   },
   {
     id: "pads",
@@ -209,6 +212,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     category: "create",
     tags: ["פדים", "די־ג׳יי", "ביטים", "סמפלר", "אפקטים"],
     related: ["beats", "mixer", "ringtone"],
+    video: true,
   },
   {
     id: "notes",
@@ -223,6 +227,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     badge: "הכלי הראשי",
     quick: "תווים ו־MIDI",
     related: ["piano", "speed", "analyze"],
+    video: true,
   },
   {
     id: "ringtone",
@@ -385,6 +390,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     category: "practice",
     tags: ["פסנתר", "מקלדת", "סולמות", "midi"],
     related: ["theory", "notes", "ear"],
+    video: true,
   },
   {
     id: "progressions",
@@ -410,6 +416,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     category: "practice",
     tags: ["תאוריה", "סולמות", "מודוסים", "מעגל הקווינטות", "אקורדים", "הרמוניה"],
     related: ["piano", "ear", "songbook"],
+    video: true,
   },
   {
     id: "changes",
@@ -461,6 +468,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     category: "practice",
     tags: ["שירון", "מילים", "אקורדים", "הופעה", "הדפסה"],
     related: ["chords", "tuner", "theory"],
+    video: true,
   },
   {
     id: "transcript",
