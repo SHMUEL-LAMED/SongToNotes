@@ -92,6 +92,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["הקלטה", "אוברדאב", "מולטיטראק", "אולפן", "מיקרופון", "שכבות"],
     badge: "חדש",
     related: ["mixer", "denoise", "metronome"],
+    video: true,
   },
   {
     id: "denoise",
