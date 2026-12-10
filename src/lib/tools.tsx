@@ -236,6 +236,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     badge: "הכלי הראשי",
     quick: "תווים ו־MIDI",
     related: ["piano", "speed", "analyze"],
+    video: true,
   },
   {
     id: "ringtone",
