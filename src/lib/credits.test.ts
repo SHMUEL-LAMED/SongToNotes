@@ -22,6 +22,11 @@ import {
   untilReset,
   updatePending,
   withReferral,
+  forgetStatus,
+  rememberRules,
+  rememberStatus,
+  rememberedRules,
+  rememberedStatus,
 } from "./credits";
 
 describe("the rules", () => {
@@ -205,5 +210,45 @@ describe("the invitation, remembered", () => {
 
   it("ignores a code that is not one", () => {
     expect(rememberReferral("not a code")).toBeNull();
+  });
+});
+
+describe("the last rules and balance, remembered", () => {
+  const values = new Map<string, string>();
+  beforeEach(() => {
+    values.clear();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => void values.set(key, value),
+      removeItem: (key: string) => void values.delete(key),
+    });
+    vi.stubGlobal("window", { localStorage: globalThis.localStorage });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const status = normalizeStatus({ code: "abcd1234", allowance: 22, daily_left: 15, bonus: 22, config: { daily: 17 } })!;
+
+  it("gives back the rules the server last gave", () => {
+    expect(rememberedRules()).toBeNull();
+    rememberRules(normalizeRules({ daily: 17 }));
+    expect(rememberedRules()?.daily).toBe(17);
+  });
+
+  it("gives the balance back to its own account only", () => {
+    rememberStatus("user-a", status);
+    const back = rememberedStatus("user-a");
+    expect(back && balanceOf(back)).toBe(37);
+    expect(back?.rules.daily).toBe(17);
+    expect(rememberedStatus("user-b")).toBeNull();
+  });
+
+  it("forgets the balance on sign-out, and survives a broken entry", () => {
+    rememberStatus("user-a", status);
+    forgetStatus();
+    expect(rememberedStatus("user-a")).toBeNull();
+    values.set("musictools.credit-status.v1", "{not json");
+    expect(rememberedStatus("user-a")).toBeNull();
   });
 });
