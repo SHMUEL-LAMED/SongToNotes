@@ -17,7 +17,6 @@ import {
   type LoadedAudio,
 } from "../components/AudioPicker";
 import { SaveButton } from "../components/SaveButton";
-import { HumSearch } from "../components/HumSearch";
 import { createShare } from "../lib/share";
 import { ShareButton } from "../components/ShareButton";
 import { Transport } from "../components/Transport";
@@ -358,7 +357,6 @@ function RingtoneEditor({ audio, context, userId }: EditorProps) {
   const [sendingResult, setSendingResult] = useState(false);
   const [publicShare, setPublicShare] = useState<{key: string; url: string; status: string}>({key: "", url: "", status: ""});
   const [sharingCard, setSharingCard] = useState(false);
-  const [listenTime, setListenTime] = useState(0);
 
   const sendToNotes = async () => {
     const file = buildFile();
@@ -623,28 +621,6 @@ function RingtoneEditor({ audio, context, userId }: EditorProps) {
         cursor={null}
       />
 
-      <HumSearch source={audio.buffer} onPick={(time) => {
-        const start = Math.min(time, Math.max(0, duration - MIN_LENGTH));
-        setTrim({ start, end: Math.min(duration, start + length) });
-        setListenTime(start);
-        setActiveSection(null);
-      }} />
-      <fieldset className="listen-trim">
-        <legend>בחירת קטע לפי שמיעה</legend>
-        <audio controls preload="metadata" src={audio.url} onTimeUpdate={(event) => setListenTime(event.currentTarget.currentTime)} />
-        <div className="listen-actions">
-          <button type="button" className="secondary-button" onClick={() => {
-            const start = Math.min(listenTime, Math.max(0, duration - MIN_LENGTH));
-            setTrim({ start, end: Math.min(duration, Math.max(range.end, start + MIN_LENGTH)) });
-            setActiveSection(null);
-          }}>כאן מתחיל הצלצול</button>
-          <button type="button" className="secondary-button" onClick={() => {
-            const end = Math.min(duration, Math.max(MIN_LENGTH, listenTime));
-            setTrim({ start: Math.min(range.start, Math.max(0, end - MIN_LENGTH)), end });
-            setActiveSection(null);
-          }}>כאן נגמר הצלצול</button>
-        </div>
-      </fieldset>
 
       <div className="trim-fields">
         <label>

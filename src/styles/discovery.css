@@ -15,11 +15,6 @@
 .discovery-card:hover:not(:disabled) { border-color: var(--accent-text); }
 .discovery-card:disabled { opacity: .5; cursor: not-allowed; }
 .quick-demo { width: 100%; min-height: 46px; margin-top: 12px; border-radius: 12px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; font: inherit; }
-.listen-trim { border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 16px; padding: 16px; margin-block: 18px; min-width: 0; }
-.listen-trim legend { font-weight: 600; padding-inline: 8px; }
-.listen-trim audio { display: block; width: 100%; }
-.listen-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-.listen-actions button { flex: 1 1 150px; min-height: 44px; }
 .assistant-panel { background: var(--surface); }
 .assistant-panel::before { opacity: .15; }
 .assistant-head { background: var(--surface); border-bottom: 1px solid var(--assistant-card-line); padding-block: 16px; }
@@ -34,5 +29,3 @@
 @media (prefers-reduced-motion: reduce) { .discovery-card, .quick-demo { transition: none; } }
 .public-music-card { max-width: 680px; margin-inline: auto; border-radius: 28px; padding: clamp(18px, 5vw, 40px); background: var(--surface); }
 .public-music-card .tool-intro { padding-block: 24px; }
-.listen-trim input { max-width: 100%; }
-.listen-trim a { display: inline-block; padding: 10px; }
