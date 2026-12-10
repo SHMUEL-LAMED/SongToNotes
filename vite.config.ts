@@ -320,7 +320,7 @@ const EXISTING_TOOL_IDS = new Set(["recorder","denoise","joiner","melody","visua
 function toolAddedDates(): Record<string, number> {
   const source = readFileSync(new URL("./src/lib/tools.tsx", import.meta.url), "utf8");
   const dates: Record<string, number> = {};
-  for (const match of source.matchAll(/^    id: "([^"]+)",/gm)) {
+  for (const match of source.matchAll(/^ {4}id: "([^"]+)",/gm)) {
     const id = match[1];
     if (EXISTING_TOOL_IDS.has(id)) continue;
     try {
