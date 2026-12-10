@@ -347,3 +347,104 @@
 }
 /* An older rule paints the icon in the hue; on the chip it is ink. */
 :root .me-full .account-center-actions .ac-icon svg { color: #0b0814; opacity: 1; }
+
+/* ==========================================================================
+   Settings and privacy: the same glass cards, each with its own colour.
+   Appearance runs across the top; the switch is a lit row; the danger card
+   keeps its red edge.
+   ========================================================================== */
+:root .me-full .me-settings {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 18px;
+}
+/* Each card tints its chip and its top edge in its own hue. */
+:root .me-full .me-settings .me-panel:not(.is-danger) {
+  background:
+    linear-gradient(90deg, transparent, oklch(0.75 0.16 var(--accent-hue) / 0.85), transparent) top / 100% 1px no-repeat,
+    radial-gradient(70% 60% at 100% 0%, oklch(0.72 0.16 var(--accent-hue) / 0.12), transparent 62%),
+    var(--surface);
+  transition: border-color 0.3s, box-shadow 0.45s var(--px-ease);
+}
+:root .me-full .me-settings .me-panel:not(.is-danger):hover {
+  border-color: oklch(0.72 0.14 var(--accent-hue) / 0.45);
+  box-shadow: var(--shadow-panel), 0 24px 50px -34px oklch(0.6 0.18 var(--accent-hue) / 0.9), inset 0 1px 0 var(--glass-edge);
+}
+:root .me-full .me-settings .me-panel:not(.is-danger) .me-panel-head h2 svg {
+  background: linear-gradient(140deg, oklch(0.88 0.11 var(--accent-hue)), oklch(0.74 0.17 calc(var(--accent-hue) + 35)));
+  box-shadow: 0 8px 20px -8px oklch(0.65 0.18 var(--accent-hue) / 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* Appearance: the modes and the colours side by side, across the page. */
+:root .me-full .me-settings-look { grid-column: 1 / -1; }
+:root .me-full .me-settings-look .me-panel-head { margin-bottom: 4px; }
+@media (min-width: 900px) {
+  :root .me-full .me-settings-look {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    column-gap: 28px;
+  }
+  :root .me-full .me-settings-look > .me-panel-head { grid-column: 1 / -1; }
+}
+:root .me-full .me-settings-look .appearance-section {
+  margin-top: 10px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+:root .me-full .me-settings-look .appearance-label { font-size: 12.5px; font-weight: 700; color: var(--text-soft); }
+:root .me-full .me-settings-look .dialog-modes {
+  padding: 4px;
+  gap: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+:root .me-full .me-settings-look .dialog-modes button {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-weight: 600;
+  background: transparent;
+}
+:root .me-full .me-settings-look .dialog-modes button[aria-pressed="true"] {
+  color: var(--text);
+  background:
+    linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
+    var(--px-spectrum) border-box;
+  box-shadow: 0 10px 24px -14px oklch(0.6 0.2 300 / 0.9);
+}
+:root .me-full .me-settings-look .dialog-modes button[aria-pressed="true"] svg { color: var(--accent-text); }
+:root .me-full .me-settings-look .appearance-swatches { gap: 10px; }
+:root .me-full .me-settings-look .appearance-swatch:not(.is-default) {
+  width: 38px;
+  height: 38px;
+  background: radial-gradient(circle at 30% 25%, oklch(0.8 0.12 var(--swatch-hue)), oklch(0.58 0.16 var(--swatch-hue)) 70%);
+  transition: transform 0.3s var(--px-ease), box-shadow 0.3s;
+}
+:root .me-full .me-settings-look .appearance-swatch:not(.is-default):hover { transform: translateY(-2px) scale(1.06); }
+
+/* The measuring switch: a row of its own that lights when on. */
+:root .me-full .me-settings .switch-row {
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  transition: border-color 0.25s, background 0.25s;
+}
+:root .me-full .me-settings .switch-row:has(input:checked) {
+  border-color: oklch(0.72 0.14 var(--accent-hue) / 0.5);
+  background: oklch(0.72 0.14 var(--accent-hue) / 0.08);
+}
+:root .me-full .me-settings .switch-row:has(input:focus-visible) { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+
+/* The name field and the confirm word sit on the glass like the rest. */
+:root .me-full .me-settings .me-name-field input,
+:root .me-full .me-settings .me-confirm-word input { min-height: 44px; border-radius: 12px; }
+:root .me-full .me-settings .me-card-actions .secondary-button { min-height: 44px; border-radius: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root .me-full .me-settings .me-panel,
+  :root .me-full .me-settings-look .appearance-swatch { transition: none; }
+  :root .me-full .me-settings-look .appearance-swatch:not(.is-default):hover { transform: none; }
+}

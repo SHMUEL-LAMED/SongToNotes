@@ -739,6 +739,7 @@ function WorkspaceApp() {
               onHome={() => go("home")}
               onSignInError={setShellError}
               initialTab={meTab}
+              appearance={{ preference: theme.preference, onPreference: theme.setPreference, accent, onAccent: setAccent }}
             />
           </Suspense>
         )}
