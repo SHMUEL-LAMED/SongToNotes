@@ -400,6 +400,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     category: "practice",
     tags: ["פסנתר", "מקלדת", "סולמות", "midi"],
     related: ["theory", "notes", "ear"],
+    video: true,
   },
   {
     id: "progressions",
