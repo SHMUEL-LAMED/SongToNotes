@@ -77,10 +77,19 @@
         ]
       }
     </script>
+    <style>
+      /* The words in #root are for search engines and for browsers without
+         scripts. A visitor whose scripts run never sees them flash before the
+         app paints; they appear only if the app has not started after 8s. */
+      .js .prerender { visibility: hidden; animation: prerender-late 0s 8s forwards; }
+      @keyframes prerender-late { to { visibility: visible; } }
+    </style>
   </head>
   <body>
     <script>
-      // Stamped before first paint so a reload never flashes the wrong theme.
+      // Stamped before first paint so a reload never flashes the wrong theme,
+      // nor the words kept in #root for search engines.
+      document.documentElement.classList.add("js");
       try {
         var stored = localStorage.getItem("musictools.theme.v1");
         var theme =
