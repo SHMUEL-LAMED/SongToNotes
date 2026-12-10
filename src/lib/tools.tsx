@@ -181,6 +181,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     badge: "חדש",
     quick: "להפוך לשיר",
     related: ["voice", "mixer", "ringtone"],
+    video: true,
   },
   {
     id: "songcard",
