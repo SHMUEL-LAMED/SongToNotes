@@ -92,6 +92,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["הקלטה", "אוברדאב", "מולטיטראק", "אולפן", "מיקרופון", "שכבות"],
     badge: "חדש",
     related: ["mixer", "denoise", "metronome"],
+    video: true,
   },
   {
     id: "denoise",
@@ -120,6 +121,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     badge: "חדש",
     quick: "חיבור לקבצים אחרים",
     related: ["convert", "ringtone", "mixer"],
+    video: true,
   },
   {
     id: "melody",
@@ -133,6 +135,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["מנגינה", "לחן", "הלחנה", "midi", "השראה", "יצירה"],
     badge: "חדש",
     related: ["progressions", "piano", "songbook"],
+    video: true,
   },
   {
     id: "visualizer",
@@ -147,6 +150,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     badge: "חדש",
     quick: "סרטון מהשיר",
     related: ["songcard", "video", "convert"],
+    video: true,
   },
   {
     id: "voice",
@@ -161,6 +165,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     badge: "חדש",
     quick: "שינוי קול",
     related: ["tts", "ringtone", "recorder"],
+    video: true,
   },
   {
     id: "speechsong",
@@ -175,6 +180,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     badge: "חדש",
     quick: "להפוך לשיר",
     related: ["voice", "mixer", "ringtone"],
+    video: true,
   },
   {
     id: "songcard",
