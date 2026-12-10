@@ -105,6 +105,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["ניקוי רעשים", "רחש", "זמזום", "הקלטה", "שיפור איכות", "פודקאסט"],
     quick: "ניקוי רעשים",
     related: ["transcript", "convert", "recorder"],
+    video: true,
   },
   {
     id: "joiner",
