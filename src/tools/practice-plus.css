@@ -1,0 +1,211 @@
+/* ==========================================================================
+   Practice tools added in the December update: note reading, the chord book,
+   the music calculator and the singing trainer. They lean on the shared
+   stage, choice and score styles of the ear trainer; only what is new is here.
+   ========================================================================== */
+
+/* ---- note reading ---- */
+.reading-stage { display: grid; gap: 18px; justify-items: center; }
+.reading-staff {
+  width: min(100%, 420px);
+  height: auto;
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.reading-line { stroke: currentColor; stroke-width: 1.4; opacity: 0.75; }
+.reading-clef { fill: currentColor; }
+.reading-note ellipse { fill: currentColor; transition: fill 0.2s var(--ease, ease); }
+.reading-note .reading-note-hole { fill: var(--surface); }
+.reading-staff[data-state="right"] .reading-note ellipse:first-child { fill: oklch(0.62 0.17 150); }
+.reading-staff[data-state="wrong"] .reading-note ellipse:first-child { fill: oklch(0.6 0.2 25); }
+
+.reading-answers {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.reading-choice.reading-choice {
+  min-height: 64px;
+  padding: 6px 4px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.reading-choice span { flex: none; text-align: center; font-size: 1.05rem; }
+.reading-choice small { color: var(--text-muted); font-size: 0.75rem; font-weight: 500; }
+@media (max-width: 560px) {
+  .reading-answers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---- chord book ---- */
+.chordbook-pickers { display: grid; gap: 10px; margin-bottom: 16px; }
+.chordbook-roots {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+}
+.chordbook-roots.is-qualities { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+.chordbook-pill {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-height: 48px;
+  padding: 6px 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.chordbook-pill b { font-size: 0.95rem; direction: ltr; }
+.chordbook-pill small { font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.chordbook-pill:hover { border-color: var(--accent-line); transform: translateY(-1px); }
+.chordbook-pill:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 2px; }
+.chordbook-pill.active { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-text); }
+.chordbook-pill.active small { color: var(--accent-text); }
+@media (max-width: 720px) {
+  .chordbook-roots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .chordbook-roots.is-qualities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.chordbook-stage { display: grid; gap: 18px; }
+.chordbook-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.chordbook-name { margin: 0; font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1; text-align: start; }
+.chordbook-hebrew { margin: 4px 0 0; color: var(--text-soft); font-weight: 600; }
+.chordbook-play { display: flex; flex-wrap: wrap; gap: 8px; }
+.chordbook-play button, .chordbook-find-actions button { display: inline-flex; align-items: center; gap: 7px; }
+.chordbook-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0; }
+.chordbook-facts div { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-sunken); }
+.chordbook-facts dt { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 3px; }
+.chordbook-facts dd { margin: 0; font-weight: 600; }
+.chordbook-views { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; }
+@media (max-width: 640px) { .chordbook-views { grid-template-columns: 1fr; justify-items: center; } }
+.chordbook-views figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
+.chordbook-piano { width: 100%; }
+.chordbook-views figcaption { color: var(--text-soft); font-size: 0.88rem; text-align: center; }
+.chordbook-capo { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; }
+.chordbook-capo select, .calc-field select {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.chordbook-hint { margin: 0; color: var(--text-soft); }
+.chordbook-find-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.chordbook-results ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.chordbook-match b { min-width: 64px; font-size: 1.15rem; }
+
+.mini-keys {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  height: 130px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.mini-key { position: absolute; top: 0; padding: 0; border: 1px solid var(--line-strong); }
+.mini-key.is-white { height: 100%; background: #fbfbf8; border-radius: 0 0 6px 6px; z-index: 1; }
+.mini-key.is-black { height: 62%; background: #1d1f25; border-radius: 0 0 4px 4px; z-index: 2; border-color: #000; }
+.mini-key.is-lit.is-white { background: oklch(0.82 0.13 var(--accent-hue)); }
+.mini-key.is-lit.is-black { background: oklch(0.55 0.2 var(--accent-hue)); }
+button.mini-key { cursor: pointer; }
+button.mini-key:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: -3px; z-index: 3; }
+
+/* ---- music calculator ---- */
+.calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.calc-card { display: grid; gap: 12px; align-content: start; }
+.calc-card h2 { margin: 0; font-size: 1.1rem; }
+.calc-tempo-row, .calc-two { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.calc-field { display: grid; gap: 4px; font-size: 0.85rem; color: var(--text-soft); flex: 1 1 120px; }
+.calc-field input[type="number"], .calc-field input[type="text"] {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  text-align: start;
+}
+.calc-field input:focus-visible, .calc-field select:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 1px; }
+.calc-inline { display: flex; align-items: center; gap: 8px; }
+.calc-inline input[type="number"], .calc-inline input[type="text"] { max-width: 110px; }
+.calc-inline input[type="range"] { flex: 1; accent-color: var(--accent); }
+.calc-tap { min-height: 56px; min-width: 130px; font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.calc-nudge { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.calc-nudge .secondary-button { min-width: 48px; min-height: 40px; }
+.calc-note { margin: 0; color: var(--text-muted); font-size: 0.85rem; }
+.calc-table-wrap { overflow-x: auto; }
+.calc-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.calc-table th, .calc-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
+.calc-table thead th { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+.calc-table small { color: var(--text-muted); font-size: 0.72rem; }
+.calc-answer { display: grid; gap: 2px; min-width: 120px; flex: 1 1 120px; padding-bottom: 4px; }
+.calc-answer b { font-size: 1.15rem; }
+.calc-answer span { color: var(--text-soft); font-size: 0.85rem; }
+.calc-result { margin: 0; }
+.calc-result b { font-size: 1.1rem; color: var(--accent-text); }
+.calc-two .secondary-button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+
+/* ---- singing trainer ---- */
+.sing-stage { display: grid; gap: 16px; justify-items: center; text-align: center; }
+.sing-target { display: grid; gap: 2px; }
+.sing-target span { color: var(--text-soft); }
+.sing-target strong { font-size: clamp(2.4rem, 8vw, 3.6rem); line-height: 1.1; }
+.sing-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.sing-steps li { min-width: 42px; padding: 4px 8px; border-radius: var(--radius-pill); border: 1px solid var(--line); font-size: 0.85rem; color: var(--text-muted); }
+.sing-steps li[data-state="now"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
+.sing-steps li[data-state="done"] { color: oklch(0.55 0.15 150); border-color: oklch(0.7 0.12 150 / 0.6); }
+.sing-meter {
+  position: relative;
+  width: min(100%, 520px);
+  height: 64px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: linear-gradient(90deg, oklch(0.65 0.15 250 / 0.18), transparent 35%, transparent 65%, oklch(0.65 0.18 30 / 0.18));
+  overflow: hidden;
+}
+.sing-zone {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  translate: -50% 0;
+  background: oklch(0.7 0.15 150 / 0.28);
+  border-inline: 1px solid oklch(0.62 0.15 150 / 0.7);
+}
+.sing-needle {
+  position: absolute;
+  inset-block: 6px;
+  width: 4px;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: var(--text-muted);
+  transition: left 0.08s linear;
+  opacity: 0.35;
+}
+.sing-needle[data-live="true"] { background: var(--text); opacity: 1; }
+.sing-stage[data-on="true"] .sing-needle { background: oklch(0.55 0.17 150); }
+.sing-label { position: absolute; bottom: 4px; font-size: 0.72rem; color: var(--text-muted); }
+.sing-label.is-low { left: 8px; }
+.sing-label.is-high { right: 8px; }
+.sing-hold { width: min(100%, 520px); height: 8px; border-radius: 4px; background: var(--surface-sunken); overflow: hidden; }
+.sing-hold div { height: 100%; background: oklch(0.62 0.16 150); transition: width 0.08s linear; }
+.sing-words { margin: 0; min-height: 1.5em; font-weight: 700; }
+.sing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: center; }
+.sing-actions button { display: inline-flex; align-items: center; gap: 7px; }
+.sing-error { margin: 0; color: oklch(0.55 0.2 25); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sing-needle, .sing-hold div, .chordbook-pill, .reading-note ellipse { transition: none; }
+}

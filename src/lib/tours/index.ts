@@ -3,6 +3,7 @@ import { ANALYSIS_TOURS } from "./analysis";
 import { EDITING_TOURS } from "./editing";
 import { PAGE_TOURS } from "./pages";
 import { PRACTICE_TOURS } from "./practice";
+import { PRACTICE_PLUS_TOURS } from "./practicePlus";
 import { STUDIO_TOURS } from "./studio";
 import type { TourStep } from "./types";
 import { WORDS_TOURS } from "./words";
@@ -16,6 +17,7 @@ export const TOOL_TOURS: Record<string, TourStep[]> = {
   ...STUDIO_TOURS,
   ...WORDS_TOURS,
   ...PRACTICE_TOURS,
+  ...PRACTICE_PLUS_TOURS,
 };
 
 export { PAGE_TOURS };

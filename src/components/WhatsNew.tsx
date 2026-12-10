@@ -1,15 +1,17 @@
-import { ClipboardPaste, Download, Mic, Search, Sparkles, UploadCloud, X } from "lucide-react";
+import { Calculator, Download, Library, Mic, MicVocal, ScrollText, Search, Sparkles, X } from "lucide-react";
 import { speechRecognition } from "../lib/voiceSearch";
 import { useEffect, useState } from "react";
 
 /** Bump when the list below changes, so returning visitors see it once more. */
-const SEEN_KEY = "musictools.whatsnew.v2026-12b";
+const SEEN_KEY = "musictools.whatsnew.v2026-12c";
 
 /** `keys`: only for a device with a keyboard and a mouse; `voice`: only where the browser hears speech. */
 const ITEMS = [
+  { icon: MicVocal, title: "חדש: מאמן שירה", text: "האתר משמיע תו, אתם שרים, ומחוג מראה אם הקול גבוה או נמוך.", keys: false },
+  { icon: ScrollText, title: "חדש: קריאת תווים", text: "תו על החמשה, לוחצים על שמו — במפתח סול ובמפתח פה.", keys: false },
+  { icon: Library, title: "חדש: מילון אקורדים", text: "כל אקורד בגיטרה ובפסנתר, מחשבון קאפו, וזיהוי אקורד מתווים.", keys: false },
+  { icon: Calculator, title: "חדש: מחשבון מוזיקלי", text: "טאפ־טמפו, זמני דיליי במילישניות, תדר לתו ומשך שיר.", keys: false },
   { icon: Mic, title: "חיפוש בקול", text: "בחיפוש לוחצים על המיקרופון ואומרים „תפתח את המטרונום”. זהו.", keys: false, voice: true },
-  { icon: UploadCloud, title: "גוררים שיר לכל מקום", text: "שחררו קובץ בכל עמוד ובחרו באיזה כלי לפתוח אותו.", keys: true },
-  { icon: ClipboardPaste, title: "Ctrl+V מדביק שיר", text: "העתקתם קובץ שמע? הדביקו אותו ישר לאתר.", keys: true },
   { icon: Search, title: "הקישו / לחיפוש", text: "מכל עמוד, בלי עכבר: כלי, עבודה או פעולה.", keys: true },
   { icon: Download, title: "אפליקציה במכשיר", text: "בדפדפנים שתומכים בכך: „התקנת האפליקציה” באזור האישי.", keys: false },
 ];

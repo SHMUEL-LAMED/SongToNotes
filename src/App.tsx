@@ -89,6 +89,10 @@ const TOOL_LOADERS = {
   songcard: () => import("./tools/SongCardTool").then((module) => ({ default: module.SongCardTool })),
   drumkit: () => import("./tools/DrumKitTool").then((module) => ({ default: module.DrumKitTool })),
   speechsong: () => import("./tools/SpeechSongTool").then((module) => ({ default: module.SpeechSongTool })),
+  reading: () => import("./tools/NoteReadingTool").then((module) => ({ default: module.NoteReadingTool })),
+  chordbook: () => import("./tools/ChordBookTool").then((module) => ({ default: module.ChordBookTool })),
+  calculator: () => import("./tools/MusicCalcTool").then((module) => ({ default: module.MusicCalcTool })),
+  sing: () => import("./tools/SingTrainerTool").then((module) => ({ default: module.SingTrainerTool })),
   notes: () => import("./tools/TranscriberTool").then((module) => ({ default: module.TranscriberTool })),
 };
 
@@ -124,6 +128,10 @@ const VoiceTool = lazy(TOOL_LOADERS["voice"]);
 const SongCardTool = lazy(TOOL_LOADERS["songcard"]);
 const DrumKitTool = lazy(TOOL_LOADERS["drumkit"]);
 const SpeechSongTool = lazy(TOOL_LOADERS["speechsong"]);
+const NoteReadingTool = lazy(TOOL_LOADERS["reading"]);
+const ChordBookTool = lazy(TOOL_LOADERS["chordbook"]);
+const MusicCalcTool = lazy(TOOL_LOADERS["calculator"]);
+const SingTrainerTool = lazy(TOOL_LOADERS["sing"]);
 
 // The transcriber pulls in the engraver and, through it, the biggest slice of
 // the bundle. Splitting it out keeps the hub and the lighter tools quick to
@@ -815,6 +823,10 @@ function WorkspaceApp() {
               {shown === "songcard" && <SongCardTool />}
               {shown === "drumkit" && <DrumKitTool />}
               {shown === "speechsong" && <SpeechSongTool />}
+              {shown === "reading" && <NoteReadingTool />}
+              {shown === "chordbook" && <ChordBookTool />}
+              {shown === "calculator" && <MusicCalcTool />}
+              {shown === "sing" && <SingTrainerTool />}
             </Suspense>
           </ToolFrame>
         )}
