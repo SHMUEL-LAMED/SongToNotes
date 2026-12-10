@@ -21,6 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type PropsWithChildren, type ReactNode } from "react";
+import { Initial } from "./Initial";
 import { useAuth } from "../lib/auth";
 import { useFavorites } from "../lib/prefs";
 import { useRail } from "../lib/rail";
@@ -525,13 +526,9 @@ export function AppShell({
               aria-expanded={account}
               aria-label={phone || !desktop ? firstName : undefined}
             >
-              {user && profile?.avatar_url ? (
-                <img src={profile.avatar_url} alt="" referrerPolicy="no-referrer" />
-              ) : (
-                <span className="account-avatar">
-                  <UserRound size={16} />
-                </span>
-              )}
+              <span className="account-avatar">
+                <Initial name={user ? profile?.full_name : null} fallback={<UserRound size={16} />} />
+              </span>
               {desktop && (
                 <span className="account-button-copy">
                   <strong>{firstName}</strong>
