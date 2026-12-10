@@ -194,6 +194,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["שיתוף", "כרטיס", "תמונה", "סטורי", "אינסטגרם", "וואטסאפ"],
     badge: "חדש",
     related: ["visualizer", "songbook", "analyze"],
+    video: true,
   },
   {
     id: "drumkit",
@@ -207,6 +208,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["תופים", "מערכת תופים", "נגינה", "מגע", "לופ", "הקלטה"],
     badge: "חדש",
     related: ["beats", "pads", "rhythm"],
+    video: true,
   },
   {
     id: "pads",
@@ -219,6 +221,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tags: ["פדים", "די־ג׳יי", "ביטים", "סמפלר", "אפקטים"],
     badge: "חדש",
     related: ["beats", "mixer", "ringtone"],
+    video: true,
   },
   {
     id: "notes",
