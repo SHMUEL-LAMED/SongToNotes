@@ -1,6 +1,5 @@
 import { uploadToDrive } from "../lib/driveUpload";
 import { currentLang } from "../lib/i18n";
-import { Initial } from "./Initial";
 import {
   Archive,
   ArrowRight,
@@ -623,9 +622,13 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
     >
       <header className="me-hero">
         <div className="me-identity">
-          <span className="me-avatar-placeholder">
-            <Initial name={profile?.full_name} fallback={<UserRound size={30} />} />
-          </span>
+          {profile?.avatar_url ? (
+            <img src={profile.avatar_url} alt="" referrerPolicy="no-referrer" />
+          ) : (
+            <span className="me-avatar-placeholder">
+              <UserRound size={30} />
+            </span>
+          )}
           <div>
             <p className="me-eyebrow">
               <Sparkles size={15} /> האזור האישי

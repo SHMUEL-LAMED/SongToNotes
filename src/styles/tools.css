@@ -1009,7 +1009,7 @@
   flex-wrap: wrap;
   animation: pop-in 0.3s var(--ease) both;
 }
-.identify-art { width: 140px; height: 140px; flex: none; display: grid; place-items: center; border-radius: var(--radius); color: #fff; background: linear-gradient(145deg, var(--accent), var(--accent-2, var(--accent))); box-shadow: var(--shadow-md); }
+.identify-art { width: 140px; height: 140px; border-radius: var(--radius); object-fit: cover; box-shadow: var(--shadow-md); }
 .identify-text { flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px; }
 .identify-text h2 { margin: 0; font-size: 26px; font-weight: 800; }
 .identify-text p { margin: 0; color: var(--text-soft); }
@@ -1038,8 +1038,8 @@
 .identify-video-failed strong { font-size: 17px; }
 .identify-video-failed p { margin: 0; max-width: 46ch; font-size: 13.5px; line-height: 1.6; color: rgba(255, 255, 255, 0.72); }
 .identify-video-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
-.identify-video-still { background: radial-gradient(120% 90% at 50% 0%, #2a2733, #0d0c12); }
-.identify-video-still-title { position: absolute; inset-inline: 16px; bottom: 14px; color: rgba(255, 255, 255, 0.85); font-size: 15px; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.identify-video-still img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: opacity 0.2s var(--ease); }
+.identify-video-still:hover img, .identify-video-still:focus-visible img { opacity: 1; }
 .identify-video-still span {
   position: absolute;
   inset: 0;

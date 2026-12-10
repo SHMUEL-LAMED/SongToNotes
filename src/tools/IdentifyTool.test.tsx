@@ -44,11 +44,10 @@ describe("the YouTube button of a recent song", () => {
 });
 
 describe("the video player in the result", () => {
-  it("shows the song's name with a play button, no picture and no player yet", () => {
+  it("shows the video's still with a play button, and no player yet", () => {
     const html = renderToStaticMarkup(<YouTubePlayer href="https://www.youtube.com/watch?v=aGCdLKXNF3w" title="שם השיר — שם האמן" />);
     expect(html).toContain('aria-label="נגן כאן: שם השיר — שם האמן"');
-    expect(html).toContain('class="identify-video-still-title">שם השיר — שם האמן</b>');
-    expect(html).not.toContain("<img");
+    expect(html).toContain('src="https://i.ytimg.com/vi/aGCdLKXNF3w/hqdefault.jpg"');
     expect(html).not.toContain("<iframe");
   });
 

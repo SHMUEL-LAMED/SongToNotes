@@ -1,4 +1,4 @@
-import { ExternalLink, FileAudio, LogIn, Mic, Music2, Play, RefreshCw, Search, Square } from "lucide-react";
+import { ExternalLink, FileAudio, LogIn, Mic, Play, RefreshCw, Search, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { openAudioFile } from "../components/AudioPicker";
 import { CreditCost } from "../components/CreditCost";
@@ -13,7 +13,7 @@ import { MicRecorder, isRecordingSupported } from "../lib/record";
 import { findTool } from "../lib/tools";
 import { useAssistantTool } from "../lib/useAssistantTool";
 import { listLocalWorks, listWorks, saveWork, type SavedWork } from "../lib/works";
-import { LISTENING, PLAYER_HOSTS, isVideoError, playerMessage, youtubeEmbedUrl, youtubeVideoId } from "../lib/youtube";
+import { LISTENING, PLAYER_HOSTS, isVideoError, playerMessage, youtubeEmbedUrl, youtubeStillUrl, youtubeVideoId } from "../lib/youtube";
 
 /** A message shown while a further clip of the same song is tried. */
 const TRYING_ANOTHER = "מנסה קטע נוסף…";
@@ -94,6 +94,7 @@ export function YouTubePlayer({ href, title, autoplay = false }: { href?: string
   const [phase, setPhase] = useState<PlayerPhase>(autoplay ? "trying" : "still");
   const [attempt, setAttempt] = useState(0);
   // A still that does not load (blocked, offline) leaves the black frame and its play button.
+  const [stillFailed, setStillFailed] = useState(false);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const id = youtubeVideoId(href);
 
@@ -167,7 +168,7 @@ export function YouTubePlayer({ href, title, autoplay = false }: { href?: string
         </div>
       ) : (
         <button type="button" className="identify-video-still" onClick={play} aria-label={`נגן כאן: ${title}`}>
-          <b className="identify-video-still-title">{title}</b>
+          {!stillFailed && <img src={youtubeStillUrl(id)} alt="" onError={() => setStillFailed(true)} />}
           <span aria-hidden="true">
             <Play size={30} />
           </span>
@@ -490,9 +491,7 @@ export function IdentifyTool({ initial = null }: { initial?: SavedWork | null } 
         )}
         {result && result.found && (
           <div className="identify-result" aria-live="polite">
-            <span className="identify-art" aria-hidden="true">
-              <Music2 size={44} />
-            </span>
+            {result.artwork && <img src={result.artwork} alt="" className="identify-art" />}
             <div className="identify-text">
               <span className="eyebrow-small">
                 <Search size={14} /> זוהה

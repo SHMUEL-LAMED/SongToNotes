@@ -1028,21 +1028,3 @@
 @media (prefers-reduced-motion: reduce) {
   .me-loading-ring, .me-loading-card { animation-duration: 3s; }
 }
-
-/* The person's initial in place of a photo, in the brand's colour. */
-.avatar-initial {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  font-weight: 800;
-  font-size: 0.5em;
-  line-height: 1;
-  color: #fff;
-  background: var(--brand-gradient, var(--accent));
-}
-.me-avatar-placeholder .avatar-initial { font-size: 26px; }
-.me-avatar-placeholder.is-small .avatar-initial { font-size: 18px; }
-.account-avatar .avatar-initial { font-size: 14px; }
-

@@ -16,7 +16,6 @@ import {
   Zap,
 } from "lucide-react";
 import { useInstallPrompt } from "../lib/install";
-import { Initial } from "./Initial";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useAuth } from "../lib/auth";
 import { balanceOf, creditsLabel } from "../lib/credits";
@@ -170,9 +169,13 @@ export function AccountDrawer({ open, onClose, onOpenWork, onOpenPage, onOpenAdm
         </button>
 
         <header className="quick-head">
-          <span className="me-avatar-placeholder is-small">
-            <Initial name={profile?.full_name} fallback={<UserRound size={22} />} />
-          </span>
+          {profile?.avatar_url ? (
+            <img src={profile.avatar_url} alt="" referrerPolicy="no-referrer" />
+          ) : (
+            <span className="me-avatar-placeholder is-small">
+              <UserRound size={22} />
+            </span>
+          )}
           <div>
             <p className="me-eyebrow">
               <Sparkles size={14} /> האזור האישי
