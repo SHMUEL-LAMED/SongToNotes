@@ -1,0 +1,195 @@
+/* ==========================================================================
+   Prism — the credits page
+   The same night stage as the home page and the personal area, lit in
+   gold and rose: the headline in gold type, the balance as a glowing coin.
+   Under it a glass rail of sections with a lit pill, and glass panels with a
+   gold top edge. Gradients and markup only, never an image.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ hero */
+:root .credits-page .credits-hero {
+  --text: #f8f5ee;
+  --text-soft: #e2dccd;
+  --text-muted: #b3ab98;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --surface: rgba(255, 255, 255, 0.05);
+  --surface-solid: rgba(255, 255, 255, 0.06);
+  --surface-2: rgba(255, 255, 255, 0.08);
+  isolation: isolate;
+  overflow: clip;
+  gap: clamp(22px, 3vw, 44px);
+  padding: clamp(26px, 3.2vw, 46px);
+  border-radius: var(--px-r-xl);
+  border: 1px solid oklch(0.85 0.12 80 / 0.22);
+  color: var(--text);
+  background:
+    radial-gradient(55% 120% at 100% 0%, oklch(0.62 0.16 65 / 0.55), transparent 62%),
+    radial-gradient(45% 110% at 0% 100%, oklch(0.55 0.2 350 / 0.38), transparent 66%),
+    radial-gradient(40% 80% at 45% 120%, oklch(0.6 0.2 300 / 0.25), transparent 70%),
+    linear-gradient(160deg, #1b150e, #0c0a08 72%);
+  box-shadow: 0 40px 90px -52px oklch(0.55 0.18 60 / 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+/* A faint grid behind the words, and a gold line along the foot. */
+:root .credits-page .credits-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 90% at 80% 35%, #000, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 90% at 80% 35%, #000, transparent 75%);
+}
+:root .credits-page .credits-hero::after {
+  content: "";
+  position: absolute;
+  inset-inline: 8%;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, oklch(0.85 0.15 80), oklch(0.75 0.2 350), transparent);
+  opacity: 0.8;
+}
+:root .credits-page .credits-hero-copy .me-eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: oklch(0.88 0.13 80);
+}
+:root .credits-page .credits-hero-copy h1 {
+  font-size: clamp(32px, 2.6vw + 14px, 56px);
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #fff;
+}
+:root .credits-page .credits-hero-copy h1 .gradient-text {
+  background: linear-gradient(100deg, oklch(0.92 0.13 85), oklch(0.82 0.17 60) 45%, oklch(0.76 0.19 350));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root .credits-page .credits-hero-copy > p:not(.me-eyebrow) { color: var(--text-soft); font-size: 15.5px; }
+:root .credits-page .credits-hero-note { color: var(--text-muted); }
+:root .credits-page .credits-hero .primary-button {
+  color: #1a1206;
+  background: linear-gradient(120deg, oklch(0.9 0.14 85), oklch(0.78 0.17 60));
+  box-shadow: 0 14px 34px -14px oklch(0.75 0.18 65 / 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+:root .credits-page .credits-hero .primary-button:hover { filter: brightness(1.06); }
+
+/* The balance: a glass card holding a glowing gold figure. */
+:root .credits-page .credits-hero .credits-balance {
+  position: relative;
+  border-radius: 26px;
+  border: 1px solid oklch(0.85 0.12 80 / 0.25);
+  background:
+    radial-gradient(90% 80% at 100% 0%, oklch(0.75 0.16 70 / 0.22), transparent 65%),
+    rgba(255, 255, 255, 0.05);
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+:root .credits-page .credits-hero .credits-balance-total {
+  color: var(--text);
+}
+:root .credits-page .credits-hero .credits-balance-total strong,
+:root .credits-page .credits-hero .credits-balance-total b {
+  background: linear-gradient(120deg, oklch(0.94 0.12 88), oklch(0.8 0.17 62));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 20px oklch(0.75 0.18 65 / 0.55));
+}
+:root .credits-page .credits-hero .credits-balance-icon {
+  color: #1a1206;
+  background: linear-gradient(140deg, oklch(0.92 0.13 88), oklch(0.76 0.17 58));
+  box-shadow: 0 0 0 6px oklch(0.85 0.14 80 / 0.12), 0 12px 30px -10px oklch(0.75 0.18 65 / 0.9);
+}
+:root .credits-page .credits-hero .credits-balance-label { color: var(--text-muted); }
+:root .credits-page .credits-hero :is(.credits-guest-list, .credits-balance) li { color: var(--text-soft); }
+
+/* ------------------------------------------------------------ sections */
+:root .credits-page .credits-section-nav {
+  padding: 5px;
+  gap: 4px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  box-shadow: var(--shadow-panel), inset 0 1px 0 var(--glass-edge);
+  -webkit-backdrop-filter: var(--px-blur);
+  backdrop-filter: var(--px-blur);
+}
+:root .credits-page .credits-section-nav button {
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  font-weight: 600;
+  background: transparent;
+  transition: color 0.25s, background 0.25s, box-shadow 0.3s;
+}
+:root .credits-page .credits-section-nav button:hover:not([aria-pressed="true"]) { background: var(--surface-hover); }
+:root .credits-page .credits-section-nav button[aria-pressed="true"] {
+  color: var(--text);
+  background:
+    linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
+    linear-gradient(110deg, oklch(0.82 0.16 75), oklch(0.74 0.2 350)) border-box;
+  box-shadow: 0 10px 26px -12px oklch(0.72 0.18 60 / 0.9);
+}
+
+/* ---------------------------------------------------------------- panels */
+:root .credits-page .me-panel {
+  border-radius: var(--r-4);
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(90deg, transparent, oklch(0.82 0.15 75 / 0.8), oklch(0.76 0.18 350 / 0.6), transparent) top / 100% 1px no-repeat,
+    radial-gradient(60% 50% at 100% 0%, oklch(0.8 0.14 75 / 0.1), transparent 65%),
+    var(--surface);
+  box-shadow: var(--shadow-panel), inset 0 1px 0 var(--glass-edge);
+}
+:root .credits-page .me-panel-head h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+
+/* How it works: steps that lift, numbers in gold. */
+:root .credits-page .credits-steps > li {
+  transition: transform 0.45s var(--px-ease), box-shadow 0.45s var(--px-ease), border-color 0.25s;
+}
+:root .credits-page .credits-steps > li:hover {
+  transform: translateY(-3px);
+  border-color: oklch(0.8 0.14 75 / 0.5);
+  box-shadow: 0 22px 44px -26px oklch(0.65 0.18 60 / 0.8);
+}
+:root .credits-page .credits-step-num {
+  background: linear-gradient(120deg, oklch(0.88 0.14 85), oklch(0.74 0.19 40));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The price list: rows that light up under the pointer. */
+:root .credits-page .credits-table tbody tr { transition: background 0.25s; }
+:root .credits-page .credits-table tbody tr:hover { background: oklch(0.8 0.14 75 / 0.07); }
+
+/* Questions: glass rows; the open one is lit in gold. */
+:root .credits-page .credits-faq-list details {
+  border-radius: 16px;
+  transition: border-color 0.25s, box-shadow 0.4s var(--px-ease), background 0.25s;
+}
+:root .credits-page .credits-faq-list details[open] {
+  border-color: oklch(0.8 0.14 75 / 0.55);
+  box-shadow: 0 16px 36px -24px oklch(0.65 0.18 60 / 0.8);
+}
+
+/* ---------------------------------------------------------------- phones */
+@media (max-width: 720px) {
+  :root .credits-page .credits-hero { border-radius: 26px; }
+  :root .credits-page .credits-section-nav { border-radius: 16px; }
+  :root .credits-page .credits-section-nav button { min-height: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .credits-page :is(.credits-steps > li, .credits-faq-list details) { transition: none; }
+  :root .credits-page .credits-steps > li:hover { transform: none; }
+}
