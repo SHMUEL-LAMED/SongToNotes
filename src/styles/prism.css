@@ -878,3 +878,107 @@ h1, h2 { letter-spacing: var(--track-h1); }
 /* The chosen filter's mark and count follow the theme, not a fixed night palette. */
 :root .home .catalog-chips .catalog-filter.chip-toggle[aria-pressed="true"] > svg { color: var(--px-violet); }
 :root .home .catalog-chips .catalog-filter.chip-toggle[aria-pressed="true"] .chip-count { background: var(--px-spectrum-soft); color: #0b0814; }
+
+/* ------------------------------------------------------------ video tour
+   Pick a tool on the side, watch its how-to on the stage. The stage is dark
+   in both themes, like the hero; the picks are glass cards in the tool's hue. */
+.px-tour { display: block; }
+.px-tour-body {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.36fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 28px;
+  align-items: start;
+}
+.px-tour-list { display: grid; gap: 8px; }
+.px-tour-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 12px;
+  text-align: start;
+  font: inherit;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, transform 0.4s var(--px-ease), box-shadow 0.4s var(--px-ease);
+}
+.px-tour-pick:hover { transform: translateX(calc(var(--dir, 1) * -3px)); border-color: oklch(0.7 0.15 var(--accent-hue) / 0.45); }
+.px-tour-pick:focus-visible { outline: 3px solid oklch(0.7 0.17 var(--accent-hue) / 0.7); outline-offset: 2px; }
+.px-tour-pick[aria-pressed="true"] {
+  border-color: oklch(0.72 0.16 var(--accent-hue) / 0.75);
+  background:
+    radial-gradient(120% 140% at 100% 0%, oklch(0.62 0.2 var(--accent-hue) / 0.22), transparent 65%),
+    var(--surface);
+  box-shadow: 0 14px 34px -18px oklch(0.55 0.22 var(--accent-hue) / 0.8), inset 0 1px 0 var(--glass-edge);
+}
+.px-tour-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: #0b0814;
+  background: linear-gradient(140deg, oklch(0.88 0.12 var(--accent-hue)), oklch(0.74 0.18 calc(var(--accent-hue) + 45)));
+}
+.px-tour-text { display: grid; gap: 1px; min-width: 0; }
+.px-tour-text strong { font-size: 15px; font-weight: 700; }
+.px-tour-text small { color: var(--text-muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.px-tour-stage {
+  position: relative;
+  padding: 12px;
+  border-radius: var(--r-4);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(70% 60% at 50% 0%, oklch(0.55 0.2 var(--accent-hue) / 0.18), transparent 70%),
+    var(--surface);
+  box-shadow: var(--shadow-panel), inset 0 1px 0 var(--glass-edge);
+  transition: background 0.5s var(--px-ease);
+}
+.px-tour .tool-video-frame { border-radius: 18px; }
+.px-tour-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 14px 6px 4px;
+}
+.px-tour-foot p { margin: 0; color: var(--text-muted); font-size: 15px; }
+.px-tour-foot strong { color: var(--text); }
+.px-tour-foot .btn { display: inline-flex; align-items: center; gap: 8px; }
+
+@media (max-width: 860px) {
+  .px-tour-body { grid-template-columns: 1fr; }
+  .px-tour-body { gap: 12px; margin-top: 20px; }
+  /* The picks become a row of chips to swipe through. */
+  .px-tour-list {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 6px;
+    margin-inline: -4px;
+    padding-inline: 4px;
+    scrollbar-width: none;
+  }
+  .px-tour-list::-webkit-scrollbar { display: none; }
+  .px-tour-pick { flex: none; width: auto; scroll-snap-align: start; padding: 8px 12px 8px 14px; border-radius: 999px; }
+  .px-tour-icon { width: 30px; height: 30px; border-radius: 10px; }
+  .px-tour-text small { display: none; }
+  .px-tour-text strong { white-space: nowrap; font-size: 14px; }
+}
+@media (max-width: 560px) {
+  .px-tour-stage { padding: 8px; }
+  /* The name is under the video already; the cover keeps only the button. */
+  :root .px-tour .tool-video-cover span { display: none; }
+  :root .px-tour .tool-video-play-mark { width: 60px; height: 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .px-tour-pick, .px-tour-stage { transition: none; }
+  .px-tour-pick:hover { transform: none; }
+}
