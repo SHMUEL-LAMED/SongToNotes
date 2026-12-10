@@ -1,0 +1,349 @@
+/* ==========================================================================
+   Prism — the personal area
+   The page opens on a night stage like the home page: the avatar in a
+   turning spectrum ring, the name lit from inside. Under it the figures are
+   glass cards, each in its own hue; the tabs are a glass rail with a lit
+   pill; every panel has a lit top edge. Gradients and markup only, never an
+   image, so filters that replace pictures leave the page as drawn.
+   ========================================================================== */
+
+@property --me-spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* ------------------------------------------------------------------ hero */
+:root .me-full .me-hero {
+  --text: #f6f4fb;
+  --text-soft: #d9d5e8;
+  --text-muted: #aaa5c0;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --surface: rgba(255, 255, 255, 0.05);
+  --surface-solid: rgba(255, 255, 255, 0.06);
+  --surface-2: rgba(255, 255, 255, 0.08);
+  --surface-hover: rgba(255, 255, 255, 0.1);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  gap: 24px 32px;
+  padding: clamp(26px, 3.2vw, 46px) clamp(22px, 3.2vw, 46px);
+  border-radius: var(--px-r-xl);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: var(--text);
+  background:
+    radial-gradient(55% 130% at 100% 0%, oklch(0.5 0.22 300 / 0.6), transparent 62%),
+    radial-gradient(45% 120% at 0% 100%, oklch(0.55 0.18 205 / 0.35), transparent 66%),
+    radial-gradient(35% 80% at 38% 120%, oklch(0.62 0.2 350 / 0.3), transparent 70%),
+    linear-gradient(160deg, #17121f, #0a0910 70%);
+  box-shadow: 0 40px 90px -52px oklch(0.42 0.24 300 / 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+/* A faint grid that fades out from the avatar, and a spectrum line along the foot. */
+:root .me-full .me-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 55% 90% at 88% 40%, #000, transparent 75%);
+  mask-image: radial-gradient(ellipse 55% 90% at 88% 40%, #000, transparent 75%);
+}
+:root .me-full .me-hero::after {
+  content: "";
+  position: absolute;
+  inset-inline: 8%;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: var(--px-spectrum);
+  opacity: 0.7;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+}
+
+:root .me-full .me-identity { gap: clamp(16px, 2vw, 26px); }
+/* The avatar sits in a ring of the spectrum that turns slowly. */
+:root .me-full .me-identity > img,
+:root .me-full .me-avatar-placeholder {
+  flex: none;
+  width: clamp(72px, 6vw + 28px, 104px);
+  height: clamp(72px, 6vw + 28px, 104px);
+  padding: 4px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#120f1a, #120f1a) padding-box,
+    conic-gradient(from var(--me-spin), var(--px-violet), var(--px-rose), var(--px-amber), var(--px-cyan), var(--px-violet)) border-box;
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.03), 0 18px 50px -12px oklch(0.6 0.24 320 / 0.75);
+  animation: me-spin 9s linear infinite;
+}
+:root .me-full .me-identity > img { object-fit: cover; background-clip: padding-box, border-box; }
+:root .me-full .me-avatar-placeholder {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background:
+    radial-gradient(circle at 35% 30%, oklch(0.75 0.17 330), oklch(0.5 0.22 290) 70%) padding-box,
+    conic-gradient(from var(--me-spin), var(--px-violet), var(--px-rose), var(--px-amber), var(--px-cyan), var(--px-violet)) border-box;
+}
+:root .me-full .me-avatar-placeholder svg { width: 40%; height: 40%; }
+@keyframes me-spin {
+  to { --me-spin: 360deg; }
+}
+
+:root .me-full .me-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: oklch(0.86 0.1 320);
+}
+:root .me-full .me-hero h1 {
+  margin: 0;
+  font-size: clamp(32px, 2.6vw + 14px, 58px);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  background: linear-gradient(100deg, #fff 30%, oklch(0.86 0.12 330) 70%, oklch(0.9 0.1 70));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root .me-full .me-subtitle { margin-top: 10px; color: var(--text-muted); font-size: 15px; }
+:root .me-full .me-hero-actions { position: relative; gap: 10px; }
+:root .me-full .me-hero .secondary-button {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+:root .me-full .me-hero .secondary-button:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.26); }
+
+/* ----------------------------------------------------------------- stats */
+:root .me-full .me-tiles { gap: 14px; }
+:root .me-full .me-tiles .stat-tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px 20px 18px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 90% at 100% 0%, oklch(0.62 0.2 var(--accent-hue) / 0.2), transparent 60%),
+    var(--surface);
+  box-shadow: var(--shadow-panel), inset 0 1px 0 var(--glass-edge);
+  transition: transform 0.5s var(--px-ease), box-shadow 0.5s var(--px-ease), border-color 0.3s;
+}
+/* The hue runs along the foot of each card. */
+:root .me-full .me-tiles .stat-tile::after {
+  content: "";
+  position: absolute;
+  inset-inline: 20px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, oklch(0.72 0.18 var(--accent-hue)), transparent);
+  opacity: 0.8;
+}
+:root .me-full .me-tiles .stat-tile:hover {
+  transform: translateY(-3px);
+  border-color: oklch(0.72 0.16 var(--accent-hue) / 0.45);
+  box-shadow: 0 24px 50px -28px oklch(0.55 0.22 var(--accent-hue) / 0.8), inset 0 1px 0 var(--glass-edge);
+}
+:root .me-full .me-tiles .stat-tile-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  color: #0b0814;
+  background: linear-gradient(140deg, oklch(0.88 0.12 var(--accent-hue)), oklch(0.74 0.18 calc(var(--accent-hue) + 40)));
+  box-shadow: 0 8px 20px -8px oklch(0.6 0.22 var(--accent-hue) / 0.8);
+}
+:root .me-full .me-tiles .stat-tile-label { font-weight: 700; color: var(--text-soft); }
+:root .me-full .me-tiles .stat-tile-value {
+  font-size: clamp(34px, 2vw + 18px, 48px);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  background: linear-gradient(120deg, oklch(0.78 0.17 var(--accent-hue)), oklch(0.72 0.2 calc(var(--accent-hue) + 45)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root:not([data-theme="dark"]) .me-full .me-tiles .stat-tile-value {
+  background-image: linear-gradient(120deg, oklch(0.55 0.2 var(--accent-hue)), oklch(0.5 0.22 calc(var(--accent-hue) + 45)));
+}
+
+/* ----------------------------------------------------------- notices */
+:root .me-full > .admin-message {
+  border-radius: 18px;
+  border: 1px solid oklch(0.72 0.15 290 / 0.3);
+  background:
+    linear-gradient(90deg, oklch(0.62 0.2 290 / 0.12), transparent 60%),
+    var(--surface);
+  box-shadow: var(--shadow-panel), inset 0 1px 0 var(--glass-edge);
+}
+
+/* ------------------------------------------------------------------ tabs */
+:root .me-full > .admin-tabs {
+  padding: 5px;
+  gap: 4px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  box-shadow: var(--shadow-panel), inset 0 1px 0 var(--glass-edge);
+  -webkit-backdrop-filter: var(--px-blur);
+  backdrop-filter: var(--px-blur);
+}
+:root .me-full > .admin-tabs .admin-tab {
+  height: 42px;
+  padding-inline: 16px;
+  border-radius: 13px;
+  font-weight: 600;
+  transition: color 0.25s, background 0.25s, box-shadow 0.3s;
+}
+:root .me-full > .admin-tabs .admin-tab:hover:not(.active) { background: var(--surface-hover); }
+:root .me-full > .admin-tabs .admin-tab.active {
+  color: var(--text);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
+    linear-gradient(110deg, var(--px-violet), var(--px-rose)) border-box;
+  box-shadow: 0 10px 26px -12px oklch(0.6 0.22 310 / 0.9);
+}
+:root .me-full > .admin-tabs .admin-tab.active svg { color: var(--px-rose); }
+
+/* ---------------------------------------------------------------- panels */
+:root .me-full .me-panel {
+  position: relative;
+  border-radius: var(--r-4);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel), inset 0 1px 0 var(--glass-edge);
+}
+/* A lit edge along the top, as on the tool pages. */
+:root .me-full .me-panel::before {
+  content: "";
+  position: absolute;
+  inset-inline: 28px;
+  top: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, oklch(0.75 0.17 300 / 0.75), oklch(0.78 0.16 350 / 0.6), transparent);
+}
+:root .me-full .me-panel-head h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+:root .me-full .me-panel-head h2 svg {
+  box-sizing: content-box;
+  width: 17px;
+  height: 17px;
+  padding: 7px;
+  border-radius: 11px;
+  color: #0b0814;
+  background: linear-gradient(140deg, oklch(0.86 0.12 300), oklch(0.76 0.18 345));
+}
+
+/* The recent works: rows that lift, with the arrow leaning toward them. */
+:root .me-full .account-center-recent .quick-item {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  transition: transform 0.45s var(--px-ease), border-color 0.25s, box-shadow 0.45s var(--px-ease);
+}
+:root .me-full .account-center-recent .quick-item:hover {
+  transform: translateY(-2px);
+  border-color: oklch(0.72 0.16 300 / 0.5);
+  box-shadow: 0 16px 34px -20px oklch(0.5 0.22 300 / 0.8);
+}
+:root .me-full .account-center-recent .quick-item > svg:last-child { transition: transform 0.45s var(--px-ease); }
+:root .me-full .account-center-recent .quick-item:hover > svg:last-child { transform: translateX(calc(var(--dir, 1) * -4px)); }
+
+/* The account's corners: each its own hue. */
+:root .me-full .account-center-actions button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(110% 90% at 100% 0%, oklch(0.62 0.2 var(--accent-hue) / 0.14), transparent 60%),
+    var(--surface-2);
+  transition: transform 0.45s var(--px-ease), border-color 0.25s, box-shadow 0.45s var(--px-ease);
+}
+:root:not([data-theme="dark"]) .me-full :is(.account-center-actions button, .account-center-recent .quick-item) {
+  background-color: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+:root .me-full .account-center-actions button:hover {
+  transform: translateY(-3px);
+  border-color: oklch(0.72 0.16 var(--accent-hue) / 0.5);
+  box-shadow: 0 20px 40px -24px oklch(0.55 0.22 var(--accent-hue) / 0.85);
+}
+:root .me-full .account-center-actions .ac-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  color: #0b0814;
+  background: linear-gradient(140deg, oklch(0.88 0.12 var(--accent-hue)), oklch(0.74 0.18 calc(var(--accent-hue) + 40)));
+  box-shadow: 0 8px 20px -8px oklch(0.6 0.22 var(--accent-hue) / 0.8);
+}
+:root .me-full .account-center-actions b { font-size: 15.5px; }
+
+/* Nothing saved yet: an invitation rather than a bare line. */
+.me-overview-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 26px 16px 18px;
+  text-align: center;
+  border-radius: 20px;
+  border: 1px dashed var(--line-strong);
+  background: radial-gradient(70% 90% at 50% 0%, oklch(0.62 0.2 300 / 0.12), transparent 70%);
+}
+.me-overview-empty b { font-size: 17px; }
+.me-overview-empty p { margin: 0 0 6px; color: var(--text-muted); max-width: 34ch; }
+.me-overview-empty .primary-button { display: inline-flex; align-items: center; gap: 7px; }
+.me-overview-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  color: #fff;
+  background: var(--px-spectrum);
+  box-shadow: 0 14px 34px -14px oklch(0.6 0.24 320 / 0.9);
+}
+
+/* --------------------------------------------------------------- gallery */
+:root .me-full .me-tile {
+  transition: transform 0.5s var(--px-ease), box-shadow 0.5s var(--px-ease), border-color 0.3s;
+}
+:root .me-full .me-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 26px 54px -30px oklch(0.5 0.22 var(--accent-hue, 300) / 0.85), inset 0 1px 0 var(--glass-edge);
+}
+
+/* ---------------------------------------------------------------- phones */
+@media (max-width: 720px) {
+  :root .me-full .me-hero { border-radius: 26px; }
+  :root .me-full .me-tiles .stat-tile { padding: 16px; border-radius: 20px; }
+  :root .me-full > .admin-tabs { border-radius: 16px; }
+  :root .me-full > .admin-tabs .admin-tab { height: 38px; padding-inline: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .me-full .me-identity > img,
+  :root .me-full .me-avatar-placeholder { animation: none; }
+  :root .me-full :is(.stat-tile, .quick-item, .account-center-actions button, .me-tile) { transition: none; }
+  :root .me-full :is(.stat-tile, .quick-item, .account-center-actions button, .me-tile):hover { transform: none; }
+}
+/* An older rule paints the icon in the hue; on the chip it is ink. */
+:root .me-full .account-center-actions .ac-icon svg { color: #0b0814; opacity: 1; }

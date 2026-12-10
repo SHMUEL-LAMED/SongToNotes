@@ -681,15 +681,15 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
       </header>
 
       <div className="admin-tiles me-tiles">
-        <StatTile label="פריטים שמורים" value={works ? formatNumber(all.length) : "…"} icon={<Archive size={16} />} note={starredCount ? `${starredCount} מסומנים בכוכב` : undefined} />
-        <StatTile label="רצף ימים" value={works ? String(currentStreak) : "…"} icon={<Flame size={16} />} note={currentStreak ? "ימים ברצף עם משהו שנשמר" : "שמור משהו היום כדי להתחיל"} hue={currentStreak ? 45 : 292} />
-        <StatTile label="החודש" value={works ? String(thisMonth) : "…"} icon={<Calendar size={16} />} note="פריטים שנשמרו החודש" />
+        <StatTile label="פריטים שמורים" value={works ? formatNumber(all.length) : "…"} icon={<Archive size={16} />} note={starredCount ? `${starredCount} מסומנים בכוכב` : undefined} hue={285} />
+        <StatTile label="רצף ימים" value={works ? String(currentStreak) : "…"} icon={<Flame size={16} />} note={currentStreak ? "ימים ברצף עם משהו שנשמר" : "שמור משהו היום כדי להתחיל"} hue={currentStreak ? 40 : 25} />
+        <StatTile label="החודש" value={works ? String(thisMonth) : "…"} icon={<Calendar size={16} />} note="פריטים שנשמרו החודש" hue={200} />
         <StatTile
           label="הכלי המוביל"
           value={top ? KIND_LABELS[top.kind] : "—"}
           icon={<Trophy size={16} />}
           note={top ? `${top.count} פריטים` : "עדיין אין"}
-          hue={top ? findTool(KIND_TOOL[top.kind])?.hue : undefined}
+          hue={top ? findTool(KIND_TOOL[top.kind])?.hue ?? 340 : 340}
         />
       </div>
 
@@ -750,16 +750,21 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
                 <span className="quick-item-text"><b>{work.title}</b><small>{KIND_LABELS[work.kind]} · {formatDate(work.createdAt)}</small></span>
                 <ArrowRight size={16} />
               </button>)}
-            </div> : <p>אין עדיין עבודות שמורות. אפשר להתחיל בכל כלי.</p>}
+            </div> : <div className="me-overview-empty">
+              <span className="me-overview-empty-icon" aria-hidden="true"><Sparkles size={22} /></span>
+              <b>עוד אין כאן עבודות</b>
+              <p>מה שתיצרו בכלים — תווים, צלצולים, קריוקי ועוד — יחכה לכם כאן.</p>
+              <button type="button" className="primary-button compact" onClick={onHome}><ArrowRight size={16} /> לכלים</button>
+            </div>}
           </Card>
           <Card title="ניהול החשבון" icon={<ShieldCheck size={19} />} hint="כל האפשרויות במקום אחד">
             <div className="account-center-actions">
-              <button type="button" onClick={() => { setKind("all"); setTag(null); setQuery(""); setStarredOnly(true); setTab("gallery"); }}><Star size={20}/><b>מועדפים</b><small>{starredCount} פריטים</small></button>
-              <button type="button" onClick={() => setTab("files")}><HardDrive size={20}/><b>קבצים ואחסון</b><small>{formatBytes(fileBytes)}</small></button>
-              <button type="button" onClick={() => setTab("links")}><Link2 size={20}/><b>שיתופים</b><small>ניהול קישורים</small></button>
-              <button type="button" onClick={() => setTab("insights")}><Flame size={20}/><b>פעילות</b><small>{thisMonth} החודש</small></button>
-              <button type="button" onClick={() => setTab("privacy")}><ShieldCheck size={20}/><b>הגדרות ופרטיות</b><small>ניהול נתונים</small></button>
-              {onOpenCredits && creditRules.enabled && <button type="button" onClick={onOpenCredits}><Zap size={20}/><b>קרדיטים</b><small>{credits ? creditsLabel(balanceOf(credits)) : "יתרה והטבות"}</small></button>}
+              <button type="button" style={{ "--accent-hue": 70 } as CSSProperties} onClick={() => { setKind("all"); setTag(null); setQuery(""); setStarredOnly(true); setTab("gallery"); }}><span className="ac-icon"><Star size={19}/></span><b>מועדפים</b><small>{starredCount} פריטים</small></button>
+              <button type="button" style={{ "--accent-hue": 205 } as CSSProperties} onClick={() => setTab("files")}><span className="ac-icon"><HardDrive size={19}/></span><b>קבצים ואחסון</b><small>{formatBytes(fileBytes)}</small></button>
+              <button type="button" style={{ "--accent-hue": 160 } as CSSProperties} onClick={() => setTab("links")}><span className="ac-icon"><Link2 size={19}/></span><b>שיתופים</b><small>ניהול קישורים</small></button>
+              <button type="button" style={{ "--accent-hue": 30 } as CSSProperties} onClick={() => setTab("insights")}><span className="ac-icon"><Flame size={19}/></span><b>פעילות</b><small>{thisMonth} החודש</small></button>
+              <button type="button" style={{ "--accent-hue": 270 } as CSSProperties} onClick={() => setTab("privacy")}><span className="ac-icon"><ShieldCheck size={19}/></span><b>הגדרות ופרטיות</b><small>ניהול נתונים</small></button>
+              {onOpenCredits && creditRules.enabled && <button type="button" style={{ "--accent-hue": 330 } as CSSProperties} onClick={onOpenCredits}><span className="ac-icon"><Zap size={19}/></span><b>קרדיטים</b><small>{credits ? creditsLabel(balanceOf(credits)) : "יתרה והטבות"}</small></button>}
             </div>
           </Card>
         </div>
