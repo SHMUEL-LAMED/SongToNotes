@@ -107,7 +107,6 @@ export const ALL_TOOLS: ToolDefinition[] = [
     badge: "חדש",
     quick: "ניקוי רעשים",
     related: ["transcript", "convert", "recorder"],
-    video: true,
   },
   {
     id: "joiner",
