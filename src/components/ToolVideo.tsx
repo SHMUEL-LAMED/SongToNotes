@@ -22,14 +22,15 @@ async function loadVideoSource(id: string): Promise<string> {
   return toolVideoUrl(id, "mp4");
 }
 
-/** Where a tool's how-to video, and the still shown before it plays, are served from. */
-function toolVideoUrl(id: string, extension: "mp4" | "webp"): string {
+/** Where a tool's how-to video is served from. */
+function toolVideoUrl(id: string, extension: "mp4"): string {
   return `${import.meta.env.BASE_URL}videos/${id}.${extension}`;
 }
 
 /**
  * A short how-to video at the foot of the tool, for the tools that have one.
- * It shows a still from the video with a large play button, and nothing of
+ * It shows a cover drawn in the page (no picture, which a filter such as
+ * NetFree would replace with its notice) with a large play button, and nothing of
  * the video itself downloads until the button is pressed; then it plays in
  * place, the panel's full width, with the browser's own controls.
  */
@@ -51,6 +52,7 @@ export function ToolVideo({ tool }: { tool: ToolDefinition }) {
   }, [started, source]);
 
   if (!tool.video) return null;
+  const Icon = tool.icon;
 
   const start = async () => {
     if (loading) return;
@@ -81,7 +83,6 @@ export function ToolVideo({ tool }: { tool: ToolDefinition }) {
         <video
           ref={videoRef}
           src={source ?? undefined}
-          poster={toolVideoUrl(tool.id, "webp")}
           controls={started}
           playsInline
           preload="none"
@@ -89,6 +90,12 @@ export function ToolVideo({ tool }: { tool: ToolDefinition }) {
           height={720}
           aria-label={`סרטון הדרכה: איך משתמשים ב${tool.title}`}
         />
+        {!started && (
+          <div className="tool-video-cover" aria-hidden="true">
+            <Icon size={34} />
+            <span>{tool.title}</span>
+          </div>
+        )}
         {!started && (
           <button type="button" className="tool-video-play" onClick={() => void start()} disabled={loading} aria-busy={loading} aria-label={`הפעלת הסרטון: איך משתמשים ב${tool.title}`}>
             <span className="tool-video-play-mark">
