@@ -481,6 +481,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     category: "practice",
     tags: ["שירון", "מילים", "אקורדים", "הופעה", "הדפסה"],
     related: ["chords", "tuner", "theory"],
+    video: true,
   },
   {
     id: "transcript",
