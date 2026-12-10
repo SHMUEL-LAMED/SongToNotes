@@ -388,3 +388,14 @@
   :root .tool-frame .tool-video-frame,
   :root .tool-frame .tool-video-play-mark { transition: none; }
 }
+
+/* ---- December practice tools: calculator cards ----
+   The deck's column flex made each field (flex: 1 1 120px) a 120px-tall
+   row, leaving large gaps; the cards stack as a tight grid instead. */
+.tool-frame .ear-stage.calc-card.calc-card { display: grid; gap: 14px; align-content: start; }
+.tool-frame .calc-card > .calc-field { flex: none; }
+.tool-frame .calc-card h2 { font-size: 1.15rem; letter-spacing: -0.01em; }
+@media (max-width: 560px) {
+  .tool-frame .calc-table th, .tool-frame .calc-table td { padding: 6px 4px; }
+  .tool-frame .calc-table { font-size: 0.86rem; }
+}

@@ -67,7 +67,7 @@ function prepareInputs() {
 
 function pageSetup() {
   try {
-    localStorage.setItem("musictools.whatsnew.v2026-12b", "1");
+    localStorage.setItem("musictools.whatsnew.v2026-12c", "1");
     localStorage.setItem("musictools.theme.v1", "dark");
     localStorage.setItem("musictools.shared-site.v1", String(Date.now()));
     sessionStorage.setItem("musictools.sign-in-prompt.shown.v1", "1");
@@ -280,6 +280,61 @@ const wait = (ms) => ({ wait: ms });
 const type = (target, text) => ({ type: target, text });
 const key = (k, times = 1, gap = 380) => ({ key: k, times, gap });
 const see = (target) => ({ see: target });
+
+/**
+ * A stand-in singer for the singing trainer: the microphone becomes a soft
+ * voice-like tone that reads the note on screen, starts a little flat and
+ * slides into tune, so the video shows the needle settle and the note count.
+ * It also plays through the speakers, so the video has the "singing" in it.
+ */
+function fakeSinger() {
+  const LETTERS = { "דו": 0, "רה": 2, "מי": 4, "פה": 5, "סול": 7, "לה": 9, "סי": 11 };
+  navigator.mediaDevices.getUserMedia = async () => {
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator();
+    osc.type = "triangle";
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 1400;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    const mic = ctx.createMediaStreamDestination();
+    const out = ctx.createGain();
+    out.gain.value = 0.35;
+    osc.connect(lp).connect(gain);
+    gain.connect(mic);
+    gain.connect(out).connect(ctx.destination);
+    osc.start();
+    let last = "";
+    let since = 0;
+    setInterval(() => {
+      const text = document.querySelector(".sing-target strong")?.textContent?.trim() ?? "";
+      const m = /^(\S+?)([♯♭]?) (-?\d)$/.exec(text);
+      const now = performance.now();
+      if (text !== last) {
+        last = text;
+        since = now;
+      }
+      if (!m || LETTERS[m[1]] === undefined) {
+        gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+        return;
+      }
+      const midi = (Number(m[3]) + 1) * 12 + LETTERS[m[1]] + (m[2] === "♯" ? 1 : m[2] === "♭" ? -1 : 0);
+      const t = now - since;
+      // Wait out the reference note, come in flat, then slide into tune.
+      if (t < 1300) {
+        gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+        return;
+      }
+      const off = t < 1900 ? -70 : t < 2500 ? -70 + ((t - 1900) / 600) * 70 : 0;
+      const vib = Math.sin(now / 160) * 6;
+      const hz = 440 * Math.pow(2, (midi - 69 + (off + vib) / 100) / 12);
+      osc.frequency.setTargetAtTime(hz, ctx.currentTime, 0.04);
+      gain.gain.setTargetAtTime(0.5, ctx.currentTime, 0.06);
+    }, 40);
+    return mic.stream;
+  };
+}
 
 const TOOLS = {
   ringtone: {
@@ -530,6 +585,46 @@ const TOOLS = {
       S("לוחצים על אקורד — ושומעים אותו", { clickNth: ".chord-card, [class*=chord] button", n: 0 }, wait(1200), { clickNth: ".chord-card, [class*=chord] button", n: 3 }, wait(1500)),
     ],
   },
+  sing: {
+    sub: "שרים — והאתר בודק אם זה מדויק",
+    init: fakeSinger,
+    steps: [
+      S("בוחרים טווח קול", click(/^בינוני/), wait(800)),
+      S("ותרגיל — תו בודד או סולם שלם", click(/סולם עולה/), wait(900)),
+      S("מתחילים — האתר מנגן את התו", click(/^התחל/), wait(3200)),
+      S("שרים — והמחוג מראה אם גבוה או נמוך", wait(5200)),
+      S("מחזיקים על התו — ועוברים לבא", wait(9000)),
+    ],
+  },
+  reading: {
+    sub: "קוראים תווים — מהר יותר בכל יום",
+    steps: [
+      S("בוחרים מפתח ורמה", click(/^מפתח סול/), wait(700), click(/^על החמשה/), wait(800)),
+      S("מתחילים", click(/התחל תרגול/), wait(1800)),
+      S("תו מופיע — לוחצים על שמו", { readNote: true }, wait(1500), { readNote: true }, wait(1500)),
+      S("טעיתם? רואים מיד מה נכון", { readNote: "wrong" }, wait(2400), click(/התו הבא/), wait(900)),
+      S("והניקוד מתעדכן", { readNote: true }, wait(1400), { readNote: true }, wait(2400)),
+    ],
+  },
+  chordbook: {
+    sub: "כל אקורד — בגיטרה ובפסנתר",
+    steps: [
+      S("בוחרים תו", click(/^Gסול/), wait(900)),
+      S("ואת סוג האקורד", click(/^m7/), wait(1200)),
+      S("רואים איך מנגנים — בגיטרה ובפסנתר", see(".chordbook-views"), wait(2200)),
+      S("ושומעים אותו", click(/נגן יחד/), wait(1800), click(/נגן בפריטה/), wait(2600)),
+      S("וגם להפך: לוחצים תווים — ומגלים איזה אקורד זה", click(/מה האקורד/), wait(1000), { clickNth: "button.mini-key.is-white", n: 0 }, wait(500), { clickNth: "button.mini-key.is-white", n: 2 }, wait(500), { clickNth: "button.mini-key.is-white", n: 4 }, wait(2600)),
+    ],
+  },
+  calculator: {
+    sub: "טמפו, דיליי, תדר ומשך — בלי חשבונות",
+    steps: [
+      S("מקישים בקצב השיר — ומקבלים טמפו", { click: /^טאפ/, taps: 7, gap: 600 }, wait(1400)),
+      S("ורואים כמה זמן נמשך כל תו — לדיליי וריוורב", see(".calc-lengths"), wait(2600)),
+      S("ממירים תדר לתו", type(".calc-pitch input[type=number]", "392"), wait(1800)),
+      S("ומחשבים כמה זמן יימשך שיר", type(".calc-grid > :nth-child(4) input[type=number]", "48"), wait(2400)),
+    ],
+  },
   songbook: {
     sub: "שירון עם אקורדים, מוכן להדפסה",
     steps: [
@@ -644,6 +739,16 @@ async function act(page, a, log) {
     const opts = body(page).locator(".ear-answers button, [class*=answer] button, [class*=choice] button, [class*=option] button");
     const n = await opts.count();
     if (n) el = opts.nth(Math.min(1, n - 1));
+  } else if (a.readNote) {
+    // The note on the staff, read from the component's props (letter 0–6 = C–B).
+    const letter = await page.evaluate(() => {
+      const svg = document.querySelector(".reading-staff");
+      if (!svg) return -1;
+      let f = svg[Object.keys(svg).find((k) => k.startsWith("__reactFiber$"))];
+      while (f && !f.memoizedProps?.question) f = f.return;
+      return f ? f.memoizedProps.question.letter : -1;
+    });
+    if (letter >= 0) el = body(page).locator(".reading-choice").nth(a.readNote === "wrong" ? (letter + 2) % 7 : letter);
   } else if (a.clickNth) {
     const all = body(page).locator(a.clickNth);
     if ((await all.count()) > a.n) el = all.nth(a.n);
@@ -660,6 +765,16 @@ async function act(page, a, log) {
   await glide(page, box.x + box.width / 2, box.y + box.height / 2);
   await sleep(220);
   if (a.hoverOnly) return;
+  if (a.taps) {
+    // A steady beat on one button (tap tempo), with no gliding in between.
+    for (let i = 0; i < a.taps; i++) {
+      await page.mouse.down();
+      await sleep(90);
+      await page.mouse.up();
+      await sleep(a.gap - 90);
+    }
+    return;
+  }
   await page.mouse.down();
   await sleep(90);
   await page.mouse.up();
@@ -679,6 +794,7 @@ async function record(browser, id) {
     locale: "he-IL",
   });
   await ctx.addInitScript(pageSetup);
+  if (spec.init) await ctx.addInitScript(spec.init);
   const page = await ctx.newPage();
   const dir = join(WORK, id);
   rmSync(dir, { recursive: true, force: true });
