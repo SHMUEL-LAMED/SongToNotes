@@ -12,10 +12,9 @@
   .site-footer .site-footer-links { flex: 1; justify-content: flex-start; gap: 3rem; }
   .site-footer .site-footer-col { align-items: start; }
   .tool-frame .tool-masthead.tool-intro { background: var(--surface); border-inline-start: .35rem solid var(--accent); }
-  .tool-frame .tool-masthead.tool-intro::after {
+  .tool-frame .tool-masthead.tool-intro .masthead-wave {
     inset-block: auto .5rem; height: 48%; transform-origin: center;
-    mask: url("./header-wave.svg") center / contain no-repeat;
-    background: var(--accent); opacity: .32; animation: none;
+    color: var(--accent); opacity: .32; animation: none;
   }
   .songbook-tool .songbook-editor, .tts-tool .tts-text {
     text-align: start; min-height: 9rem; height: 12rem; resize: vertical;

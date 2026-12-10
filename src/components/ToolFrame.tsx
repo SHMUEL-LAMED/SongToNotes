@@ -1,5 +1,6 @@
 import { Check, Cloud, Link2, LockKeyhole, Share2, Star } from "lucide-react";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { MastheadWave } from "./Decor";
 import { createPortal } from "react-dom";
 import { useFavorites } from "../lib/prefs";
 import { canShareNatively, shareNatively } from "../lib/siteShare";
@@ -76,6 +77,7 @@ export function ToolFrame({ tool, current, onOpen, onFeedback, disabledTools = [
       <div className="tool-frame">
         {/* Also .tool-intro: the tours open on that name. */}
         <header className="tool-masthead tool-intro">
+          <MastheadWave />
           <span className="masthead-icon" aria-hidden="true">
             <Icon size={26} />
           </span>

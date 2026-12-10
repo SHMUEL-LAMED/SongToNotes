@@ -53,7 +53,11 @@
   box-shadow: 0 26px 65px -34px #0717349c;
 }
 .home .hub-hero::before {
+  content: "";
+  position: absolute;
   inset: 0;
+  pointer-events: none;
+  z-index: 0;
   height: auto;
   background: repeating-linear-gradient(0deg, transparent 0 39px, #92b6f109 39px 40px),
               repeating-linear-gradient(90deg, transparent 0 39px, #92b6f109 39px 40px);
@@ -165,7 +169,7 @@
   background: radial-gradient(ellipse at 100% 0%,var(--accent-soft),transparent 65%),var(--surface-solid);
   box-shadow: var(--shadow-panel);
 }
-.tool-masthead.tool-intro::after { animation: eq-sway 1.8s ease-in-out 2 alternate; }
+.tool-masthead.tool-intro .masthead-wave { animation: eq-sway 1.8s ease-in-out 2 alternate; }
 .masthead-icon { animation: studio-pop .55s var(--studio-ease) both; }
 .masthead-rule { height:3px; background:var(--accent-grad); transform-origin:right; }
 .tool-frame .panel, .tool-frame .workspace-section { border-radius: 22px; }
