@@ -122,6 +122,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     badge: "חדש",
     quick: "חיבור לקבצים אחרים",
     related: ["convert", "ringtone", "mixer"],
+    video: true,
   },
   {
     id: "melody",
