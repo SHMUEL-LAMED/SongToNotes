@@ -16,10 +16,15 @@ import {
   clearPending,
   fetchRules,
   fetchStatus,
+  forgetStatus,
   onCredits,
   onCreditsEmpty,
   readPending,
   recordVisit,
+  rememberRules,
+  rememberStatus,
+  rememberedRules,
+  rememberedStatus,
   setOwnReferralCode,
   updatePending,
   type ClaimReply,
@@ -76,7 +81,8 @@ function withPulse(status: CreditStatus, pulse: CreditPulse): CreditStatus {
 export function CreditsProvider({ children }: PropsWithChildren) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
-  const [rules, setRules] = useState<CreditRules>(DEFAULT_RULES);
+  // Last visit's rules until the server answers, so the numbers never jump.
+  const [rules, setRules] = useState<CreditRules>(() => rememberedRules() ?? DEFAULT_RULES);
   // Kept with the account it belongs to, so a sign-out or a switch of
   // account never shows the previous account's numbers for a moment.
   const [account, setAccount] = useState<{ user: string; status: CreditStatus | null; loading: boolean } | null>(null);
@@ -88,7 +94,16 @@ export function CreditsProvider({ children }: PropsWithChildren) {
   const request = useRef(0);
 
   const current = account && account.user === userId ? account : null;
-  const status = current?.status ?? null;
+  // Until the first answer, the balance this device last saw for this account.
+  const remembered = useMemo(() => (userId ? rememberedStatus(userId) : null), [userId]);
+  const status = current?.status ?? remembered;
+
+  // Signed out (not merely not restored yet): the remembered balance goes too.
+  const lastUser = useRef(userId);
+  useEffect(() => {
+    if (lastUser.current && !userId) forgetStatus();
+    lastUser.current = userId;
+  }, [userId]);
 
   const load = useCallback(() => {
     if (!userId) return;
@@ -103,7 +118,11 @@ export function CreditsProvider({ children }: PropsWithChildren) {
       .then((next) => {
         if (token !== request.current) return;
         setAccount({ user: userId, status: next, loading: false });
-        if (next) setRules(next.rules);
+        if (next) {
+          setRules(next.rules);
+          rememberRules(next.rules);
+          rememberStatus(userId, next);
+        }
       })
       .catch(() => {
         if (token !== request.current) return;
@@ -116,6 +135,7 @@ export function CreditsProvider({ children }: PropsWithChildren) {
     let alive = true;
     void fetchRules()
       .then((next) => {
+        rememberRules(next);
         if (alive) setRules(next);
       })
       .catch(() => undefined);

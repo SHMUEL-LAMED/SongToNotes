@@ -450,6 +450,81 @@ export function browserId() {
 
 /* ------------------------------------------------------------ the server */
 
+/* ------------------------------------------------------- remembered */
+
+/**
+ * The last rules and balance the server gave, kept on this device. A reload
+ * shows them at once, instead of the built-in defaults and an empty balance
+ * for the seconds the server takes, and then the fresh answer replaces them.
+ */
+const RULES_KEY = "musictools.credit-rules.v1";
+const STATUS_KEY = "musictools.credit-status.v1";
+
+export function rememberRules(rules: CreditRules) {
+  try {
+    store()?.setItem(RULES_KEY, JSON.stringify(rules));
+  } catch {
+    // A full or blocked storage only costs the head start.
+  }
+}
+
+export function rememberedRules(): CreditRules | null {
+  try {
+    const raw = store()?.getItem(RULES_KEY);
+    return raw ? normalizeRules(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Kept with the account it belongs to: another account never sees it. */
+export function rememberStatus(user: string, status: CreditStatus) {
+  try {
+    store()?.setItem(STATUS_KEY, JSON.stringify({ user, status }));
+  } catch {
+    // As above.
+  }
+}
+
+export function rememberedStatus(user: string): CreditStatus | null {
+  try {
+    const raw = store()?.getItem(STATUS_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw) as { user?: unknown; status?: Partial<CreditStatus> };
+    const status = saved?.status;
+    if (saved?.user !== user || !status || typeof status.code !== "string" || !status.code) return null;
+    const count = (value: unknown) => whole(value, 0);
+    return {
+      enabled: status.enabled !== false,
+      code: status.code,
+      allowance: count(status.allowance),
+      dailyLeft: count(status.dailyLeft),
+      spentToday: count(status.spentToday),
+      bonus: count(status.bonus),
+      friends: count(status.friends),
+      visits: count(status.visits),
+      visitsRewardedToday: count(status.visitsRewardedToday),
+      earned: count(status.earned),
+      referred: Boolean(status.referred),
+      canClaim: Boolean(status.canClaim),
+      resetsAt: typeof status.resetsAt === "string" ? status.resetsAt : null,
+      history: Array.isArray(status.history) ? status.history : [],
+      rules: normalizeRules(status.rules),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Signed out: the balance and its history leave the device. */
+export function forgetStatus() {
+  try {
+    store()?.removeItem(STATUS_KEY);
+  } catch {
+    // Nothing to forget.
+  }
+}
+
 /**
  * The rules are for everybody, and read on every visit: a plain request with
  * the site's public key, so a visitor who is not signed in never waits on the
