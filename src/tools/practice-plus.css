@@ -120,11 +120,13 @@ button.mini-key { cursor: pointer; }
 button.mini-key:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: -3px; z-index: 3; }
 
 /* ---- music calculator ---- */
-.calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 16px; }
 .calc-card { display: grid; gap: 12px; align-content: start; }
 .calc-card h2 { margin: 0; font-size: 1.1rem; }
 .calc-tempo-row, .calc-two { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
 .calc-field { display: grid; gap: 4px; font-size: 0.85rem; color: var(--text-soft); flex: 1 1 120px; }
+/* On its own in the card the field is a row of the column, so 120px would be its height. */
+.calc-card > .calc-field { flex: none; }
 .calc-field input[type="number"], .calc-field input[type="text"] {
   min-height: 44px;
   padding: 0 12px;
@@ -139,7 +141,8 @@ button.mini-key:focus-visible { outline: 3px solid var(--accent-ring); outline-o
   text-align: start;
 }
 .calc-field input:focus-visible, .calc-field select:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 1px; }
-.calc-inline { display: flex; align-items: center; gap: 8px; }
+.calc-inline { display: flex; align-items: center; gap: 12px; font-size: calc(15px * var(--ts)); }
+.calc-inline small { font-size: calc(14px * var(--ts)); }
 .calc-inline input[type="number"], .calc-inline input[type="text"] { max-width: 110px; }
 .calc-inline input[type="range"] { flex: 1; accent-color: var(--accent); }
 .calc-tap { min-height: 56px; min-width: 130px; font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -151,7 +154,11 @@ button.mini-key:focus-visible { outline: 3px solid var(--accent-ring); outline-o
 .calc-table th, .calc-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
 .calc-table thead th { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
 .calc-table small { color: var(--text-muted); font-size: 0.72rem; }
-.calc-answer { display: grid; gap: 2px; min-width: 120px; flex: 1 1 120px; padding-bottom: 4px; }
+@media (max-width: 519.98px) {
+  .calc-table th, .calc-table td { padding-inline: 4px; }
+  .calc-table td:nth-child(n + 3) small { display: none; }
+}
+.calc-answer { display: grid; justify-items: start; align-self: center; gap: 2px; min-width: 120px; flex: 1 1 120px; padding-bottom: 4px; }
 .calc-answer b { font-size: 1.15rem; }
 .calc-answer span { color: var(--text-soft); font-size: 0.85rem; }
 .calc-result { margin: 0; }

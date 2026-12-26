@@ -169,13 +169,13 @@
   direction: ltr;
 }
 /* The note heard, in the tool's gradient; green once it sits in tune. */
-.tuner-stage.has-signal .tuner-note:not(.placeholder) {
+.tuner-stage.has-signal .tuner-note {
   background: var(--accent-grad);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.tuner-note.placeholder { color: var(--text-muted); opacity: 0.4; }
+
 .tuner-stage.is-in-tune .tuner-note { color: var(--success); background: var(--success); }
 .tuner-hebrew { display: block; font-size: calc(14px * var(--ts)); color: var(--text-soft); }
 .tuner-cents { display: block; margin-top: 4px; font-size: calc(13px * var(--ts)); color: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -914,11 +914,11 @@
   justify-content: flex-end;
   gap: 24px;
   min-height: min(58vh, 520px);
-  padding: 72px max(var(--gutter), calc((100% - var(--content-w)) / 2)) 40px;
+  padding: 48px max(var(--gutter), calc((100% - var(--content-w)) / 2)) 150px;
   background: var(--paint);
   color: var(--on-paint);
 }
-.share-strings { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0.32; }
+.share-poster .share-strings { position: absolute; inset: auto 0 14px; z-index: -1; width: 100%; height: 104px; }
 .share-title { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .share-title .tool-intro-icon { width: 108px; height: 78px; background: #062824; color: var(--string); }
 .share-title .tool-intro-icon svg { width: 36px; height: 36px; }

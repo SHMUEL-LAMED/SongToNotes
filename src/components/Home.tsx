@@ -15,7 +15,7 @@ import {
 import { memo, useEffect, useId, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useAuth } from "../lib/auth";
-import { balanceOf, creditsLabel, referralLink } from "../lib/credits";
+import { balanceOf, referralLink } from "../lib/credits";
 import { useCredits } from "../lib/creditsContext";
 import { markShared } from "../lib/siteShare";
 import { clearRecentTools, useFavorites, useRecentTools } from "../lib/prefs";
@@ -190,14 +190,14 @@ const CreditsBand = memo(function CreditsBand({ onOpen }: { onOpen: (id: string)
 
   return (
     <section className="credits-band credits-promo" data-string="words" aria-labelledby="credits-promo-title">
-      <span className="credits-promo-count" aria-hidden="true">
+      <span className="credits-promo-count">
         {user && status ? balanceOf(status) : rules.daily}
       </span>
       <div className="credits-promo-copy">
         <h2 id="credits-promo-title">
           {user && status
-            ? `יש לך ${creditsLabel(balanceOf(status))} — וחברים מביאים עוד`
-            : `${rules.daily} קרדיטים בכל יום, ועוד על כל חבר שמצטרף`}
+            ? "קרדיטים אצלך, וחברים מביאים עוד"
+            : "קרדיטים בכל יום, ועוד על כל חבר שמצטרף"}
         </h2>
         <p>
           {user

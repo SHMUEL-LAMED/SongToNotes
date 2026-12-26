@@ -2,7 +2,6 @@ import { DriveUploadPanel } from "./components/DriveUploadPanel";
 import { CircleSlash, Info, Keyboard, MessageSquareText, Palette, PowerOff, Route as RouteIcon, Share2, Sparkles, UserRound, Wrench, House, Zap } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { AccountDrawer } from "./components/AccountDrawer";
-import { AssistantLauncher } from "./components/AssistantLauncher";
 import { AppNotices } from "./components/AppNotices";
 import { AppShell } from "./components/AppShell";
 import { AppearanceDialog } from "./components/AppearanceDialog";
@@ -36,7 +35,6 @@ import { useSiteControl } from "./lib/siteControl";
 import { langForModel } from "./lib/i18n";
 import { recordToolVisit, useRecentTools } from "./lib/prefs";
 import { useCommandKey } from "./lib/useCommandKey";
-import { PHONE_QUERY, useMediaQuery } from "./lib/useMediaQuery";
 import { setWarmer } from "./lib/warm";
 import { ASSISTANT_TARGET, useToolPromo } from "./lib/toolPromo";
 import { ACCENT_CHOICES, useAccent, useTheme, type ThemePreference } from "./lib/theme";
@@ -246,9 +244,6 @@ function WorkspaceApp() {
   const [paletteWorks, setPaletteWorks] = useState<SavedWork[]>([]);
   const control = useSiteControl();
   const owner = isAdmin(user);
-  // On a phone the tab bar carries the assistant's way in, so its floating
-  // launcher is not drawn there (one of the two, never both).
-  const phone = useMediaQuery(PHONE_QUERY);
 
   // A hidden tool is an unknown address to visitors; the owner can still open it.
   const tool = findTool(route) ?? (owner ? findAnyTool(route) : null);
@@ -680,19 +675,16 @@ function WorkspaceApp() {
         </p>
       )}
 
-      {assistantReady || assistantOpen ? (
-        <Suspense fallback={!phone ? <AssistantLauncher onOpen={() => setAssistantOpen(true)} /> : null}>
+      {(assistantReady || assistantOpen) && (
+        <Suspense fallback={null}>
           <AiAssistant
             open={assistantOpen}
             onOpen={() => setAssistantOpen(true)}
             onClose={() => setAssistantOpen(false)}
             toolId={tool?.id ?? null}
             toolTitle={tool?.title ?? null}
-            launcher={!phone}
           />
         </Suspense>
-      ) : (
-        !phone && <AssistantLauncher onOpen={() => setAssistantOpen(true)} />
       )}
 
       <AppNotices>

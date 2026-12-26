@@ -1,3 +1,4 @@
+import { AssistantLauncher } from "./AssistantLauncher";
 import { BackToTop } from "./BackToTop";
 import {
   ChevronLeft,
@@ -28,7 +29,7 @@ import { strumNotes } from "../lib/pluck";
 import { useFavorites, useRecentTools } from "../lib/prefs";
 import { useRail } from "../lib/rail";
 import type { ThemePreference } from "../lib/theme";
-import { CATEGORY_LABELS, MENU_GROUPS, STRINGS, findTool, menuGroupLabel, stringOf, type ToolDefinition } from "../lib/tools";
+import { MENU_GROUPS, STRINGS, findTool, stringOf, type ToolDefinition } from "../lib/tools";
 import { setTuning, useTuning } from "../lib/tuning";
 import { DESKTOP_QUERY, PHONE_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { warmTool } from "../lib/warm";
@@ -68,7 +69,7 @@ type Props = PropsWithChildren<{
   touring?: boolean;
   /** Whether the assistant is open: the phone's tab bar shows and toggles it. */
   assistantOpen?: boolean;
-  /** Shows or hides the assistant, from the phone's tab bar (the floating launcher is not drawn there). */
+  /** Shows or hides the assistant, from the top bar, or from the phone's tab bar. */
   onToggleAssistant?: () => void;
 }>;
 
@@ -708,12 +709,6 @@ export function AppShell({
                         דף הבית
                       </button>
                       <ChevronLeft size={14} aria-hidden="true" />
-                      {tool && (
-                        <>
-                          <span>{menuGroupLabel(tool.id) ?? CATEGORY_LABELS[tool.category]}</span>
-                          <ChevronLeft size={14} aria-hidden="true" />
-                        </>
-                      )}
                     </>
                   )}
                   <strong>{tool?.title ?? pageTitle ?? ""}</strong>
@@ -732,6 +727,7 @@ export function AppShell({
           )}
 
           <div className="topbar-actions">
+            {!phone && <AssistantLauncher open={assistantOpen} onToggle={onToggleAssistant} />}
             {!phone && (
               <button
                 type="button"
@@ -858,7 +854,7 @@ export function AppShell({
             <Search size={22} aria-hidden="true" />
             <span className="tabbar-label">חיפוש</span>
           </button>
-          {/* The assistant's way in on a phone: the floating launcher is not drawn here, so this one carries its name. */}
+          {/* The assistant's way in on a phone: the top bar's is not drawn here, so this one carries its name. */}
           <button
             type="button"
             className={`tabbar-assistant assistant-launcher${assistantOpen ? " is-current" : ""}`}

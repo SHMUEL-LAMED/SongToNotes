@@ -1,7 +1,7 @@
 import { LoadingLine } from "../components/LoadingLine";
 import { uploadToDrive } from "../lib/driveUpload";
 import { Check, Copy, Download, FolderOpen, ImagePlus, Link2, Share2, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ShareTargetButtons } from "../components/SiteShare";
 import { useAuth } from "../lib/auth";
 import { canShareFiles, downloadFile } from "../lib/export";
@@ -818,7 +818,7 @@ export function SongCardTool() {
             </div>
           </div>
 
-          <div className="settings-panel" style={{ "--accent-hue": fields.hue } as CSSProperties} data-tour="songcard-design">
+          <div className="settings-panel" data-tour="songcard-design">
             <div className="settings-title">עיצוב</div>
             <div className="settings-grid songcard-grid">
               <div className="setting-field songcard-wide">

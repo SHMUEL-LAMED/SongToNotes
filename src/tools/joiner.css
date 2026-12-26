@@ -26,7 +26,9 @@
   text-align: start;
   justify-content: flex-start;
 }
-.joiner-drop.is-compact .upload-icon { width: 40px; height: 40px; margin: 0; border-radius: 12px; }
+.joiner-drop.is-compact .upload-icon { align-self: center; width: 46px; height: 34px; margin: 0; background: none; }
+.joiner-drop.is-compact .upload-icon::before { width: 46px; height: 34px; margin: -17px 0 0 -23px; }
+.joiner-drop.is-compact .upload-icon > * { width: 20px; height: 20px; }
 .joiner-drop.is-compact strong { font-size: calc(15px * var(--ts)); }
 .joiner-drop.is-compact span:last-child { flex-basis: 100%; padding-inline-start: 52px; font-size: calc(13px * var(--ts)); }
 .joiner-spin { animation: joiner-spin 0.9s linear infinite; }

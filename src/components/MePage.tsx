@@ -695,9 +695,9 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
         <StatTile label="החודש" value={works ? String(thisMonth) : "…"} icon={<Calendar size={16} />} note="פריטים שנשמרו החודש" hue={200} />
         <StatTile
           label="הכלי המוביל"
-          value={top ? KIND_LABELS[top.kind] : "—"}
+          value={top ? KIND_LABELS[top.kind] : "עוד אין"}
           icon={<Trophy size={16} />}
-          note={top ? itemCount(top.count) : "עדיין אין"}
+          note={top ? itemCount(top.count) : "ייקבע לפי מה שתשמרו"}
           hue={top ? findTool(KIND_TOOL[top.kind])?.hue ?? 340 : 340}
         />
       </div>

@@ -38,7 +38,7 @@ export function ToolPromo({
           {Icon && <Icon size={18} />}
         </span>
         <span className="tool-promo-text">
-          <strong>{words.title}</strong> {words.text}
+          <strong>{words.title}</strong> <span>{words.text}</span>
         </span>
         <span className="tool-promo-go">
           {words.cta} <ArrowLeft size={15} aria-hidden="true" />

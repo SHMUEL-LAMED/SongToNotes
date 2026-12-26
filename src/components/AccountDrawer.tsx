@@ -198,7 +198,7 @@ export function AccountDrawer({ open, onClose, onOpenWork, onOpenPage, onOpenAdm
           </div>
           <div>
             <Trophy size={15} />
-            <b>{figures.top ? KIND_LABELS[figures.top.kind] : "—"}</b>
+            <b>{figures.top ? KIND_LABELS[figures.top.kind] : "עוד אין"}</b>
             <span>הכלי המוביל</span>
           </div>
         </div>

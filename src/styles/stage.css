@@ -197,7 +197,9 @@
   transform-origin: left center;
 }
 .swing-scale span::before { content: ""; position: absolute; left: 0; top: calc(50% - 1px); width: 18px; height: 2px; background: currentColor; }
-.swing-scale span.is-near { color: var(--led); scale: 1.4; }
+/* The one the weight is on: the big number over the scale already says it. */
+.swing-scale span.is-near { color: transparent; }
+.swing-scale span.is-near::before { background: var(--led); }
 .pendulum {
   position: absolute;
   left: calc(50% - 3px);
@@ -260,7 +262,12 @@
   color: var(--led-text);
 }
 .beat-deck .beat-tempo-value strong { font-size: 76px; }
-.metronome-stage .bpm-value strong { font-size: clamp(120px, 21cqi, 240px); }
+@media (max-width: 559.98px) {
+  .beat-deck .beat-tempo { gap: 8px; }
+  .beat-deck .beat-tempo-value strong { font-size: 50px; }
+  .metronome-stage .bpm-step { width: 48px; height: 48px; }
+}
+.metronome-stage .bpm-value strong { font-size: clamp(88px, 21cqi, 240px); }
 .metronome-stage[data-running="true"] .bpm-value strong { animation: beat-squash 260ms var(--ease-out); }
 @keyframes beat-squash { from { transform: scale(1.05, 0.9); } }
 /* The tempo marking under the number. */
@@ -351,7 +358,7 @@
 .strobe-string { display: block; align-self: stretch; width: auto; height: 120px; margin-inline: calc(-1 * var(--stage-pad, 24px)); color: var(--deck-muted); }
 .tuner-stage .tuner-readout { text-align: center; margin-top: -14px; }
 .tuner-stage .tuner-note,
-.tuner-stage.has-signal .tuner-note:not(.placeholder),
+.tuner-stage.has-signal .tuner-note,
 .tuner-stage.is-in-tune .tuner-note {
   display: block;
   font-stretch: var(--wide-display);
@@ -365,7 +372,10 @@
   background-clip: border-box;
   color: var(--led-text);
 }
-.tuner-stage .tuner-note.placeholder { color: var(--deck-muted); opacity: 0.5; text-shadow: none; }
+.tuner-waiting { display: block; height: clamp(110px, 17cqi, 160px); margin: 4px auto 0; color: var(--led); transform-origin: 42% 80%; }
+.tuner-waiting.is-listening { animation: note-sway 1.5s var(--ease-in-out) infinite alternate; }
+@keyframes note-sway { from { rotate: -14deg; } to { rotate: 14deg; } }
+:root[data-motion="calm"] .tuner-waiting { animation: none; }
 .tuner-stage.is-in-tune .tuner-note { color: var(--success); }
 .tuner-stage .tuner-hebrew { display: block; font-size: calc(14px * var(--ts)); color: var(--deck-text); opacity: 0.8; }
 .tuner-stage .tuner-cents { display: block; margin-top: 6px; font-size: calc(17px * var(--ts)); font-weight: 700; color: var(--deck-muted); direction: ltr; }
@@ -512,7 +522,7 @@
 .piano-status .piano-held { font-size: 40px; font-stretch: var(--wide-display); font-weight: 900; line-height: 1; letter-spacing: 0; direction: ltr; color: var(--accent-text); }
 
 /* Above the keys: what was just played, rising. */
-.key-trails { display: block; width: 100%; height: clamp(110px, 20vw, 210px); color: var(--deck-text); }
+.key-trails { display: block; width: 100%; height: clamp(56px, 16vw, 210px); color: var(--deck-text); }
 .piano-status .piano-chord { padding: 4px 18px 6px; border-radius: var(--r-pill); background: var(--paint); color: var(--on-paint); font-size: 46px; font-weight: 900; font-stretch: var(--wide-display); line-height: 1; animation: pluck-in 420ms var(--ease-spring); }
 
 .piano-stage .piano-keys {
@@ -594,6 +604,8 @@
 }
 .piano-keys .piano-key.black .piano-key-name { color: rgba(255, 255, 255, 0.72); }
 .piano-keys .piano-key-name small { font-size: calc(10.5px * var(--ts)); opacity: 0.85; }
+/* The computer keyboard's letters mean nothing under a finger. */
+@media (hover: none) { .piano-keys .piano-key-name small { display: none; } }
 .piano-stage .piano-lesson-canvas { border-radius: var(--r-2) var(--r-2) 0 0; background: #031a17; }
 
 /* The controls under the keys: one flat bar on the paper. */
@@ -619,27 +631,28 @@
   min-height: 132px;
   border: 0;
   border-radius: var(--r-2);
-  /* The pad is its own colour, dimmed; struck, it is the colour itself. */
-  background: color-mix(in oklab, var(--pad-color) 34%, var(--deck-2));
-  color: var(--deck-text);
+  /* The pad is its family's colour, flat; struck, it goes white. */
+  background: var(--pad-color);
+  color: #062824;
   text-shadow: none;
   box-shadow: none;
   transform: none;
   filter: none;
   transition: background-color var(--dur-1) linear, box-shadow var(--dur-1) linear, transform var(--dur-1) linear;
 }
-.pad-grid .pad:hover { filter: none; background: color-mix(in oklab, var(--pad-color) 48%, var(--deck-2)); }
+.pad-grid .pad:hover { filter: none; background: color-mix(in oklab, var(--pad-color) 86%, #ffffff); }
 .pad-grid .pad:focus-visible { outline: 2px solid var(--led); outline-offset: 2px; }
 .pad-grid .pad:active,
 .pad-grid .pad.is-active {
   transform: scale(0.95);
   filter: none;
-  background: var(--pad-color);
+  background: #fdfff8;
   color: #062824;
   box-shadow: none;
 }
 .pad-grid .pad strong { font-size: 26px; font-stretch: 66%; font-weight: 900; line-height: 1; letter-spacing: 0; }
-.pad-grid .pad kbd { background: transparent; border-color: var(--deck-line-strong); color: inherit; }
+.pad-grid .pad kbd { background: #062824; border-color: transparent; color: var(--pad-color); }
+@media (hover: none) { .pad-grid .pad kbd { display: none; } }
 @media (max-width: 599.98px) {
   .pad-grid.pad-grid { padding: 10px; gap: 8px; }
   .pad-grid .pad { min-height: 84px; }

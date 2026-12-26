@@ -448,10 +448,11 @@ export function cardPalette(theme: CardTheme, hueInput: number): CardPalette {
     case "gradient":
     default: {
       const top = darkEnough(h, 78, 56, 3.2);
-      const mid = darkEnough(h + 28, 72, 44, 4);
-      const end = darkEnough(h + 56, 70, 30, 5);
+      // Turning back along the wheel: red goes to wine and violet. Turning on, it went through brown and olive.
+      const mid = darkEnough(h - 26, 72, 44, 4);
+      const end = darkEnough(h - 54, 70, 32, 5);
       return {
-        background: [hslHex(h, 78, top), hslHex(h + 28, 72, mid), hslHex(h + 56, 70, end)],
+        background: [hslHex(h, 78, top), hslHex(h - 26, 72, mid), hslHex(h - 54, 70, end)],
         glow: "rgba(255, 255, 255, 0.22)",
         text: "#ffffff",
         soft: "#f4f1f8",
@@ -460,8 +461,8 @@ export function cardPalette(theme: CardTheme, hueInput: number): CardPalette {
         pillBg: "rgba(255, 255, 255, 0.2)",
         pillText: "#ffffff",
         chipBg: "#ffffff",
-        chipText: hslHex(h + 28, 70, Math.min(30, darkEnough(h + 28, 70, 30, 7))),
-        footerBg: hslHex(h + 56, 45, 11),
+        chipText: hslHex(h - 26, 70, Math.min(30, darkEnough(h - 26, 70, 30, 7))),
+        footerBg: hslHex(h - 54, 45, 11),
         footerText: "#ffffff",
         footerSoft: hslHex(h, 80, 86),
         footerLine: "#ffffff",

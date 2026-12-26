@@ -36,11 +36,16 @@
   isolation: isolate;
   width: auto;
   margin: 0;
-  padding: clamp(22px, 3.4vw, 46px) max(var(--gutter), calc((100% - var(--tool-w)) / 2)) clamp(24px, 3.2vw, 44px);
+  /* The staff along the foot of the band: how tall it is, what is left under
+     it, and the room over it, where the tool's note stands. */
+  --staff: 54px;
+  --staff-foot: 24px;
+  --note-h: 74px;
+  padding: clamp(20px, 2.6vw, 34px) max(var(--gutter), calc((100% - var(--tool-w)) / 2)) calc(var(--staff) + var(--staff-foot) + 28px);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   column-gap: clamp(16px, 2.4vw, 32px);
-  align-items: center;
+  align-items: end;
   border: 0;
   border-radius: 0;
   background: var(--string);
@@ -52,11 +57,23 @@
 .tool-masthead.tool-intro::before,
 .tool-masthead.tool-intro::after { content: none; display: none; }
 
-/* The strings lie under the words in a paler tone of the band's own colour. */
-.masthead-strings { position: absolute; inset: 0; z-index: -1; color: color-mix(in oklab, #ffffff 58%, var(--string)); }
+/* The strings are a staff of their own under the words, never through them.
+   The canvas is taller than the staff, so a string has room to swing. */
+.tool-masthead .masthead-strings {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--staff-foot) - var(--staff) * 0.3);
+  height: calc(var(--staff) * 1.6);
+  z-index: -1;
+  color: var(--on-paint);
+}
 
+/* The tool's note, on the middle line of the staff. */
 .masthead-icon {
-  width: clamp(76px, 10cqi, 128px);
+  position: absolute;
+  bottom: calc(var(--staff-foot) + (var(--staff) - var(--note-h)) / 2);
+  inset-inline-start: max(var(--gutter), calc((100% - var(--tool-w)) / 2));
+  height: var(--note-h);
   aspect-ratio: 1.38;
   display: grid;
   place-items: center;
@@ -133,7 +150,7 @@
 .masthead-more[open] summary::after { margin-top: 3px; transform: rotate(-135deg); }
 .tool-masthead .masthead-more p { margin: 6px 0 0; max-width: var(--read-w); font-size: calc(16px * var(--ts)); line-height: 1.6; color: inherit; }
 
-.masthead-actions { align-self: end; max-width: 300px; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.masthead-actions { align-self: end; max-width: 340px; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 /* The tool's own controls (ToolActions) land here as the actions' own items. */
 .masthead-slot { display: contents; }
 .masthead-actions .fav-toggle { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--surface); color: inherit; }
@@ -162,12 +179,13 @@
 
 @media (max-width: 859.98px) {
   .tool-masthead,
-  .tool-masthead.tool-intro { grid-template-columns: auto minmax(0, 1fr); }
-  .masthead-actions { grid-column: 1 / -1; max-width: none; justify-content: flex-start; padding-top: 16px; }
+  .tool-masthead.tool-intro { grid-template-columns: minmax(0, 1fr); }
+  .masthead-actions { max-width: none; justify-content: flex-start; padding-top: 14px; }
 }
 @media (max-width: 719.98px) {
-  .masthead-icon { width: 70px; align-self: start; margin-top: 8px; }
-  .tool-masthead .masthead-title { font-size: clamp(44px, 15cqi, 76px); }
+  .tool-masthead,
+  .tool-masthead.tool-intro { --staff: 40px; --staff-foot: 18px; --note-h: 54px; padding-top: 16px; padding-bottom: calc(var(--staff) + var(--staff-foot) + 22px); }
+  .tool-masthead .masthead-title { font-size: clamp(44px, 16cqi, 76px); }
 }
 
 /* ---- letters that arrive one by one, and hop under the pointer ---- */
@@ -242,6 +260,11 @@
 /* Until it is measured (and without script) the chosen tab still reads as chosen. */
 .tool-tabs:not(.has-thumb) .tool-tab.is-active { background: var(--paint); border-radius: 0 0 20px 20px; }
 .tool-tabs + .pad-tool { margin-top: 12px; }
+@media (max-width: 559.98px) {
+  .tool-tabs { gap: 0; padding-inline: 12px; }
+  .tool-tab { flex: 1 0 auto; justify-content: center; padding-inline: 10px; font-size: 20px; }
+  .tool-tab > svg { display: none; }
+}
 
 /* ---- the stage: the tool alone, large ---- */
 
@@ -536,7 +559,7 @@
 }
 .tool-video-frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .tool-video-frame.is-started video { object-fit: contain; }
-/* The cover before it plays: the tool's icon and name over its colour. */
+/* The cover before it plays: the play mark as a note on a staff, and the tool's name under it. */
 .tool-video-cover {
   position: absolute;
   inset: 0;
@@ -547,7 +570,7 @@
   gap: 10px;
   padding: 0 16px 5.5cqi;
   color: #062824;
-  background: var(--string);
+  background: repeating-linear-gradient(to bottom, #062824 0 max(2px, 0.3cqi), transparent max(2px, 0.3cqi) 3cqi) 0 18.6cqi / 100% calc(12cqi + max(2px, 0.3cqi)) no-repeat var(--string);
 }
 .tool-video-cover svg { position: absolute; inset-inline-start: 24px; top: 22px; width: 34px; height: 34px; }
 .tool-video-cover span { font-weight: 900; font-stretch: var(--wide-display); font-size: clamp(30px, 9.5cqi, 84px); line-height: 0.9; }
