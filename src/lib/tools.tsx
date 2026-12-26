@@ -53,7 +53,11 @@ export type ToolDefinition = {
   tagline: string;
   description: string;
   icon: LucideIcon;
-  /** OKLCH hue of the tool's accent — every tool has a colour of its own. */
+  /**
+   * OKLCH hue of the string the tool sits on. The five menu groups are the
+   * site's five strings, and a tool wears its string's colour (tokens.css
+   * holds the exact five; see STRINGS below).
+   */
   hue: number;
   category: ToolCategory;
   tags: string[];
@@ -99,7 +103,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מקליטים מהמיקרופון ערוץ אחרי ערוץ, בזמן ששומעים את מה שכבר הוקלט ואת המטרונום — עם תיקון השהיה, עוצמה ופאן לכל ערוץ, ייצוא מיקס ל־WAV ושליחה למיקסר.",
     icon: Voicemail,
-    hue: 12,
+    hue: 28,
     category: "create",
     tags: ["הקלטה", "אוברדאב", "מולטיטראק", "אולפן", "מיקרופון", "שכבות"],
     related: ["mixer", "denoise", "metronome"],
@@ -112,7 +116,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מנקים הקלטה מרחש רקע, מזמזום חשמל (50/60 הרץ) ומקליקים: לומדים את הרעש מקטע שקט, משווים לפני ואחרי, ומורידים WAV נקי.",
     icon: AudioLines,
-    hue: 190,
+    hue: 66,
     category: "create",
     tags: ["ניקוי רעשים", "רחש", "זמזום", "הקלטה", "שיפור איכות", "פודקאסט"],
     quick: "ניקוי רעשים",
@@ -126,7 +130,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מחברים כמה קבצי שמע לאחד — מסדרים, חותכים כל אחד, מוסיפים מעבר רך או שקט ביניהם — ומורידים WAV או MP3.",
     icon: Scissors,
-    hue: 96,
+    hue: 66,
     category: "create",
     tags: ["חיבור קבצים", "מיזוג", "חיתוך", "עריכה", "קרוספייד", "mp3"],
     quick: "חיבור לקבצים אחרים",
@@ -140,7 +144,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מנגינה מקורית לפי סולם, קצב ומהלך אקורדים, עם ליווי — משמיעים, משנים עד שמתאים, ומורידים MIDI או שולחים לפסנתר.",
     icon: WandSparkles,
-    hue: 300,
+    hue: 28,
     category: "create",
     tags: ["מנגינה", "לחן", "הלחנה", "midi", "השראה", "יצירה"],
     related: ["progressions", "piano", "songbook"],
@@ -153,7 +157,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "הופכים שיר לסרטון שזז עם המוזיקה, או לכרטיס תמונה מעוצב עם שם, סולם ואקורדים — בגודל פוסט או סטורי, תמיד עם הקישור לאתר.",
     icon: AudioWaveform,
-    hue: 268,
+    hue: 28,
     category: "create",
     tags: ["ויזואלייזר", "סרטון", "וידאו", "רשתות", "אינסטגרם", "ספקטרום"],
     quick: "סרטון מהשיר",
@@ -167,7 +171,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מקליטים או מעלים קול ומחילים אפקטים: רובוט, צ׳יפמאנק, קול עמוק, רדיו ישן, חייזר, הד ואולם — ומורידים את התוצאה.",
     icon: Wand2,
-    hue: 48,
+    hue: 66,
     category: "create",
     tags: ["שינוי קול", "אפקטים", "רובוט", "צ׳יפמאנק", "מצחיק", "קול"],
     quick: "שינוי קול",
@@ -181,7 +185,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מקליטים משפט, והאתר הופך אותו לשיר: הקול שר מנגינה שנבנית מהאינטונציה שלכם, נוחת כראפ על הביט, או שהמשפט הכי קליט חוזר כפזמון — עם תופים, אקורדים ובס.",
     icon: MessageCircleHeart,
-    hue: 112,
+    hue: 338,
     category: "create",
     tags: ["דיבור לשיר", "שיר מדיבור", "ראפ", "פזמון", "אוטוטיון", "songify", "מצחיק", "קול"],
     quick: "להפוך לשיר",
@@ -195,7 +199,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "כרטיס מעוצב לשיר — שם, אמן, סולם, קצב ואקורדים — בגודל פוסט או סטורי, עם קישור לאתר, להורדה או לשליחה בוואטסאפ.",
     icon: Share2,
-    hue: 350,
+    hue: 28,
     category: "create",
     tags: ["שיתוף", "כרטיס", "תמונה", "סטורי", "אינסטגרם", "וואטסאפ"],
     related: ["visualizer", "songbook", "analyze"],
@@ -208,7 +212,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מערכת תופים שמנגנים בה חי — במגע, בעכבר או במקלדת, עם עוצמה לפי מקום הנגיעה — ומקליטים לולאה שחוזרת, או קובץ WAV.",
     icon: Drum,
-    hue: 22,
+    hue: 28,
     category: "practice",
     tags: ["תופים", "מערכת תופים", "נגינה", "מגע", "לופ", "הקלטה"],
     related: ["beats", "pads", "rhythm"],
@@ -220,7 +224,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     tagline: "ביטים ואפקטים בלחיצה",
     description: "רשת פדים צבעונית לנגינת ביטים ואפקטים, עם מקשי קיצור והקלטת רצף.",
     icon: Grid3x3,
-    hue: 330,
+    hue: 28,
     category: "create",
     tags: ["פדים", "די־ג׳יי", "ביטים", "סמפלר", "אפקטים"],
     related: ["beats", "mixer", "ringtone"],
@@ -233,7 +237,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מעלים שיר או מזמזמים למיקרופון, והאתר מזהה תווים, קצב וסולם ומכין תווים, MIDI ו־MusicXML.",
     icon: FileMusic,
-    hue: 292,
+    hue: 101,
     category: "create",
     tags: ["תווים", "midi", "musicxml", "תמלול", "פסנתר"],
     badge: "הכלי הראשי",
@@ -248,7 +252,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "בוחרים את הקטע הכי טוב בשיר, מוסיפים כניסה ויציאה רכות ומורידים צלצול מוכן לטלפון.",
     icon: Smartphone,
-    hue: 2,
+    hue: 66,
     category: "create",
     tags: ["צלצול", "חיתוך", "טלפון", "fade"],
     quick: "צלצול לטלפון",
@@ -275,7 +279,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "ממירים כל קובץ שמע ל־MP3 או WAV, חותכים, משנים עוצמה — או מחברים כמה קבצים לאחד עם מעבר רך ביניהם.",
     icon: ArrowLeftRight,
-    hue: 238,
+    hue: 66,
     category: "create",
     tags: ["המרה", "mp3", "wav", "פורמט", "קצב דגימה"],
     quick: "המרה ל־MP3 / WAV",
@@ -289,7 +293,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מעלים סרטון ומקבלים את פס הקול כקובץ MP3 או WAV, או שולחים אותו ישר לתמלול, לצלצול, לתווים ולשאר הכלים.",
     icon: Clapperboard,
-    hue: 40,
+    hue: 66,
     category: "create",
     tags: ["וידאו", "mp4", "חילוץ שמע", "סרטון"],
     related: ["transcript", "ringtone", "convert"],
@@ -302,7 +306,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מפרידים את השירה מהליווי ומורידים גרסה אינסטרומנטלית — או להפך, רק את הקול.",
     icon: MicVocal,
-    hue: 52,
+    hue: 66,
     category: "create",
     tags: ["קריוקי", "ווקאל", "אינסטרומנטלי", "פלייבק"],
     quick: "קריוקי בלי שירה",
@@ -316,7 +320,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מערבבים ערוצים מקבצים ומקליטים עליהם מהמיקרופון, ערוץ אחרי ערוץ, עם מטרונום — עוצמה, פאן, השתקה וסולו, לולאה ומיקס אחד ל־WAV.",
     icon: Layers,
-    hue: 262,
+    hue: 28,
     category: "create",
     tags: ["מיקס", "לופ", "ערוצים", "פאן", "עוצמה"],
     quick: "ערוץ במיקסר",
@@ -330,7 +334,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "האתר מזהה את מילות השיר עם הזמן של כל מילה, מציג קריוקי שנדלק תוך כדי שירה, ומייצא LRC ו־SRT.",
     icon: Mic2,
-    hue: 340,
+    hue: 338,
     category: "create",
     tags: ["מילים", "קריוקי", "lrc", "כתוביות", "סנכרון"],
     quick: "מילים מסונכרנות",
@@ -344,7 +348,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "טקסט בעברית ובשפות נוספות מוקרא בקול של המכשיר, עם קצב וגובה לבחירה — וקובץ MP3 מהשרת לשמירה ולשיתוף.",
     icon: Speech,
-    hue: 138,
+    hue: 338,
     category: "create",
     tags: ["הקראה", "דיבור", "tts", "קול", "mp3"],
     related: ["transcript", "convert", "mixer"],
@@ -358,7 +362,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מאטים שיר בלי לשנות את הגובה, או משנים טון בלי לשנות את הקצב — מושלם ללמידת סולו.",
     icon: Snail,
-    hue: 198,
+    hue: 66,
     category: "practice",
     tags: ["תרגול", "מהירות", "טרנספוזיציה", "לולאה"],
     quick: "האטה לתרגול",
@@ -372,7 +376,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מטרונום מדויק עם הדגשות, חלוקות משנה, טאפ־טמפו ומשקלים — עובד גם כשהמסך כבוי.",
     icon: Timer,
-    hue: 68,
+    hue: 168,
     category: "practice",
     tags: ["קצב", "bpm", "תרגול", "מקצב"],
     related: ["rhythm", "beats", "tuner"],
@@ -385,7 +389,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מזהה את הצליל שמנגנים ומראה כמה סנטים הוא רחוק מהתו — לגיטרה, כינור, יוקללה ולקול.",
     icon: Gauge,
-    hue: 220,
+    hue: 168,
     category: "practice",
     tags: ["טיונר", "כיוון", "גיטרה", "כינור", "סנטים"],
     related: ["metronome", "chords", "ear"],
@@ -398,7 +402,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "פסנתר שמנגנים בעכבר, במגע או במקלדת המחשב, עם הדגשת סולמות והקלטה ל־MIDI.",
     icon: Piano,
-    hue: 306,
+    hue: 168,
     category: "practice",
     tags: ["פסנתר", "מקלדת", "סולמות", "midi"],
     related: ["theory", "notes", "ear"],
@@ -411,7 +415,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מהלכי אקורדים לפי אווירה וסולם עם ליווי, ומנגינה מקורית מעליהם — משמיעים, משנים עד שמתאים, ומורידים MIDI.",
     icon: Music4,
-    hue: 250,
+    hue: 28,
     category: "create",
     tags: ["אקורדים", "מהלך", "הרמוניה", "כתיבת שירים", "ארפג׳יו", "בס", "midi"],
     related: ["songbook", "theory", "beats"],
@@ -424,7 +428,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מעגל קווינטות אינטראקטיבי: בוחרים טוניקה ומודוס ורואים את הסולם על הפסנתר ועל צוואר הגיטרה, את האקורדים שלו — ושומעים הכול.",
     icon: Compass,
-    hue: 158,
+    hue: 168,
     category: "practice",
     tags: ["תאוריה", "סולמות", "מודוסים", "מעגל הקווינטות", "אקורדים", "הרמוניה"],
     related: ["piano", "ear", "songbook"],
@@ -437,7 +441,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "שני אקורדים, דקה אחת: סופרים כמה פעמים עברתם ביניהם נקי. השיא לכל זוג נשמר, וגרף מראה את ההתקדמות.",
     icon: Shuffle,
-    hue: 140,
+    hue: 168,
     category: "practice",
     tags: ["גיטרה", "אקורדים", "מעברים", "תרגול", "מתחילים", "one minute changes"],
     related: ["chords", "songbook", "tuner"],
@@ -450,7 +454,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מתרגלים תבניות קצב מול שעון האודיו, ומעברים בין שני אקורדים בגיטרה על זמן — עם ניקוד ושיאים.",
     icon: Drum,
-    hue: 122,
+    hue: 168,
     category: "practice",
     tags: ["קצב", "ריתמוס", "תרגול", "טיימינג", "תופים"],
     related: ["metronome", "beats", "ear"],
@@ -463,7 +467,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "תרגול שמיעה במשחק קצר: מרווחים, סוגי אקורדים ודרגות בסולם, עם רמות קושי, ניקוד ורצף הצלחות.",
     icon: Ear,
-    hue: 322,
+    hue: 168,
     category: "practice",
     tags: ["שמיעה", "מרווחים", "אקורדים", "סולפז׳", "תרגול"],
     related: ["theory", "piano", "rhythm"],
@@ -476,7 +480,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מאמן שירה מהמיקרופון: האתר משמיע תו, שרים אותו, ומחוג מראה אם הקול גבוה או נמוך ובכמה — תו בודד או סולם שלם, עם רמות דיוק וניקוד. הכול נשאר במכשיר.",
     icon: Mic,
-    hue: 0,
+    hue: 168,
     category: "practice",
     tags: ["שירה", "פיתוח קול", "התאמת גובה", "סולפז׳", "מיקרופון", "חזנות", "תרגול קול"],
     badge: "חדש",
@@ -490,7 +494,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "תרגול קריאת תווים: תו מופיע על החמשה במפתח סול או פה, ולוחצים על שמו — דו רה מי או C D E. עם קווי עזר, מדידת זמן, ניקוד ושיא רצף.",
     icon: ScrollText,
-    hue: 200,
+    hue: 168,
     category: "practice",
     tags: ["קריאת תווים", "חמשה", "מפתח סול", "מפתח פה", "תווים למתחילים", "סולפז׳", "תרגול"],
     badge: "חדש",
@@ -504,7 +508,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מילון אקורדים לגיטרה ולפסנתר: בוחרים תו וסוג ורואים איך מנגנים, אילו תווים בונים אותו ואיך הוא נשמע — עם מחשבון קאפו, ובכיוון ההפוך: לוחצים תווים ומגלים איזה אקורד הם.",
     icon: Library,
-    hue: 36,
+    hue: 168,
     category: "practice",
     tags: ["מילון אקורדים", "אקורדים לגיטרה", "אקורדים לפסנתר", "קאפו", "מה האקורד", "היפוך", "מתחילים"],
     badge: "חדש",
@@ -518,7 +522,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מחשבון למוזיקאים ולעורכי סאונד: טאפ־טמפו, אורכי תווים במילישניות לדיליי וריוורב, המרה בין תדר לתו, ומשך שיר לפי תיבות וטמפו.",
     icon: Calculator,
-    hue: 178,
+    hue: 28,
     category: "create",
     tags: ["bpm", "טאפ טמפו", "דיליי", "מילישניות", "תדר", "הרץ", "מחשבון", "הפקה"],
     badge: "חדש",
@@ -532,7 +536,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "כותבים או מדביקים מילים עם אקורדים, מזיזים לסולם נוח, גוללים אוטומטית בהופעה, מדפיסים ושומרים באזור האישי.",
     icon: BookOpen,
-    hue: 18,
+    hue: 28,
     category: "practice",
     tags: ["שירון", "מילים", "אקורדים", "הופעה", "הדפסה"],
     related: ["chords", "tuner", "theory"],
@@ -545,7 +549,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "תמלול הקלטות לטקסט עם חותמות זמן (TXT, SRT, VTT), ומילים לשיר עם זמן לכל מילה לקריוקי ו־LRC.",
     icon: Captions,
-    hue: 250,
+    hue: 338,
     category: "analyze",
     tags: ["תמלול", "טקסט", "כתוביות", "srt", "דיבור", "כתוביות לסרטון"],
     quick: "תמלול לטקסט",
@@ -559,7 +563,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מעלים שיר ומקבלים את האקורדים לאורך הזמן עם דיאגרמות אחיזה לגיטרה, טרנספוזיציה וקאפו — ודף אקורדים להורדה.",
     icon: Guitar,
-    hue: 85,
+    hue: 101,
     category: "analyze",
     tags: ["אקורדים", "גיטרה", "אחיזות", "קאפו", "טרנספוזיציה"],
     quick: "אקורדים לגיטרה",
@@ -573,7 +577,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "מקליטים כמה שניות ממה שמתנגן, או מעלים קובץ, ומקבלים את שם השיר, האמן וקישורים להאזנה.",
     icon: Disc3,
-    hue: 276,
+    hue: 101,
     category: "analyze",
     tags: ["זיהוי שיר", "שאזאם", "מה השיר", "אמן"],
     related: ["chords", "lyrics", "analyze"],
@@ -586,7 +590,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     description:
       "ניתוח מהיר של כל שיר: קצב, סולם, פרופיל הצלילים ועוצמה — בלי לחכות לניתוח התווים המלא.",
     icon: Activity,
-    hue: 180,
+    hue: 101,
     category: "analyze",
     tags: ["bpm", "סולם", "ניתוח", "די ג'יי"],
     quick: "קצב וסולם",
@@ -661,6 +665,29 @@ export const MENU_GROUPS: { id: string; label: string; tools: string[] }[] = [
   { id: "words", label: "דיבור ומילים", tools: ["transcript", "speechsong", "tts"] },
   { id: "practice", label: "תרגול ונגינה", tools: ["tuner", "metronome", "piano", "chordbook", "ear", "sing", "reading", "rhythm", "theory"] },
 ];
+
+/**
+ * The site's five strings, one per menu group, from the lowest-sounding (the
+ * song itself, written down) to the highest. `note` is what the string plays
+ * when it is plucked — an open tuning, so any of them together is a chord.
+ * `short` is the word written on its notehead.
+ */
+export type SiteString = { id: string; hue: number; short: string; label: string; note: string; midi: number };
+
+export const STRINGS: SiteString[] = [
+  { id: "notation", hue: 101, short: "תווים", label: "מהשיר לתווים", note: "D3", midi: 50 },
+  { id: "edit", hue: 66, short: "עריכה", label: "עריכת שמע", note: "A3", midi: 57 },
+  { id: "create", hue: 28, short: "יצירה", label: "יצירה והפקה", note: "D4", midi: 62 },
+  { id: "words", hue: 338, short: "מילים", label: "דיבור ומילים", note: "F♯4", midi: 66 },
+  { id: "practice", hue: 168, short: "תרגול", label: "תרגול ונגינה", note: "A4", midi: 69 },
+];
+
+/** The string a tool sits on; a hidden tool or a page that is no tool has none. */
+export function stringOf(id: string): SiteString | null {
+  const own = familyOf(id)?.parent ?? id;
+  const group = MENU_GROUPS.find((item) => item.tools.includes(own));
+  return group ? (STRINGS.find((item) => item.id === group.id) ?? null) : null;
+}
 
 /** The menu group a tool sits in (a tab: its family's), for the location shown above the page. */
 export function menuGroupLabel(id: string) {

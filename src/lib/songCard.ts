@@ -216,7 +216,7 @@ export function textDirection(text: string): TextDir {
 /** Width in pixels of `text` drawn in the CSS `font`. The page passes the canvas's measureText. */
 export type Measure = (text: string, font: string) => number;
 
-export const FONT_STACK = `"Rubik Variable", "Rubik", "Heebo", "Arial Hebrew", system-ui, sans-serif`;
+export const FONT_STACK = `"Noto Sans Hebrew Variable", "Heebo", "Arial Hebrew", system-ui, sans-serif`;
 
 export function cardFont(weight: number, size: number) {
   return `${weight} ${Math.round(size)}px ${FONT_STACK}`;

@@ -7,11 +7,19 @@ import { captureReferral } from "./lib/credits";
 import { CreditsProvider } from "./lib/creditsContext";
 import { startI18n } from "./lib/i18n";
 import { watchForNewBuild } from "./lib/staleBuild";
+import { startFaders } from "./lib/faders";
+import { startPulse } from "./lib/pulse";
 import { authCallbackPending, getSupabase } from "./lib/supabase";
+import { applyTuning } from "./lib/tuning";
 // The typeface ships with the site: no request to a font host, and it works offline.
-import "@fontsource-variable/rubik";
+import "@fontsource-variable/noto-sans-hebrew/standard.css";
 import "./styles/index.css";
 
+// How much moves and how large the text is, before anything is drawn; and the
+// ear that lets the page's strings sway with whatever a tool is playing.
+applyTuning();
+startPulse();
+startFaders();
 // Before the first render: a Yiddish or English visitor never sees Hebrew flash by.
 void startI18n();
 // A friend's private link (?ref=…) is kept, and taken out of the address.

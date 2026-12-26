@@ -68,7 +68,7 @@ function prepareInputs() {
 
 function pageSetup() {
   try {
-    localStorage.setItem("musictools.whatsnew.v2026-12c", "1");
+    localStorage.setItem("musictools.whatsnew.v2026-12d", "1");
     localStorage.setItem("musictools.theme.v1", "dark");
     localStorage.setItem("musictools.shared-site.v1", String(Date.now()));
     sessionStorage.setItem("musictools.sign-in-prompt.shown.v1", "1");
@@ -551,7 +551,7 @@ const TOOLS = {
     steps: [
       S("מקישים על המקשים — או לוחצים על התופים", key("Space"), key("F"), key("Space"), key("F"), key("D"), key("F"), wait(800)),
       S("מקליטים לולאה", click(/^הקלטה/), key("Space", 1), key("F"), key("Space"), key("F"), wait(600), click(/^עצ/), wait(800)),
-      S("ושומעים אותה חוזרת", click(/ניגון הלולאה/), wait(4500), click(/^עצ/)),
+      S("והיא חוזרת מעצמה", wait(4500), click(/^עצ/)),
     ],
   },
   pads: {

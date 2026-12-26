@@ -1,15 +1,16 @@
 /* ==========================================================================
-   Design tokens — "Console"
-   Every colour in the interface resolves through this layer. The two themes
-   are two value sets, and each tool tints the same components by setting one
-   number — its hue. Accents are computed in OKLCH, so a yellow tool and a
-   blue tool reach the eye at the same brightness instead of one glaring and
-   the other sinking into the page.
+   Design tokens — "Five strings"
+   The site is a string instrument. Its ground is bottle green; five strings
+   run across it, one per group of tools, each in its own flat poster colour,
+   and a tool wears the colour of the string it sits on. No gradients, no
+   glows, no glass: a colour is a hard-edged band with dark ink on it, and
+   what moves is the string.
 
-   The page is matte paper (warm light / near-black dark); instruments are
-   decks — near-black plates in both themes — where the tool's colour is an
-   LED. index.html stamps `data-theme` on <html> before the first paint, so
-   the dark block below is in place before anything is drawn.
+   A component never names a colour. It reads the family below, which is
+   derived from one number, `--accent-hue`: the string's exact paint
+   (`--string`), the paint of a button (`--paint` / `--on-paint`), and the
+   accent for lines and text. index.html stamps `data-theme` on <html> before
+   the first paint.
    ========================================================================== */
 
 /* Registered so a conic sweep can turn (the personal area still animates it). */
@@ -20,44 +21,62 @@
 }
 
 :root {
-  /* The brand's own hue (sapphire), used wherever no tool has set one. */
-  --accent-hue: 250;
-  --brand-hue: 250;
-  --brand-warm-hue: 55;
+  /* The brand wears the first string, butter, wherever no tool has set a hue. */
+  --accent-hue: 101;
+  --brand-hue: 101;
+  --brand-warm-hue: 28;
+
+  /* The five strings, exact. */
+  --s-notation: #f9e26b;
+  --s-edit: #f6a34a;
+  --s-create: #f26b5b;
+  --s-words: #e79bd3;
+  --s-practice: #9adfc4;
+
+  /* The two greens everything stands on, and the light that is written on them. */
+  --bottle: #0b3b36;
+  --deep: #062824;
+  --leaf: #eaf7e6;
 
   /* Which way "forward" runs: 1 on a right-to-left page, -1 left to right
      (ltr.css). Translations that slide something in from the start edge
      multiply by it. */
   --dir: 1;
 
-  /* ---- type ---- */
-  --font-sans: "Rubik Variable", "Rubik", "Heebo", "Segoe UI", system-ui, "Arial Hebrew", sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", "Rubik Variable", "Rubik", monospace;
+  /* ---- type: one family with a width axis. Text sits a little narrow,
+     display is the same letters squeezed and black. ---- */
+  --font-sans: "Noto Sans Hebrew Variable", "Noto Sans Hebrew", "Heebo", "Segoe UI", system-ui, "Arial Hebrew", sans-serif;
+  /* Figures: the family's digits are already one width, so readouts need no monospace. */
+  --font-mono: var(--font-sans);
+  /* What really is a fixed-width page: guitar tabs, code, addresses. */
+  --font-code: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --wide-text: 92%;
+  --wide-display: 62.5%;
 
-  --fs-display: clamp(36px, 2.2vw + 22px, 52px);
-  --fs-h1: clamp(26px, 1vw + 19px, 32px);
-  --fs-h2: 21px;
-  --fs-h3: 16.5px;
-  --fs-body: 15.5px;
-  --fs-ui: 14px;
-  --fs-small: 13px;
-  --fs-label: 11.5px;
-  --fs-read-xl: 56px;
-  --fs-read-lg: 30px;
-  --fs-read-md: 18px;
-  --fs-read-sm: 12.5px;
-  --lh-display: 1.06;
-  --lh-h1: 1.15;
-  --lh-h2: 1.25;
-  --lh-h3: 1.35;
+  --fs-display: clamp(58px, 9.4cqi, 168px);
+  --fs-h1: clamp(44px, 6.6cqi, 104px);
+  --fs-h2: 30px;
+  --fs-h3: calc(19px * var(--ts));
+  --fs-body: calc(16px * var(--ts));
+  --fs-ui: calc(14.5px * var(--ts));
+  --fs-small: calc(13.5px * var(--ts));
+  --fs-label: calc(12.5px * var(--ts));
+  --fs-read-xl: 84px;
+  --fs-read-lg: 40px;
+  --fs-read-md: 20px;
+  --fs-read-sm: 13px;
+  --lh-display: 0.86;
+  --lh-h1: 0.9;
+  --lh-h2: 1.05;
+  --lh-h3: 1.25;
   --lh-body: 1.6;
   --lh-ui: 1.4;
   --lh-small: 1.5;
   --lh-label: 1.3;
-  --track-display: -0.015em;
-  --track-h1: -0.01em;
+  --track-display: -0.02em;
+  --track-h1: -0.015em;
   --track-h2: -0.005em;
-  --track-label: 0.04em;
+  --track-label: 0;
 
   /* ---- space ---- */
   --s-1: 4px;
@@ -72,38 +91,39 @@
   --s-10: 64px;
 
   /* ---- widths ---- */
-  --gutter: clamp(16px, 3vw, 32px);
-  --tool-w: 1040px;
-  --content-w: 1200px;
-  --read-w: 66ch;
-  --margin-col: 56px;
+  --gutter: clamp(16px, 3.4vw, 48px);
+  --tool-w: 1120px;
+  --content-w: 1280px;
+  --read-w: 62ch;
+  --margin-col: 0px;
 
   /* ---- shell ---- */
-  --sidebar-w: 248px;
-  --rail-w: 64px;
-  --topbar-h: 56px;
-  --tabbar-h: 56px;
-  --tooltabs-h: 40px;
+  --sidebar-w: 280px;
+  --rail-w: 84px;
+  --topbar-h: 64px;
+  --tabbar-h: 64px;
+  --tooltabs-h: 48px;
 
   /* ---- radii ---- */
-  --r-1: 6px;   /* kbd, chips, LED bars, inner controls */
-  --r-2: 10px;  /* buttons, inputs, nav items */
-  --r-3: 14px;  /* panels, cards, dialogs */
-  --r-4: 18px;  /* decks, hero panel, sheets */
+  --r-1: 7px;   /* kbd, small inner controls */
+  --r-2: 12px;  /* inputs, rows */
+  --r-3: 18px;  /* panels, cards, dialogs */
+  --r-4: 28px;  /* decks, sheets */
   --r-pill: 999px;
 
   /* ---- motion ---- */
   --dur-1: 90ms;   /* press, LED */
-  --dur-2: 160ms;  /* hover, colour */
-  --dur-3: 240ms;  /* reveal, sheet, drawer, rail */
-  --dur-4: 360ms;  /* page enter */
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1); /* segmented thumb and tab underline only */
+  --dur-2: 170ms;  /* hover, colour */
+  --dur-3: 320ms;  /* reveal, sheet, drawer, rail */
+  --dur-4: 620ms;  /* page enter, bands */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  /* A string let go: past its rest, back, and still. */
+  --ease-spring: linear(0, 0.42 9%, 0.9 17%, 1.17 25%, 1.21 30%, 1.12 39%, 0.96 51%, 0.93 58%, 0.98 70%, 1.01 82%, 1);
 
   /* ---- layers ---- */
   --z-sticky: 10;
-  --z-sidebar: 20;
+  --z-sidebar: 34;
   --z-topbar: 30;
   --z-tabbar: 40;
   --z-assistant: 50;
@@ -114,87 +134,90 @@
   --z-tour: 100;
   --z-skip: 110;
 
-  /* ---- the deck: dark in both themes ---- */
-  --deck-bg: #0e0e11;
-  --deck-2: #16161a;
-  --deck-line: rgba(255, 255, 255, 0.10);
-  --deck-line-strong: rgba(255, 255, 255, 0.18);
-  --deck-text: #f2f1ee;
-  --deck-muted: #8d8c87;
+  /* ---- the deck: the deepest green in both themes ---- */
+  --deck-bg: #062824;
+  --deck-2: #0d3a34;
+  --deck-3: #154a43;
+  --deck-line: rgba(234, 247, 230, 0.13);
+  --deck-line-strong: rgba(234, 247, 230, 0.26);
+  --deck-text: #eaf7e6;
+  --deck-muted: #8fb5a6;
 
   /* Sheet music is printed on paper whatever the theme: the engraver draws
      in currentColor, so the staff keeps its own dark ink. */
-  --paper: #ffffff;
-  --paper-ink: #15161a;
+  --paper: #fbfdf6;
+  --paper-ink: #062824;
 
-  /* ---- light theme ---- */
-  --bg: #f6f5f2;
-  --bg-deep: #eeece8;
-  --surface: #ffffff;
-  --surface-2: #f1f0ec;
-  --surface-3: #e9e7e2;
-  --surface-sunken: rgba(21, 22, 26, 0.045);
-  --surface-hover: rgba(21, 22, 26, 0.05);
-  --text: #15161a;
-  --text-soft: #44464e;
-  --text-muted: #6f727b;
-  --ink: #15161a;
-  --on-ink: #f6f5f2;
-  --line: rgba(21, 22, 26, 0.10);
-  --line-strong: rgba(21, 22, 26, 0.20);
+  /* ---- light theme: the same poster by day ---- */
+  --bg: #e3efe6;
+  --bg-deep: #d3e4d9;
+  --surface: #f7fcf4;
+  --surface-2: #e9f3ea;
+  --surface-3: #d6e6db;
+  --surface-sunken: rgba(6, 40, 36, 0.065);
+  --surface-hover: rgba(6, 40, 36, 0.07);
+  --text: #062824;
+  --text-soft: #21483f;
+  --text-muted: #48695f;
+  --ink: #062824;
+  --on-ink: #eaf7e6;
+  --line: rgba(6, 40, 36, 0.13);
+  --line-strong: rgba(6, 40, 36, 0.30);
 
-  --success: oklch(0.55 0.14 150);
-  --success-soft: oklch(0.55 0.14 150 / 0.12);
-  --warning: oklch(0.62 0.14 70);
-  --warning-soft: oklch(0.62 0.14 70 / 0.14);
-  --danger: oklch(0.55 0.19 25);
-  --danger-soft: oklch(0.55 0.19 25 / 0.10);
-  --on-danger: #ffffff;
+  --success: oklch(0.47 0.12 150);
+  --success-soft: oklch(0.80 0.14 145 / 0.35);
+  --warning: oklch(0.50 0.11 70);
+  --warning-soft: oklch(0.86 0.15 90 / 0.45);
+  --danger: oklch(0.49 0.18 27);
+  --danger-soft: oklch(0.72 0.16 27 / 0.24);
+  --on-danger: #fffaf5;
 
-  --brand: oklch(0.52 0.17 250);
-  --brand-2: oklch(0.72 0.14 55);
-  --scrim: rgba(21, 22, 26, 0.48);
-  --sidebar-bg: var(--bg);
+  --brand: var(--bottle);
+  --brand-2: var(--s-create);
+  --scrim: rgba(6, 40, 36, 0.62);
+  --sidebar-bg: var(--deep);
 
-  --fader-cap: #fdfdfc;
+  --fader-cap: #062824;
 
-  --shadow-panel: 0 1px 0 var(--line-strong);
-  --shadow-raised: 0 1px 2px rgba(21, 22, 26, 0.06), 0 6px 16px -8px rgba(21, 22, 26, 0.14);
-  --shadow-overlay: 0 12px 40px -12px rgba(21, 22, 26, 0.30);
-  --shadow-key: inset 0 2px 3px rgba(0, 0, 0, 0.22);
-  --shadow-cap: 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --shadow-panel: 0 0 0 0 transparent;
+  --shadow-raised: 0 16px 36px -20px rgba(3, 22, 19, 0.55);
+  --shadow-overlay: 0 40px 90px -36px rgba(3, 22, 19, 0.75);
+  --shadow-key: inset 0 3px 0 rgba(0, 0, 0, 0.18);
+  --shadow-cap: 0 0 0 0 transparent;
 
   --hair: 1px solid var(--line);
   --hair-strong: 1px solid var(--line-strong);
 
   /* The piano roll and the waveform, re-derived from the palette. */
-  --roll-row-black: #ecebe6;
-  --roll-row-odd: #f4f3ef;
-  --roll-row-even: #fafaf8;
+  --roll-row-black: #d9e8de;
+  --roll-row-odd: #e6f1e8;
+  --roll-row-even: #eef7ee;
   --roll-grid-line: var(--line);
   --roll-bar-line: var(--line-strong);
   --roll-gutter: var(--surface-2);
-  --roll-key-black: #2a2b31;
-  --roll-key-white: #ffffff;
+  --roll-key-black: #062824;
+  --roll-key-white: #fbfdf6;
   --roll-label: var(--text-muted);
-  --roll-playhead: var(--danger);
+  --roll-playhead: #f26b5b;
   --wave-bg: var(--surface-sunken);
 
-  /* ---- compatibility aliases: keep until the last legacy rule is gone ---- */
+  /* ---- compatibility aliases for the tools' own sheets ---- */
   --surface-solid: var(--surface);
-  --shadow-accent: none;
+  --glass-blur: none;
+  --glass-edge: transparent;
+  --shadow-accent: 0 0 0 0 transparent;
   --inner-highlight: 0 0 0 0 transparent;
   --brand-1: var(--brand);
   --brand-2-legacy: var(--brand-2);
   --brand-3: var(--brand-2);
-  --brand-gradient: linear-gradient(135deg, var(--brand), var(--brand-2));
+  --brand-gradient: var(--brand);
   --radius-xs: var(--r-1);
   --radius-sm: var(--r-2);
   --radius: var(--r-3);
   --radius-lg: var(--r-4);
   --radius-xl: var(--r-4);
   --radius-pill: 999px;
-  --shadow-xs: none;
+  --shadow-xs: 0 0 0 0 transparent;
   --shadow-sm: var(--shadow-panel);
   --shadow-md: var(--shadow-raised);
   --shadow-lg: var(--shadow-overlay);
@@ -202,6 +225,7 @@
   --mint: var(--success);
 
   font-family: var(--font-sans);
+  font-stretch: var(--wide-text);
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -212,176 +236,210 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #111216;
-  --bg-deep: #0c0d10;
-  --surface: #17191e;
-  --surface-2: #1d2026;
-  --surface-3: #242830;
-  --surface-sunken: rgba(255, 255, 255, 0.04);
-  --surface-hover: rgba(255, 255, 255, 0.05);
-  --text: #eeeef1;
-  --text-soft: #b6b8c0;
-  --text-muted: #858891;
-  --ink: #eeeef1;
-  --on-ink: #111216;
-  --line: rgba(238, 238, 241, 0.09);
-  --line-strong: rgba(238, 238, 241, 0.17);
+  --bg: #0b3b36;
+  --bg-deep: #083029;
+  --surface: #12473f;
+  --surface-2: #17524a;
+  --surface-3: #1f6057;
+  --surface-sunken: rgba(2, 20, 18, 0.32);
+  --surface-hover: rgba(234, 247, 230, 0.09);
+  --text: #eaf7e6;
+  --text-soft: #cbe3d6;
+  --text-muted: #a3c6b8;
+  --ink: #eaf7e6;
+  --on-ink: #062824;
+  --line: rgba(234, 247, 230, 0.13);
+  --line-strong: rgba(234, 247, 230, 0.30);
 
-  --success: oklch(0.76 0.14 150);
-  --success-soft: oklch(0.76 0.14 150 / 0.14);
-  --warning: oklch(0.82 0.13 80);
-  --warning-soft: oklch(0.82 0.13 80 / 0.14);
-  --danger: oklch(0.72 0.17 25);
-  --danger-soft: oklch(0.72 0.17 25 / 0.14);
-  --on-danger: #111216;
+  --success: oklch(0.86 0.17 140);
+  --success-soft: oklch(0.86 0.17 140 / 0.16);
+  --warning: oklch(0.88 0.14 92);
+  --warning-soft: oklch(0.88 0.14 92 / 0.16);
+  --danger: oklch(0.79 0.13 27);
+  --danger-soft: oklch(0.68 0.17 27 / 0.24);
+  --on-danger: #2b0805;
 
-  --brand: oklch(0.78 0.13 250);
-  --brand-2: oklch(0.84 0.14 60);
-  --scrim: rgba(0, 0, 0, 0.6);
+  --brand: var(--s-notation);
+  --scrim: rgba(2, 20, 18, 0.72);
+  --fader-cap: #eaf7e6;
 
-  --deck-bg: #08080a;
-  --deck-2: #0f0f12;
-
-  --fader-cap: #30333b;
-
-  --shadow-panel: 0 1px 0 rgba(0, 0, 0, 0.6);
-  --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.35), 0 10px 24px -10px rgba(0, 0, 0, 0.5);
-  --shadow-overlay: 0 20px 60px -16px rgba(0, 0, 0, 0.7);
-  --shadow-key: inset 0 2px 4px rgba(0, 0, 0, 0.6);
-  --shadow-cap: 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-
-  --roll-row-black: #15171b;
-  --roll-row-odd: #1a1c21;
-  --roll-row-even: #1e2026;
-  --roll-key-black: #0c0d10;
-  --roll-key-white: #e4e4e8;
+  --roll-row-black: #0e3f38;
+  --roll-row-odd: #124840;
+  --roll-row-even: #165047;
+  --roll-key-black: #062824;
+  --roll-key-white: #eaf7e6;
 
   color-scheme: dark;
 }
 
 /* The phone's top bar is a little shorter. */
 @media (max-width: 719.98px) {
-  :root { --topbar-h: 52px; }
+  :root { --topbar-h: 56px; --fs-h2: 27px; }
 }
 
-/* The accent family. A custom property resolves var() where it is declared,
-   so anything that sets its own hue — a tool page, a card, a row in a chart,
-   any element given `--accent-hue` inline — re-derives the whole family from
-   it, and nothing sits half in one colour and half in another. The accent
-   lock in shell.css must mirror this selector list. */
+/* ---- the string an element sits on ----
+   A custom property resolves var() where it is declared, so anything that
+   sets its own hue — a tool page, a card, a row in a chart, any element given
+   `--accent-hue` inline — re-derives the whole family from it. The hue alone
+   gives a colour of the right weight; the five known hues give the exact
+   poster paint. */
 :root,
 .tool-page,
 .tool-card,
 .admin-page,
 .me-tile,
 .deck,
-[style*="--accent-hue"] {
-  --accent: oklch(0.54 0.15 var(--accent-hue));
-  --accent-strong: oklch(0.46 0.15 var(--accent-hue));
-  --accent-soft: oklch(0.95 0.03 var(--accent-hue));
-  --accent-tint: oklch(0.54 0.15 var(--accent-hue) / 0.09);
-  --accent-ring: oklch(0.54 0.15 var(--accent-hue) / 0.38);
-  --accent-text: oklch(0.43 0.13 var(--accent-hue));
-  --accent-line: oklch(0.54 0.15 var(--accent-hue) / 0.42);
-  --on-accent: #ffffff;
-  /* Was a gradient; now the flat fill (compatibility). */
-  --accent-grad: var(--accent);
+[style*="--accent-hue"] { --string: oklch(0.82 0.13 var(--accent-hue)); }
 
-  /* The LED family: the same in both themes, used inside decks and for the
-     3×14 bars that mark a tool in the navigation. */
-  --led: oklch(0.82 0.14 var(--accent-hue));
-  --led-dim: oklch(0.82 0.14 var(--accent-hue) / 0.30);
-  --led-glow: 0 0 10px oklch(0.82 0.14 var(--accent-hue) / 0.55);
-  --led-text: oklch(0.88 0.10 var(--accent-hue));
+:root:not([style*="--accent-hue"]),
+[style*="--brand-hue"],
+[style*="--accent-hue: 101"], [style*="--accent-hue:101"], [data-string="notation"] { --string: var(--s-notation); }
+[style*="--accent-hue: 66"], [style*="--accent-hue:66"], [data-string="edit"] { --string: var(--s-edit); }
+[style*="--accent-hue: 28"], [style*="--accent-hue:28"], [data-string="create"] { --string: var(--s-create); }
+[style*="--accent-hue: 338"], [style*="--accent-hue:338"], [data-string="words"] { --string: var(--s-words); }
+[style*="--accent-hue: 168"], [style*="--accent-hue:168"], [data-string="practice"] { --string: var(--s-practice); }
 
-  --roll-note-top: oklch(0.66 0.14 var(--accent-hue));
-  --roll-note-bottom: oklch(0.56 0.14 var(--accent-hue));
-  --roll-note-edge: oklch(0.80 0.10 var(--accent-hue));
-  --wave-body: oklch(0.60 0.12 var(--accent-hue));
-  --wave-selected: oklch(0.54 0.15 var(--accent-hue));
+/* The visitor's own colour, for the brand and — locked — for every tool. */
+:root[data-accent-lock],
+:root[data-accent-lock] [style*="--accent-hue"],
+:root[data-accent-lock] [data-string] {
+  --accent-hue: var(--user-hue) !important;
+  --string: oklch(0.82 0.13 var(--user-hue));
 }
 
+/* By day the accent is the green itself — a pastel would not read as a line
+   or a letter on a pale ground — and the string's paint fills shapes. */
+:root,
+.tool-page,
+.tool-card,
+.admin-page,
+.me-tile,
+.deck,
+[data-string],
+[style*="--accent-hue"] {
+  --paint: var(--string);
+  --on-paint: #062824;
+
+  --accent: #0f5c50;
+  --accent-strong: #0b3b36;
+  --accent-soft: color-mix(in oklab, var(--string) 58%, #f7fcf4);
+  --accent-tint: color-mix(in oklab, var(--string) 26%, transparent);
+  --accent-ring: rgba(15, 92, 80, 0.45);
+  --accent-text: #0b4a41;
+  --accent-line: color-mix(in oklab, var(--string) 55%, #0b3b36);
+  --on-accent: #eaf7e6;
+  --accent-grad: var(--accent);
+
+  /* The LED family: the same in both themes, used inside decks. Lit is the
+     string's paint; "glow" is a flat halo, not light. */
+  --led: var(--string);
+  --led-dim: color-mix(in oklab, var(--string) 32%, transparent);
+  --led-glow: 0 0 0 3px color-mix(in oklab, var(--string) 28%, transparent);
+  --led-text: color-mix(in oklab, var(--string) 88%, #ffffff);
+
+  --roll-note-top: var(--string);
+  --roll-note-bottom: var(--string);
+  --roll-note-edge: color-mix(in oklab, var(--string) 45%, #062824);
+  --wave-body: color-mix(in oklab, var(--string) 58%, #0b3b36);
+  --wave-selected: #0b3b36;
+}
+
+/* By night the string is bright enough to be the accent itself. */
 :root[data-theme="dark"],
 :root[data-theme="dark"] .tool-page,
 :root[data-theme="dark"] .tool-card,
 :root[data-theme="dark"] .admin-page,
 :root[data-theme="dark"] .me-tile,
 :root[data-theme="dark"] .deck,
+:root[data-theme="dark"] [data-string],
 :root[data-theme="dark"] [style*="--accent-hue"] {
-  --accent: oklch(0.78 0.12 var(--accent-hue));
-  --accent-strong: oklch(0.84 0.11 var(--accent-hue));
-  --accent-soft: oklch(0.30 0.05 var(--accent-hue));
-  --accent-tint: oklch(0.78 0.12 var(--accent-hue) / 0.10);
-  --accent-ring: oklch(0.78 0.12 var(--accent-hue) / 0.45);
-  --accent-text: oklch(0.84 0.10 var(--accent-hue));
-  --accent-line: oklch(0.78 0.12 var(--accent-hue) / 0.42);
-  --on-accent: oklch(0.17 0.03 var(--accent-hue));
+  --accent: var(--string);
+  --accent-strong: color-mix(in oklab, var(--string) 80%, #ffffff);
+  --accent-soft: color-mix(in oklab, var(--string) 24%, #12473f);
+  --accent-tint: color-mix(in oklab, var(--string) 14%, transparent);
+  --accent-ring: color-mix(in oklab, var(--string) 55%, transparent);
+  --accent-text: color-mix(in oklab, var(--string) 88%, #ffffff);
+  --accent-line: color-mix(in oklab, var(--string) 55%, transparent);
+  --on-accent: #062824;
 
-  --roll-note-top: oklch(0.80 0.14 var(--accent-hue));
-  --roll-note-bottom: oklch(0.68 0.14 var(--accent-hue));
-  --roll-note-edge: oklch(0.90 0.08 var(--accent-hue));
-  --wave-body: oklch(0.72 0.12 var(--accent-hue));
-  --wave-selected: oklch(0.82 0.12 var(--accent-hue));
+  --roll-note-edge: color-mix(in oklab, var(--string) 60%, #ffffff);
+  --wave-body: color-mix(in oklab, var(--string) 62%, #12473f);
+  --wave-selected: var(--string);
 }
 
 /* A deck is a dark plate in both themes and redefines the tokens its
    children read, so a button, a field or a chip set on it needs no rules of
-   its own: the surfaces go dark, the ink goes light and the accent becomes
-   the LED. The selectors carry `:root` (and `:root[data-theme]`) so they
+   its own. The selectors carry `:root` (and `:root[data-theme]`) so they
    outrank both derivation blocks above, including on an element inside the
    deck that sets its own hue. The legacy instrument classes are listed
    until every tool renders <Deck>. `.beat-steps` (a row of the drum grid)
    only takes the tokens; the plate is drawn on the grid around it. */
-:root :is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle),
-:root :is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle) [style*="--accent-hue"],
-:root[data-theme] :is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle),
-:root[data-theme] :is(.deck, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle) [style*="--accent-hue"] {
+:root :is(.deck, .on-deep, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle),
+:root :is(.deck, .on-deep, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle) [style*="--accent-hue"],
+:root[data-theme] :is(.deck, .on-deep, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle),
+:root[data-theme] :is(.deck, .on-deep, .metronome-stage, .tuner-stage, .ear-stage, .piano-stage, .pad-grid, .beat-deck, .prog-deck, .beat-grid-wrap, .beat-steps, .drumkit-stage, .theory-circle) :is([data-string], [style*="--accent-hue"]) {
   --bg: var(--deck-bg);
   --surface: var(--deck-2);
   --surface-2: var(--deck-2);
-  --surface-3: #1f1f24;
-  --surface-sunken: rgba(255, 255, 255, 0.06);
-  --surface-hover: rgba(255, 255, 255, 0.06);
+  --surface-3: var(--deck-3);
+  --surface-sunken: rgba(234, 247, 230, 0.08);
+  --surface-hover: rgba(234, 247, 230, 0.09);
   --surface-solid: var(--deck-2);
   --text: var(--deck-text);
-  --text-soft: var(--deck-text);
+  --text-soft: #cbe3d6;
   --text-muted: var(--deck-muted);
   --ink: var(--deck-text);
   --on-ink: var(--deck-bg);
   --line: var(--deck-line);
   --line-strong: var(--deck-line-strong);
 
-  --accent: var(--led);
+  --accent: var(--string);
   --accent-strong: var(--led-text);
   --accent-text: var(--led-text);
-  --accent-soft: oklch(0.82 0.14 var(--accent-hue) / 0.16);
-  --accent-tint: var(--led-dim);
-  --accent-ring: oklch(0.82 0.14 var(--accent-hue) / 0.5);
-  --accent-line: oklch(0.82 0.14 var(--accent-hue) / 0.42);
+  --accent-soft: color-mix(in oklab, var(--string) 24%, var(--deck-2));
+  --accent-tint: color-mix(in oklab, var(--string) 16%, transparent);
+  --accent-ring: color-mix(in oklab, var(--string) 55%, transparent);
+  --accent-line: color-mix(in oklab, var(--string) 50%, transparent);
   --accent-grad: var(--accent);
-  --on-accent: #0b0b0e;
+  --on-accent: #062824;
 
   /* The status colours at their night values, so they read on the plate. */
-  --success: oklch(0.76 0.14 150);
-  --success-soft: oklch(0.76 0.14 150 / 0.16);
-  --warning: oklch(0.82 0.13 80);
-  --warning-soft: oklch(0.82 0.13 80 / 0.16);
-  --danger: oklch(0.72 0.17 25);
-  --danger-soft: oklch(0.72 0.17 25 / 0.16);
-  --on-danger: #0b0b0e;
+  --success: oklch(0.86 0.17 140);
+  --success-soft: oklch(0.86 0.17 140 / 0.18);
+  --warning: oklch(0.88 0.14 92);
+  --warning-soft: oklch(0.88 0.14 92 / 0.18);
+  --danger: oklch(0.79 0.13 27);
+  --danger-soft: oklch(0.68 0.17 27 / 0.26);
+  --on-danger: #2b0805;
 
-  --fader-cap: #34363d;
-  --shadow-key: inset 0 2px 4px rgba(0, 0, 0, 0.6);
-  --shadow-cap: 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --shadow-panel: none;
-  --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --fader-cap: #eaf7e6;
   --wave-bg: var(--surface-sunken);
+  --wave-body: color-mix(in oklab, var(--string) 60%, var(--deck-2));
+  --wave-selected: var(--string);
 }
+
+/* ---- how much the site moves ----
+   The visitor's own setting (lib/tuning.ts), beside the system's. "Calm"
+   keeps colour and state changes and drops everything that travels. */
+:root[data-motion="calm"] {
+  --dur-2: 90ms;
+  --dur-3: 1ms;
+  --dur-4: 1ms;
+}
+:root[data-motion="storm"] {
+  --dur-3: 420ms;
+  --dur-4: 860ms;
+}
+
+/* ---- text size, from the same setting ---- */
+:root { --ts: 1; }
+:root[data-text="large"] { --ts: 1.18; }
 
 /* Reduced motion: every duration collapses (base.css also overrides any
    literal timing that does not go through these tokens). */
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root,
+  :root[data-motion] {
     --dur-1: 1ms;
     --dur-2: 1ms;
     --dur-3: 1ms;

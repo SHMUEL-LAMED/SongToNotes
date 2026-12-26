@@ -153,3 +153,8 @@ export function exportName(work: SavedWork, fileName: string | null) {
   const extension = fileName?.includes(".") ? fileName.slice(fileName.lastIndexOf(".")) : "";
   return `${KIND_LABELS[work.kind]}/${work.title}${extension}`;
 }
+
+/** "פריט אחד", "4 פריטים": a count of saved works, in words that agree with it. */
+export function itemCount(count: number) {
+  return count === 1 ? "פריט אחד" : `${count} פריטים`;
+}

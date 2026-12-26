@@ -1,5 +1,5 @@
 import { uploadToDrive } from "../lib/driveUpload";
-import { BellRing, Download, Layers, Loader2, Music2, SlidersHorizontal, Square, Trash2 } from "lucide-react";
+import { BellRing, Download, Headphones, Layers, Loader2, Mic, Music2, Repeat, SlidersHorizontal, Square, Trash2, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { AudioPicker, useAudioFile } from "../components/AudioPicker";
 import { ShareButton } from "../components/ShareButton";
@@ -42,7 +42,12 @@ import { Fader } from "../ui";
 const SETTINGS_KEY = "musictools.speechsong.v1";
 /** Long enough to swallow a dragged slider, short enough to feel instant on a tap. */
 const RENDER_DELAY_MS = 250;
-const MODE_EMOJI: Record<SpeechSongMode, string> = { song: "🎤", rap: "🎧", hook: "🔁" };
+const MODE_ICONS: Record<SpeechSongMode, LucideIcon> = { song: Mic, rap: Headphones, hook: Repeat };
+
+function ModeIcon({ id }: { id: SpeechSongMode }) {
+  const Icon = MODE_ICONS[id];
+  return <Icon size={24} />;
+}
 
 type AllSettings = Record<SpeechSongMode, SpeechSongSettings>;
 type Saved = { mode: SpeechSongMode; settings: AllSettings };
@@ -368,8 +373,8 @@ export function SpeechSongTool() {
             className={`speechsong-mode${mode === item.id ? " active" : ""}`}
             onClick={() => setMode(item.id)}
           >
-            <span className="speechsong-mode-emoji" aria-hidden="true">
-              {MODE_EMOJI[item.id]}
+            <span className="speechsong-mode-icon" aria-hidden="true">
+              <ModeIcon id={item.id} />
             </span>
             <strong>{item.label}</strong>
             <small>{item.blurb}</small>
@@ -514,8 +519,8 @@ export function SpeechSongTool() {
         <>
           <div className="workspace-card speechsong-result">
             <div className="speechsong-result-head">
-              <span className="speechsong-result-emoji" aria-hidden="true">
-                {MODE_EMOJI[mode]}
+              <span className="speechsong-result-icon" aria-hidden="true">
+                <ModeIcon id={mode} />
               </span>
               <div>
                 <h3>{mode === "song" ? "הדיבור, מושר" : mode === "rap" ? "הדיבור, כראפ" : "הפזמון"}</h3>

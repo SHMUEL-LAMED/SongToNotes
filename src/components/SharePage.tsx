@@ -5,7 +5,8 @@ import { renderMarkdown } from "../lib/markdown";
 import { fetchShare, type SharedWork } from "../lib/share";
 import { segmentsToText } from "../lib/transcript";
 import { normalizeSegments } from "../lib/transcript";
-import { findTool } from "../lib/tools";
+import { findTool, stringOf } from "../lib/tools";
+import { Strings } from "./Strings";
 import { KIND_LABELS, KIND_TOOL, describeWork, isWorkKind } from "../lib/works";
 
 type Props = { token: string; onHome: () => void };
@@ -38,6 +39,7 @@ export function SharePage({ token, onHome }: Props) {
   const kind = work && isWorkKind(work.kind) ? work.kind : null;
   const tool = kind ? findTool(KIND_TOOL[kind]) : null;
   const Icon = tool?.icon ?? Music2;
+  const string = tool ? stringOf(tool.id) : null;
   const text = work
     ? kind === "transcript"
       ? segmentsToText(normalizeSegments(work.payload.segments))
@@ -53,12 +55,11 @@ export function SharePage({ token, onHome }: Props) {
     : null;
 
   return (
-    <section className="tool-body share-page">
+    <section className="share-page" data-string={string?.id ?? "notation"}>
       {error && (
-        <div className="workspace-card">
-          <div className="error-message" role="alert">
-            {error}
-          </div>
+        <div className="share-poster is-gone">
+          <Strings className="share-strings" ink playable />
+          <h1 role="alert">{error}</h1>
           <button type="button" className="primary-button compact" onClick={onHome}>
             <Sparkles size={16} /> לכלי המוזיקה
           </button>
@@ -73,47 +74,51 @@ export function SharePage({ token, onHome }: Props) {
         </div>
       )}
       {work && (
-        <div className="workspace-card public-music-card">
-          <div className="tool-intro">
-            <span className="tool-intro-icon" style={tool ? ({ "--accent-hue": tool.hue } as React.CSSProperties) : undefined}>
-              <Icon size={26} />
-            </span>
-            <div>
-              <span className="eyebrow-small">
-                <Link2 size={14} /> שותף מ{tool ? `כלי ${tool.title}` : "כלי מוזיקה"}
+        <>
+          <div className="share-poster">
+            <Strings className="share-strings" ink playable />
+            <div className="share-title">
+              <span className="tool-intro-icon">
+                <Icon size={34} />
               </span>
-              <h1 dir="auto">{work.title}</h1>
-              <p>
-                {kind ? KIND_LABELS[kind] : ""}
-                {kind ? ` · ${describeWork({ id: "", kind, title: work.title, sourceName: null, summary: work.summary, payload: work.payload, fileName: work.fileName, deviceId: null, filePath: null, createdAt: work.createdAt, updatedAt: work.createdAt, origin: "works", rowId: null, localOnly: false })}` : ""}
-              </p>
-            </div>
-          </div>
-
-          {work.fileUrl && (
-            <>
-              <audio controls src={work.fileUrl} className="convert-preview" aria-label="נגן" />
-              <div className="download-buttons">
-                <a className="share-download" href={work.fileUrl} download={kind === "ringtone" ? "ringtone.wav" : work.fileName ?? undefined}>
-                  <Download size={17} /> הורד {work.fileName ? `(${work.fileName})` : ""}
-                </a>
+              <div>
+                <span className="eyebrow-small">
+                  <Link2 size={14} /> שותף מ{tool ? `כלי ${tool.title}` : "כלי מוזיקה"}
+                </span>
+                <h1 dir="auto">{work.title}</h1>
+                <p>
+                  {kind ? KIND_LABELS[kind] : ""}
+                  {kind ? ` · ${describeWork({ id: "", kind, title: work.title, sourceName: null, summary: work.summary, payload: work.payload, fileName: work.fileName, deviceId: null, filePath: null, createdAt: work.createdAt, updatedAt: work.createdAt, origin: "works", rowId: null, localOnly: false })}` : ""}
+                </p>
               </div>
-            </>
-          )}
-          {text && (
-            <div className="share-text" dir="auto">
-              {kind === "song" ? renderMarkdown(text) : text.split("\n").map((line, index) => <p key={index}>{line}</p>)}
             </div>
-          )}
-          {!work.fileUrl && !text && <p className="table-footnote">העבודה הזאת נשמרה בלי קובץ. אפשר לפתוח אותה באתר ולהפיק מחדש.</p>}
+            {work.fileUrl && (
+              <div className="share-player">
+                <audio controls src={work.fileUrl} className="convert-preview" aria-label="נגן" />
+                <div className="download-buttons">
+                  <a className="share-download" href={work.fileUrl} download={kind === "ringtone" ? "ringtone.wav" : work.fileName ?? undefined}>
+                    <Download size={17} /> הורד {work.fileName ? `(${work.fileName})` : ""}
+                  </a>
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="share-rest">
+            {text && (
+              <div className="share-text" dir="auto">
+                {kind === "song" ? renderMarkdown(text) : text.split("\n").map((line, index) => <p key={index}>{line}</p>)}
+              </div>
+            )}
+            {!work.fileUrl && !text && <p className="table-footnote">העבודה הזאת נשמרה בלי קובץ. אפשר לפתוח אותה באתר ולהפיק מחדש.</p>}
 
-          <p className="table-footnote share-meta">
-            <Eye size={13} /> {work.views} צפיות · נוצר ב־{new Date(work.createdAt).toLocaleDateString("he-IL")}
-          </p>
-          <button type="button" className="primary-button compact" onClick={onHome}>
-            <Sparkles size={16} /> צור צלצול או יצירה משלך
-          </button>
-        </div>
+            <p className="table-footnote share-meta">
+              <Eye size={13} /> {work.views} צפיות · נוצר ב־{new Date(work.createdAt).toLocaleDateString("he-IL")}
+            </p>
+            <button type="button" className="primary-button compact" onClick={onHome}>
+              <Sparkles size={16} /> צור צלצול או יצירה משלך
+            </button>
+          </div>
+        </>
       )}
     </section>
   );

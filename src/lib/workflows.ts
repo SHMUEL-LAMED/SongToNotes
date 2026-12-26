@@ -16,7 +16,7 @@ export const WORKFLOWS: Workflow[] = [
     id: "learn-guitar",
     title: "ללמוד שיר בגיטרה",
     description: "מוציאים מהשיר את האקורדים, ושומרים דף מסודר בשירון עם גלילה אוטומטית.",
-    hue: 85,
+    hue: 101,
     steps: [
       { tool: "identify", label: "מה השיר?" },
       { tool: "chords", label: "האקורדים" },
@@ -27,7 +27,7 @@ export const WORKFLOWS: Workflow[] = [
     id: "karaoke",
     title: "ערב קריוקי",
     description: "מסירים את השירה מהשיר, ומקבלים מילים שנדלקות מילה אחר מילה בזמן שהמוזיקה מתנגנת.",
-    hue: 340,
+    hue: 338,
     steps: [
       { tool: "vocals", label: "בלי שירה" },
       { tool: "lyrics", label: "מילים מסונכרנות" },
@@ -37,7 +37,7 @@ export const WORKFLOWS: Workflow[] = [
     id: "solo",
     title: "לפצח סולו",
     description: "מאטים את הקטע בלי לשנות גובה, הופכים אותו לתווים ומנגנים אותו בעצמכם על הפסנתר.",
-    hue: 198,
+    hue: 66,
     steps: [
       { tool: "speed", label: "האטה" },
       { tool: "notes", label: "תווים" },
@@ -59,7 +59,7 @@ export const WORKFLOWS: Workflow[] = [
     id: "video-ringtone",
     title: "צלצול מסרטון",
     description: "מוציאים את הצליל מסרטון, חותכים את הרגע הכי טוב, ומורידים צלצול לטלפון.",
-    hue: 2,
+    hue: 66,
     steps: [
       { tool: "video", label: "הצליל מהסרטון" },
       { tool: "ringtone", label: "חיתוך לצלצול" },
@@ -69,7 +69,7 @@ export const WORKFLOWS: Workflow[] = [
     id: "musician",
     title: "אימון יומי למוזיקאים",
     description: "עשר דקות ביום: כיוון הכלי, שמיעה, קצב, ותאוריה שנשארת בראש.",
-    hue: 322,
+    hue: 168,
     steps: [
       { tool: "tuner", label: "כיוון" },
       { tool: "ear", label: "שמיעה" },

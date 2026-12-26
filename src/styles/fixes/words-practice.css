@@ -13,7 +13,7 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--r-pill);
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--ts));
   font-weight: 600;
   line-height: 1.2;
 }

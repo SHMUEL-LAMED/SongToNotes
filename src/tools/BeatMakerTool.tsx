@@ -1,9 +1,11 @@
 import { uploadToDrive } from "../lib/driveUpload";
 import {
   ArrowLeftRight,
+  CircleDot,
   Dices,
   Download,
   Eraser,
+  Grid3x3,
   Redo2,
   Undo2,
   Layers,
@@ -36,6 +38,7 @@ import {
   type Pattern,
   type VoiceId,
 } from "../lib/drums";
+import { BeatWheel } from "../components/BeatWheel";
 import { MidiButton } from "../components/MidiButton";
 import { downloadFile } from "../lib/export";
 import { useMidiInput } from "../lib/midiInput";
@@ -46,6 +49,15 @@ import { Fader } from "../ui";
 
 const STATE_KEY = "musictools.beats.v1";
 const SAVED_KEY = "musictools.beats.saved.v1";
+const VIEW_KEY = "musictools.beats.view.v1";
+
+function readView(): "grid" | "wheel" {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "wheel" ? "wheel" : "grid";
+  } catch {
+    return "grid";
+  }
+}
 
 type Stored = { pattern: Pattern; bpm: number; swing: number; volume: number; mix: Mix };
 /** A named beat keeps its mix too, so it sounds the way it did when it was saved. */
@@ -138,6 +150,7 @@ export function BeatMakerTool() {
   const [mix, setMix] = useState<Mix>(initial.mix);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(-1);
+  const [view, setView] = useState(readView);
   const [bars, setBars] = useState(4);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -239,6 +252,15 @@ export function BeatMakerTool() {
       row[step] = ((row[step] + 1) % 3) as Cell;
       return { ...previous, [voice]: row };
     });
+  };
+
+  const chooseView = (kind: "grid" | "wheel") => {
+    setView(kind);
+    try {
+      localStorage.setItem(VIEW_KEY, kind);
+    } catch {
+      // The choice holds until the page closes.
+    }
   };
 
   const setVoiceMix = (voice: VoiceId, change: Partial<Mix[VoiceId]>) => {
@@ -434,6 +456,31 @@ export function BeatMakerTool() {
         </div>
       </div>
 
+      <div className="beat-view">
+        <div className="segmented-control" role="group" aria-label="איך רואים את הביט">
+          {(["grid", "wheel"] as const).map((kind) => (
+            <button key={kind} type="button" className={view === kind ? "active" : ""} aria-pressed={view === kind} onClick={() => chooseView(kind)}>
+              {kind === "grid" ? <Grid3x3 size={16} /> : <CircleDot size={16} />}
+              {kind === "grid" ? "רשת" : "גלגל"}
+            </button>
+          ))}
+        </div>
+        {view === "wheel" && <p>כל טבעת היא תוף, ומחוג אחד עובר על כולן פעם בתיבה.</p>}
+      </div>
+
+      {view === "wheel" ? (
+        <BeatWheel
+          voices={VOICES}
+          cells={pattern}
+          muted={(voice) => mix[voice as VoiceId].muted}
+          current={current}
+          stepSeconds={60 / bpm / 4}
+          playing={playing}
+          bpm={bpm}
+          onCycle={(voice, step) => cycle(voice as VoiceId, step)}
+          onToggle={toggle}
+        />
+      ) : (
       <div className="beat-grid-wrap">
         <div className="beat-grid" dir="ltr" role="group" aria-label="רשת הצעדים">
           <div className="beat-row beat-ruler" aria-hidden="true">
@@ -495,6 +542,7 @@ export function BeatMakerTool() {
           })}
         </div>
       </div>
+      )}
       <p className="table-footnote">
         {hits} מכות ברשת · תיבה אחת של 4/4 בשש־עשריות · הביט נשמר במכשיר ומחכה לך בפעם הבאה.
       </p>

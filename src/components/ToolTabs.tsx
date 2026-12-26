@@ -30,6 +30,7 @@ export function ToolTabs({ current }: { current: string }) {
     // Fonts arriving and the window changing width both move the tabs.
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(nav);
+    for (const tab of nav.querySelectorAll(".tool-tab")) observer?.observe(tab);
     return () => observer?.disconnect();
   }, [current]);
 

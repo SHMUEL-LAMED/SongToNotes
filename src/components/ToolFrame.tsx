@@ -1,13 +1,15 @@
-import { Check, Cloud, Link2, LockKeyhole, Share2, Star } from "lucide-react";
+import { Check, Cloud, Link2, LockKeyhole, Maximize, Minimize, Share2, Star } from "lucide-react";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { MastheadWave } from "./Decor";
 import { createPortal } from "react-dom";
 import { useFavorites } from "../lib/prefs";
+import { useStage } from "../lib/stage";
 import { canShareNatively, shareNatively } from "../lib/siteShare";
 import { CATEGORY_LABELS, findAnyTool, menuGroupLabel, type ToolDefinition } from "../lib/tools";
 import { PHONE_QUERY, useMediaQuery } from "../lib/useMediaQuery";
+import { Kinetic } from "./Kinetic";
 import { NextSteps } from "./NextSteps";
 import { SiteFooter } from "./SiteFooter";
+import { Strings } from "./Strings";
 import { ToolTabs } from "./ToolTabs";
 import { ToolVideo } from "./ToolVideo";
 
@@ -56,30 +58,37 @@ type Props = {
   children: ReactNode;
 };
 
+/** Where the strings cross the masthead, as shares of its height. */
+const PLACES = [0.13, 0.32, 0.51, 0.7, 0.89];
+
 /**
  * Every tool page, around the tool: the masthead (what the tool is, from the
- * registry), the one full-width line of the tool's colour under it, the
- * family's tabs, the tool itself, and the foot — carrying the file on, the
+ * registry, on a band of its string's colour with the live strings across
+ * it), the family's tabs, the tool itself, and the foot — carrying the file on, the
  * tools that usually come next, the how-to video and the site's footer.
  * Tools render only their body (`section.tool-body`).
  */
 export function ToolFrame({ tool, current, onOpen, onFeedback, disabledTools = [], children }: Props) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const phone = useMediaQuery(PHONE_QUERY);
+  const [stage, setStage] = useStage();
   const { toggle, isFavorite } = useFavorites();
   const Icon = tool.icon;
   const favorite = isFavorite(tool.id);
   // The video is the tab's own; everything else is the page's.
   const shown = findAnyTool(current) ?? tool;
 
+  // Another page is not on the stage.
+  useEffect(() => () => setStage(false), [setStage]);
+
   return (
     <SlotContext.Provider value={slot}>
       <div className="tool-frame">
         {/* Also .tool-intro: the tours open on that name. */}
         <header className="tool-masthead tool-intro">
-          <MastheadWave />
+          <Strings className="masthead-strings" ink places={PLACES} weight={6} reach={phone ? 16 : 30} playable />
           <span className="masthead-icon" aria-hidden="true">
-            <Icon size={26} />
+            <Icon size={phone ? 26 : 38} />
           </span>
           <div className="masthead-copy">
             <p className="masthead-kicker">
@@ -105,7 +114,9 @@ export function ToolFrame({ tool, current, onOpen, onFeedback, disabledTools = [
                 </>
               )}
             </p>
-            <h1 className="masthead-title">{tool.title}</h1>
+            <h1 className="masthead-title" aria-label={tool.title}>
+              <Kinetic key={tool.id} text={tool.title} />
+            </h1>
             <p className="masthead-tagline">{tool.tagline}</p>
             <MastheadMore key={tool.id} tool={tool} />
           </div>
@@ -124,10 +135,18 @@ export function ToolFrame({ tool, current, onOpen, onFeedback, disabledTools = [
               </button>
             )}
             <PageShare tool={tool} current={current} />
+            <button type="button" className="page-share stage-toggle" onClick={() => setStage(true)} title="הכלי לבד על המסך, גדול — לסטנד או מרחוק. Esc מחזיר">
+              <Maximize size={16} aria-hidden="true" />
+              <span>מצב במה</span>
+            </button>
             <div className="masthead-slot" ref={setSlot} />
           </div>
         </header>
-        <div className="masthead-rule" aria-hidden="true" />
+        {stage && (
+          <button type="button" className="stage-exit" onClick={() => setStage(false)} title="יציאה ממצב במה (Esc)">
+            <Minimize size={18} aria-hidden="true" /> יציאה מהבמה
+          </button>
+        )}
 
         <ToolTabs current={current} />
 

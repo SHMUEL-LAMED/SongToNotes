@@ -38,6 +38,7 @@ import {
 import { downloadFile } from "../lib/export";
 import { handOffTo } from "../lib/handoff";
 import { useMidiInput } from "../lib/midiInput";
+import { isCalm } from "../lib/tuning";
 import { useAssistantTool } from "../lib/useAssistantTool";
 import { encodeWav, fromAudioBuffer } from "../lib/wav";
 import "./drumkit.css";
@@ -287,10 +288,19 @@ export function DrumKitTool() {
       duration: 340,
       easing: "cubic-bezier(0.2, 0.7, 0.3, 1)",
     });
-    pad.querySelector(".drumkit-face")?.animate([{ transform: `scale(${1 - 0.06 * velocity})` }, { transform: "scale(1)" }], {
-      duration: 200,
-      easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
-    });
+    const face = pad.querySelector(".drumkit-face");
+    if (pad.classList.contains("is-cymbal") && !isCalm()) {
+      // Struck off its centre, a cymbal tips toward the stick and swings to rest.
+      const side = point ? Math.sign(point.x - 0.5) || 1 : 1;
+      const tip = 26 * velocity * side;
+      const swing = [0, 1, -0.7, 0.46, -0.28, 0.14, 0].map((share) => ({ transform: `perspective(600px) rotateY(${share * tip}deg) rotateX(${share * tip * 0.4}deg)` }));
+      face?.animate(swing, { duration: 900, easing: "ease-out" });
+    } else {
+      face?.animate([{ transform: `scale(${1 - 0.1 * velocity})` }, { transform: "scale(1)" }], {
+        duration: 260,
+        easing: "cubic-bezier(0.34, 1.9, 0.5, 1)",
+      });
+    }
     if (point) {
       const ripple = document.createElement("span");
       ripple.className = "drumkit-ripple";

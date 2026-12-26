@@ -1,5 +1,6 @@
 import { Check, Monitor, Moon, Sun, X } from "lucide-react";
 import { useEffect, useRef, type CSSProperties } from "react";
+import { ROLES, setTuning, useTuning, type Motion } from "../lib/tuning";
 import { ACCENT_CHOICES, type AccentPreference, type ThemePreference } from "../lib/theme";
 
 type Props = {
@@ -17,7 +18,13 @@ const MODES: { id: ThemePreference; label: string; icon: typeof Sun }[] = [
   { id: "dark", label: "כהה", icon: Moon },
 ];
 
-/** Light or dark, and the site's colour. Everything is kept on this device. */
+const MOTIONS: { id: Motion; label: string }[] = [
+  { id: "calm", label: "רגוע" },
+  { id: "lively", label: "חי" },
+  { id: "storm", label: "סוער" },
+];
+
+/** Who the site is for, how it moves, and how it looks. Everything is kept on this device. */
 export function AppearanceDialog({ open, onClose, preference, onPreference, accent, onAccent }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -44,13 +51,55 @@ export function AppearanceDialog({ open, onClose, preference, onPreference, acce
           <X size={17} />
         </button>
         <h2 id="appearance-title">
-          <span className="gradient-text">מראה</span>
+          <span className="gradient-text">מכוונים את האתר</span>
         </h2>
-        <p>נשמר בדפדפן הזה.</p>
+        <p>האתר מסתדר לפי מה שבאתם לעשות. נשמר בדפדפן הזה.</p>
 
+        <TuningControls />
         <AppearanceControls preference={preference} onPreference={onPreference} accent={accent} onAccent={onAccent} />
       </div>
     </div>
+  );
+}
+
+/** What the visitor came for, how much moves, whether the strings sound, and the text's size. */
+export function TuningControls() {
+  const tuning = useTuning();
+  return (
+    <>
+      <div className="appearance-section">
+        <span className="appearance-label">מי מנגן כאן?</span>
+        <div className="tuning-roles" role="group" aria-label="מי מנגן כאן">
+          {ROLES.map((role) => {
+            const on = tuning.role === role.id;
+            return (
+              <button key={role.id} type="button" className="tuning-role" aria-pressed={on} onClick={() => setTuning({ role: on ? null : role.id })}>
+                <b>{role.label}</b>
+                <small>{role.hint}</small>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="appearance-section">
+        <span className="appearance-label">כמה תנועה</span>
+        <div className="segmented-control" role="group" aria-label="כמה תנועה">
+          {MOTIONS.map((motion) => (
+            <button key={motion.id} type="button" className={tuning.motion === motion.id ? "active" : ""} aria-pressed={tuning.motion === motion.id} onClick={() => setTuning({ motion: motion.id })}>
+              {motion.label}
+            </button>
+          ))}
+        </div>
+        <label className="checkbox-field">
+          <input type="checkbox" checked={tuning.sound} onChange={(event) => setTuning({ sound: event.target.checked })} />
+          <span>המיתרים משמיעים צליל כשלוחצים עליהם</span>
+        </label>
+        <label className="checkbox-field">
+          <input type="checkbox" checked={tuning.largeText} onChange={(event) => setTuning({ largeText: event.target.checked })} />
+          <span>טקסט גדול יותר בכל האתר</span>
+        </label>
+      </div>
+    </>
   );
 }
 

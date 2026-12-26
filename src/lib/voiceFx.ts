@@ -26,7 +26,6 @@ export type VoiceEffect = {
   id: VoiceEffectId;
   /** Hebrew name on the card. */
   name: string;
-  emoji: string;
   /** One short Hebrew line under the name. */
   blurb: string;
   /** Where the dial starts the first time the effect is chosen. */
@@ -35,16 +34,16 @@ export type VoiceEffect = {
 
 /** The order here is the order of the cards. */
 export const VOICE_EFFECTS: readonly VoiceEffect[] = [
-  { id: "none", name: "ללא", emoji: "🎙️", blurb: "הקול המקורי", defaultIntensity: 0 },
-  { id: "robot", name: "רובוט", emoji: "🤖", blurb: "מתכתי ומזמזם", defaultIntensity: 60 },
-  { id: "chipmunk", name: "צ׳יפמאנק", emoji: "🐿️", blurb: "גבוה ומצחיק", defaultIntensity: 60 },
-  { id: "deep", name: "קול עמוק", emoji: "🐻", blurb: "נמוך וכבד", defaultIntensity: 60 },
-  { id: "radio", name: "רדיו ישן", emoji: "📻", blurb: "צר, צרוד ורחשי", defaultIntensity: 60 },
-  { id: "alien", name: "חייזר", emoji: "👽", blurb: "רוטט ומוזר", defaultIntensity: 60 },
-  { id: "echo", name: "הד", emoji: "⛰️", blurb: "חוזר מההרים", defaultIntensity: 50 },
-  { id: "hall", name: "אולם", emoji: "🏛️", blurb: "מהדהד כמו בקתדרלה", defaultIntensity: 55 },
-  { id: "telephone", name: "טלפון", emoji: "☎️", blurb: "כמו בשיחה", defaultIntensity: 60 },
-  { id: "whisper", name: "לחישה", emoji: "🤫", blurb: "נשימתי ורך", defaultIntensity: 70 },
+  { id: "none", name: "ללא", blurb: "הקול המקורי", defaultIntensity: 0 },
+  { id: "robot", name: "רובוט", blurb: "מתכתי ומזמזם", defaultIntensity: 60 },
+  { id: "chipmunk", name: "צ׳יפמאנק", blurb: "גבוה ומצחיק", defaultIntensity: 60 },
+  { id: "deep", name: "קול עמוק", blurb: "נמוך וכבד", defaultIntensity: 60 },
+  { id: "radio", name: "רדיו ישן", blurb: "צר, צרוד ורחשי", defaultIntensity: 60 },
+  { id: "alien", name: "חייזר", blurb: "רוטט ומוזר", defaultIntensity: 60 },
+  { id: "echo", name: "הד", blurb: "חוזר מההרים", defaultIntensity: 50 },
+  { id: "hall", name: "אולם", blurb: "מהדהד כמו באולם גדול", defaultIntensity: 55 },
+  { id: "telephone", name: "טלפון", blurb: "כמו בשיחה", defaultIntensity: 60 },
+  { id: "whisper", name: "לחישה", blurb: "נשימתי ורך", defaultIntensity: 70 },
 ];
 
 export const VOICE_EFFECT_IDS: readonly VoiceEffectId[] = VOICE_EFFECTS.map((effect) => effect.id);

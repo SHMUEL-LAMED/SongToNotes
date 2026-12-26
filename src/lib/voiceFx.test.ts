@@ -61,7 +61,6 @@ describe("effect table", () => {
       const effect = voiceEffect(id);
       expect(effect.id).toBe(id);
       expect(effect.name.length).toBeGreaterThan(0);
-      expect(effect.emoji.length).toBeGreaterThan(0);
       expect(effect.defaultIntensity).toBeGreaterThanOrEqual(0);
       expect(effect.defaultIntensity).toBeLessThanOrEqual(100);
       expect(() => effectParams(id, 50)).not.toThrow();

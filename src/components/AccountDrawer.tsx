@@ -21,7 +21,7 @@ import { useAuth } from "../lib/auth";
 import { balanceOf, creditsLabel } from "../lib/credits";
 import { useCredits } from "../lib/creditsContext";
 import { isStarred, loadMarks } from "../lib/marks";
-import { monthCount, streak, topKind } from "../lib/me";
+import { itemCount, monthCount, streak, topKind } from "../lib/me";
 import { findTool } from "../lib/tools";
 import { KIND_LABELS, KIND_TOOL, cachedWorks, describeWork, listWorks, type SavedWork } from "../lib/works";
 import { WorkThumb } from "./WorkThumb";
@@ -230,7 +230,7 @@ export function AccountDrawer({ open, onClose, onOpenWork, onOpenPage, onOpenAdm
         )}
 
         <button type="button" className="primary-button compact quick-open" onClick={onOpenPage}>
-          <ArrowLeft size={16} /> לאזור האישי המלא · {works ? all.length : "…"} פריטים
+          <ArrowLeft size={16} /> לאזור האישי המלא · {works ? itemCount(all.length) : "…"}
         </button>
 
         <label className="hub-search quick-search">
@@ -257,7 +257,7 @@ export function AccountDrawer({ open, onClose, onOpenWork, onOpenPage, onOpenAdm
             {recent.map((work) => {
               const tool = findTool(KIND_TOOL[work.kind]);
               return (
-                <li key={work.id} style={{ "--accent-hue": tool?.hue ?? 292 } as CSSProperties}>
+                <li key={work.id} style={{ "--accent-hue": tool?.hue ?? 101 } as CSSProperties}>
                   <button type="button" className="quick-item" onClick={() => onOpenWork(work)}>
                     <WorkThumb work={work} className="is-tiny" />
                     <span className="quick-item-text">

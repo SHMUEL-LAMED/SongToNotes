@@ -41,7 +41,7 @@ export function useTheme() {
       document.documentElement.dataset.theme = next;
       document
         .querySelector('meta[name="theme-color"]')
-        ?.setAttribute("content", next === "light" ? "#f5f4f0" : "#09090d");
+        ?.setAttribute("content", next === "light" ? "#e3efe6" : "#0b3b36");
     };
     apply();
 

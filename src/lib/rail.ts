@@ -8,13 +8,13 @@ const listeners = new Set<() => void>();
 // lasts for the visit.
 let memory: boolean | null = null;
 
-/** The stored choice; the full sidebar when nothing was chosen. */
+/** The stored choice; the narrow neck with its five strings when nothing was chosen. */
 export function readRail(): boolean {
   if (memory !== null) return memory;
   try {
-    return localStorage.getItem(RAIL_KEY) === "1";
+    return localStorage.getItem(RAIL_KEY) !== "0";
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -45,7 +45,7 @@ export function subscribeRail(listener: () => void) {
 
 /** The rail preference and its setter (a value or a toggle). */
 export function useRail(): [boolean, (next: boolean | ((rail: boolean) => boolean)) => void] {
-  const rail = useSyncExternalStore(subscribeRail, readRail, () => false);
+  const rail = useSyncExternalStore(subscribeRail, readRail, () => true);
   const set = useCallback((next: boolean | ((rail: boolean) => boolean)) => {
     writeRail(typeof next === "function" ? next(readRail()) : next);
   }, []);

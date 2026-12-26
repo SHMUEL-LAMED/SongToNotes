@@ -19,7 +19,7 @@ function isVideo(file: File) {
 const FORMATS = "MP3 · WAV · M4A · FLAC · MP4 · MOV";
 
 /**
- * The home page's front door, a deck beside the headline: drop any song,
+ * The home page's front door, in the instrument's sound hole: drop any song,
  * recording or video and pick what to do with it. The file is handed to the
  * chosen tool through the same hand-off the tools use among themselves; it
  * waits on the device until a tool is chosen.
@@ -110,20 +110,13 @@ export function QuickStart({
 
   const video = file ? isVideo(file) : false;
   const actions = [
-    ...(video ? [{ id: "video", title: "וידאו לאודיו", quick: "חילוץ הצליל", icon: Clapperboard, hue: 40 }] : []),
+    ...(video ? [{ id: "video", title: "וידאו לאודיו", quick: "חילוץ הצליל", icon: Clapperboard, hue: 66 }] : []),
     ...TOOLS.filter((tool) => tool.quick).map((tool) => ({ id: tool.id, title: tool.title, quick: tool.quick!, icon: tool.icon, hue: tool.hue })),
   ].filter((action) => !disabledTools.includes(action.id));
 
-  const head = (
-    <div className="deck-head">
-      <span className="deck-kicker">התחלה מהירה</span>
-    </div>
-  );
-
   if (file) {
     return (
-      <div className="quick-start deck is-chosen" data-running="true">
-        {head}
+      <div className="quick-start is-chosen">
         <div className="quick-file">
           <span className="quick-file-icon" aria-hidden="true">
             {video ? <Clapperboard size={20} /> : <FileAudio size={20} />}
@@ -155,8 +148,7 @@ export function QuickStart({
                 onClick={() => send(action.id)}
                 disabled={Boolean(sending)}
               >
-                <span className="led quick-action-led" aria-hidden="true" />
-                <span className="quick-action-icon" aria-hidden="true">
+                <span className="note-head" aria-hidden="true">
                   <Icon size={18} />
                 </span>
                 <span className="quick-action-text">
@@ -169,7 +161,7 @@ export function QuickStart({
           })}
           {onOther && (
             <button type="button" className="quick-action quick-other" onClick={onOther} disabled={Boolean(sending)}>
-              <span className="quick-action-icon" aria-hidden="true">
+              <span className="note-head" aria-hidden="true">
                 <Search size={18} />
               </span>
               <span className="quick-action-text">
@@ -189,8 +181,7 @@ export function QuickStart({
   }
 
   return (
-    <div className="quick-start deck">
-      {head}
+    <div className="quick-start">
       <label
         className={`quick-drop ${dragging ? "is-dragging" : ""}`}
         onDragOver={(event) => {
@@ -205,20 +196,11 @@ export function QuickStart({
         }}
         onDrop={onDrop}
       >
-        <span className="signal-art" aria-hidden="true">
-          <span className="signal-bars">
-            {Array.from({ length: 39 }, (_, index) => {
-              const envelope = 0.24 + 0.76 * Math.abs(Math.sin(index * 0.24));
-              const height = Math.round(10 + 78 * envelope * (0.28 + 0.72 * Math.abs(Math.sin(index * 2.39))));
-              return <i key={index} style={{ "--signal-h": `${height}%`, "--signal-delay": `${index * 22}ms` } as CSSProperties} />;
-            })}
-          </span>
-          <span className="signal-orbit signal-orbit-outer" />
-          <span className="signal-orbit signal-orbit-inner" />
-          <span className="quick-drop-icon"><UploadCloud size={28} /></span>
+        <span className="quick-drop-icon" aria-hidden="true">
+          <UploadCloud size={34} />
         </span>
-        <strong>גררו שיר, הקלטה או סרטון לכאן</strong>
-        <span>או לחצו לבחירת קובץ — ונציע מה אפשר לעשות איתו</span>
+        <strong>זרקו פנימה שיר</strong>
+        <span>או הקלטה, או סרטון. לחיצה פותחת את הקבצים, ומיד נציע מה אפשר לעשות.</span>
         <span className="quick-formats" dir="ltr" aria-hidden="true">
           {FORMATS}
         </span>
@@ -234,7 +216,7 @@ export function QuickStart({
         />
       </label>
       <button type="button" className="quick-demo" disabled={demoLoading} onClick={() => void tryDemo()}>
-        {demoLoading ? "טוען דוגמה…" : "נסו עכשיו עם קטע לדוגמה"}
+        {demoLoading ? "טוען דוגמה…" : "או נסו קטע לדוגמה"}
       </button>
       {error && (
         <p className="error-message" role="alert">

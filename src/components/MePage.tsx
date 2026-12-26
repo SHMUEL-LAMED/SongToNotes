@@ -77,6 +77,7 @@ import {
   type Marks,
 } from "../lib/marks";
 import {
+  itemCount,
   activityByDay,
   exportName,
   expiryLabel,
@@ -611,7 +612,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
   return (
     <div
       className="me-full"
-      style={{ "--accent-hue": 292 } as CSSProperties}
+      style={{ "--accent-hue": 101 } as CSSProperties}
       onTouchStart={(event) => {
         const touch = event.touches[0];
         swipeRef.current = touch && event.touches.length === 1 && !swipeIgnored(event.target) ? { x: touch.clientX, y: touch.clientY } : null;
@@ -696,7 +697,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
           label="הכלי המוביל"
           value={top ? KIND_LABELS[top.kind] : "—"}
           icon={<Trophy size={16} />}
-          note={top ? `${top.count} פריטים` : "עדיין אין"}
+          note={top ? itemCount(top.count) : "עדיין אין"}
           hue={top ? findTool(KIND_TOOL[top.kind])?.hue ?? 340 : 340}
         />
       </div>
@@ -704,8 +705,8 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
       {unsynced > 0 && (
         <p className="notice-message admin-message" role="status">
           {user
-            ? `${unsynced} פריטים עדיין לא עלו לפרופיל. הם יעלו בביקור הבא כשיהיה חיבור.`
-            : `${unsynced} פריטים נשמרו במכשיר הזה בלבד. התחבר כדי שיעלו לפרופיל ויופיעו בכל מכשיר.`}
+            ? (unsynced === 1 ? "פריט אחד עדיין לא עלה לפרופיל. הוא יעלה בביקור הבא כשיהיה חיבור." : `${unsynced} פריטים עדיין לא עלו לפרופיל. הם יעלו בביקור הבא כשיהיה חיבור.`)
+            : (unsynced === 1 ? "פריט אחד נשמר במכשיר הזה בלבד. התחברו כדי שיעלה לפרופיל ויופיע בכל מכשיר." : `${unsynced} פריטים נשמרו במכשיר הזה בלבד. התחברו כדי שיעלו לפרופיל ויופיעו בכל מכשיר.`)}
         </p>
       )}
       {failed && (
@@ -767,12 +768,12 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
           </Card>
           <Card title="ניהול החשבון" icon={<ShieldCheck size={19} />} hint="כל האפשרויות במקום אחד">
             <div className="account-center-actions">
-              <button type="button" style={{ "--accent-hue": 70 } as CSSProperties} onClick={() => { setKind("all"); setTag(null); setQuery(""); setStarredOnly(true); setTab("gallery"); }}><span className="ac-icon"><Star size={19}/></span><b>מועדפים</b><small>{starredCount} פריטים</small></button>
-              <button type="button" style={{ "--accent-hue": 205 } as CSSProperties} onClick={() => setTab("files")}><span className="ac-icon"><HardDrive size={19}/></span><b>קבצים ואחסון</b><small>{formatBytes(fileBytes)}</small></button>
-              <button type="button" style={{ "--accent-hue": 160 } as CSSProperties} onClick={() => setTab("links")}><span className="ac-icon"><Link2 size={19}/></span><b>שיתופים</b><small>ניהול קישורים</small></button>
-              <button type="button" style={{ "--accent-hue": 30 } as CSSProperties} onClick={() => setTab("insights")}><span className="ac-icon"><Flame size={19}/></span><b>פעילות</b><small>{thisMonth} החודש</small></button>
-              <button type="button" style={{ "--accent-hue": 270 } as CSSProperties} onClick={() => setTab("privacy")}><span className="ac-icon"><ShieldCheck size={19}/></span><b>הגדרות ופרטיות</b><small>ניהול נתונים</small></button>
-              {onOpenCredits && creditRules.enabled && <button type="button" style={{ "--accent-hue": 330 } as CSSProperties} onClick={onOpenCredits}><span className="ac-icon"><Zap size={19}/></span><b>קרדיטים</b><small>{credits ? creditsLabel(balanceOf(credits)) : "יתרה והטבות"}</small></button>}
+              <button type="button" style={{ "--accent-hue": 101 } as CSSProperties} onClick={() => { setKind("all"); setTag(null); setQuery(""); setStarredOnly(true); setTab("gallery"); }}><span className="ac-icon"><Star size={19}/></span><b>מועדפים</b><small>{starredCount} פריטים</small></button>
+              <button type="button" style={{ "--accent-hue": 66 } as CSSProperties} onClick={() => setTab("files")}><span className="ac-icon"><HardDrive size={19}/></span><b>קבצים ואחסון</b><small>{formatBytes(fileBytes)}</small></button>
+              <button type="button" style={{ "--accent-hue": 168 } as CSSProperties} onClick={() => setTab("links")}><span className="ac-icon"><Link2 size={19}/></span><b>שיתופים</b><small>ניהול קישורים</small></button>
+              <button type="button" style={{ "--accent-hue": 28 } as CSSProperties} onClick={() => setTab("insights")}><span className="ac-icon"><Flame size={19}/></span><b>פעילות</b><small>{thisMonth} החודש</small></button>
+              <button type="button" style={{ "--accent-hue": 338 } as CSSProperties} onClick={() => setTab("privacy")}><span className="ac-icon"><ShieldCheck size={19}/></span><b>הגדרות ופרטיות</b><small>ניהול נתונים</small></button>
+              {onOpenCredits && creditRules.enabled && <button type="button" style={{ "--accent-hue": 101 } as CSSProperties} onClick={onOpenCredits}><span className="ac-icon"><Zap size={19}/></span><b>קרדיטים</b><small>{credits ? creditsLabel(balanceOf(credits)) : "יתרה והטבות"}</small></button>}
             </div>
           </Card>
         </div>
@@ -842,7 +843,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
                   className={`chip-toggle ${kind === item ? "active" : ""}`}
                   aria-pressed={kind === item}
                   onClick={() => setKind(kind === item ? "all" : item)}
-                  style={{ "--accent-hue": tool?.hue ?? 292 } as CSSProperties}
+                  style={{ "--accent-hue": tool?.hue ?? 101 } as CSSProperties}
                 >
                   {Icon && <Icon size={14} />}
                   {KIND_LABELS[item]} <b>{counts[item]}</b>
@@ -927,7 +928,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
                   <li
                     key={work.id}
                     className={`me-tile ${isPlaying ? "is-playing" : ""} ${isChosen ? "is-chosen" : ""}`}
-                    style={{ "--accent-hue": tool?.hue ?? 292 } as CSSProperties}
+                    style={{ "--accent-hue": tool?.hue ?? 101 } as CSSProperties}
                   >
                     {selecting && (
                       <button type="button" className="me-tile-check" aria-pressed={isChosen} aria-label={isChosen ? "בטל בחירה" : "בחר"} onClick={() => toggleSelected(work.id)}>
@@ -1076,7 +1077,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
             {storage.length ? (
               <div className="meter-stack">
                 {storage.map((row) => (
-                  <div key={row.kind} style={{ "--accent-hue": findTool(KIND_TOOL[row.kind])?.hue ?? 292 } as CSSProperties}>
+                  <div key={row.kind} style={{ "--accent-hue": findTool(KIND_TOOL[row.kind])?.hue ?? 101 } as CSSProperties}>
                     <Meter label={row.label} value={row.bytes} max={storage[0].bytes} note={`${row.count} קבצים`} format={formatBytes} />
                   </div>
                 ))}
@@ -1122,7 +1123,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
                 {trash.map((entry) => {
                   const tool = findTool(KIND_TOOL[entry.work.kind]);
                   return (
-                    <li key={entry.work.id} style={{ "--accent-hue": tool?.hue ?? 292 } as CSSProperties}>
+                    <li key={entry.work.id} style={{ "--accent-hue": tool?.hue ?? 101 } as CSSProperties}>
                       <WorkThumb work={entry.work} className="is-tiny" />
                       <span className="trash-text">
                         <b>{entry.work.title}</b>
@@ -1163,7 +1164,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
                   const dead = Boolean(item.revokedAt) || expiryLabel(item.expiresAt, now) === "פג תוקף";
                   const url = shareLink(item.token);
                   return (
-                    <li key={item.token} className={dead ? "is-dead" : ""} style={{ "--accent-hue": findTool(KIND_TOOL[item.kind])?.hue ?? 292 } as CSSProperties}>
+                    <li key={item.token} className={dead ? "is-dead" : ""} style={{ "--accent-hue": findTool(KIND_TOOL[item.kind])?.hue ?? 101 } as CSSProperties}>
                       <span className="links-text">
                         <b>{item.title}</b>
                         <small>
@@ -1309,7 +1310,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
       {/* ================================================== preview */}
       {preview && (
         <div className="preview-overlay" role="presentation" onMouseDown={closePreview}>
-          <div className="preview" role="dialog" aria-modal="true" aria-label={preview.title} onMouseDown={(event) => event.stopPropagation()} style={{ "--accent-hue": findTool(KIND_TOOL[preview.kind])?.hue ?? 292 } as CSSProperties}>
+          <div className="preview" role="dialog" aria-modal="true" aria-label={preview.title} onMouseDown={(event) => event.stopPropagation()} style={{ "--accent-hue": findTool(KIND_TOOL[preview.kind])?.hue ?? 101 } as CSSProperties}>
             <button ref={previewCloseRef} type="button" className="icon-button preview-close" aria-label="סגור" onClick={closePreview}>
               <X size={18} />
             </button>

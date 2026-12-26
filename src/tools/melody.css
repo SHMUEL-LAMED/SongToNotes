@@ -50,10 +50,7 @@
 
 .melody-stage {
   padding: 16px;
-  background:
-    linear-gradient(90deg, transparent, oklch(0.72 0.18 var(--accent-hue) / 0.55), transparent) top / 100% 1px no-repeat,
-    radial-gradient(80% 60% at 50% 0%, oklch(0.7 0.18 var(--accent-hue) / 0.1), transparent 70%),
-    var(--surface);
+  background: var(--surface);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -71,7 +68,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--ts));
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text);
@@ -88,7 +85,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: calc(13px * var(--ts));
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -102,13 +99,13 @@
   transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .melody-seed input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
 .melody-seed input[aria-invalid="true"] { border-color: var(--danger); }
-.melody-seed-error { flex-basis: 100%; color: var(--danger); font-size: 12px; }
+.melody-seed-error { flex-basis: 100%; color: var(--danger); font-size: calc(13px * var(--ts)); }
 
 .melody-roll {
   width: 100%;
@@ -118,7 +115,7 @@
   border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--roll-gutter);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.04), 0 10px 26px -18px oklch(0.55 0.2 var(--accent-hue) / 0.5);
+  box-shadow: none;
 }
 .melody-roll svg { display: block; }
 
@@ -127,7 +124,7 @@
 .melody-row.is-tonic { fill: var(--accent-tint); }
 .melody-row-label {
   fill: var(--roll-label);
-  font-size: 10px;
+  font-size: calc(13px * var(--ts));
   font-weight: 600;
   text-anchor: end;
   dominant-baseline: central;
@@ -139,12 +136,12 @@
 .melody-chord rect { fill: var(--surface-3); stroke: var(--line); transition: fill 0.15s var(--ease); }
 .melody-chord text {
   fill: var(--text-soft);
-  font-size: 11.5px;
+  font-size: calc(13px * var(--ts));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
 }
-.melody-chord.is-now rect { fill: var(--accent); stroke: var(--accent); filter: drop-shadow(0 0 6px oklch(0.7 0.2 var(--accent-hue) / 0.6)); }
+.melody-chord.is-now rect { fill: var(--accent); stroke: var(--accent); filter: none; }
 .melody-chord.is-now text { fill: var(--on-accent); }
 
 .melody-note {
@@ -164,7 +161,7 @@
   align-items: center;
   gap: 6px 10px;
   margin: 0;
-  font-size: 12px;
+  font-size: calc(13px * var(--ts));
   color: var(--text-muted);
 }
 .melody-swatch {
