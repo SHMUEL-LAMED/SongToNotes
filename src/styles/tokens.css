@@ -320,14 +320,16 @@
   --paint: var(--string);
   --on-paint: #062824;
 
-  --accent: #0f5c50;
+  /* By day whatever is chosen or primary is ink, written on in the string's
+     own colour: one dark and one paint on a page, not a green of its own. */
+  --accent: #062824;
   --accent-strong: #0b3b36;
   --accent-soft: color-mix(in oklab, var(--string) 58%, #f7fcf4);
   --accent-tint: color-mix(in oklab, var(--string) 26%, transparent);
-  --accent-ring: rgba(15, 92, 80, 0.45);
+  --accent-ring: rgba(6, 40, 36, 0.45);
   --accent-text: #0b4a41;
   --accent-line: color-mix(in oklab, var(--string) 55%, #0b3b36);
-  --on-accent: #eaf7e6;
+  --on-accent: var(--string);
   --accent-grad: var(--accent);
 
   /* The LED family: the same in both themes, used inside decks. Lit is the

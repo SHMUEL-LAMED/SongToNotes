@@ -58,13 +58,13 @@ type Props = {
   children: ReactNode;
 };
 
-/** Where the strings cross the masthead, as shares of its height. */
-const PLACES = [0.13, 0.32, 0.51, 0.7, 0.89];
+/** The five lines of the staff, as shares of its canvas (which leaves room for them to swing). */
+const STAFF = [0.1875, 0.34375, 0.5, 0.65625, 0.8125];
 
 /**
  * Every tool page, around the tool: the masthead (what the tool is, from the
- * registry, on a band of its string's colour with the live strings across
- * it), the family's tabs, the tool itself, and the foot — carrying the file on, the
+ * registry, on a band of its string's colour over a staff of live strings
+ * that carries its note), the family's tabs, the tool itself, and the foot — carrying the file on, the
  * tools that usually come next, the how-to video and the site's footer.
  * Tools render only their body (`section.tool-body`).
  */
@@ -86,9 +86,9 @@ export function ToolFrame({ tool, current, onOpen, onFeedback, disabledTools = [
       <div className="tool-frame">
         {/* Also .tool-intro: the tours open on that name. */}
         <header className="tool-masthead tool-intro">
-          <Strings className="masthead-strings" ink places={PLACES} weight={6} reach={phone ? 16 : 30} playable />
+          <Strings className="masthead-strings" ink places={STAFF} weight={phone ? 3 : 4} reach={phone ? 9 : 13} playable />
           <span className="masthead-icon" aria-hidden="true">
-            <Icon size={phone ? 26 : 38} />
+            <Icon size={phone ? 22 : 30} />
           </span>
           <div className="masthead-copy">
             <p className="masthead-kicker">

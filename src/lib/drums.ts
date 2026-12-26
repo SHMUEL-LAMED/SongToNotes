@@ -10,15 +10,16 @@ export const STEPS = 16;
 
 export type VoiceId = "kick" | "snare" | "clap" | "hat" | "open" | "lowTom" | "highTom" | "cowbell";
 
+/** The hues are those of the site's five strings, one to a family of drums, as on the pads. */
 export const VOICES: { id: VoiceId; label: string; short: string; hue: number }[] = [
   { id: "kick", label: "בס־דראם", short: "KICK", hue: 28 },
-  { id: "snare", label: "סנר", short: "SNARE", hue: 52 },
-  { id: "clap", label: "מחיאה", short: "CLAP", hue: 85 },
-  { id: "hat", label: "היי־האט סגור", short: "HAT", hue: 165 },
-  { id: "open", label: "היי־האט פתוח", short: "OPEN", hue: 200 },
-  { id: "lowTom", label: "טום נמוך", short: "LO TOM", hue: 262 },
-  { id: "highTom", label: "טום גבוה", short: "HI TOM", hue: 300 },
-  { id: "cowbell", label: "קאובל", short: "BELL", hue: 340 },
+  { id: "snare", label: "סנר", short: "SNARE", hue: 66 },
+  { id: "clap", label: "מחיאה", short: "CLAP", hue: 338 },
+  { id: "hat", label: "היי־האט סגור", short: "HAT", hue: 101 },
+  { id: "open", label: "היי־האט פתוח", short: "OPEN", hue: 101 },
+  { id: "lowTom", label: "טום נמוך", short: "LO TOM", hue: 168 },
+  { id: "highTom", label: "טום גבוה", short: "HI TOM", hue: 168 },
+  { id: "cowbell", label: "קאובל", short: "BELL", hue: 66 },
 ];
 
 /**

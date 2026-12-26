@@ -230,7 +230,7 @@
   pointer-events: none;
 }
 .fifths-label.is-minor { font-size: calc(13px * var(--ts)); font-weight: 600; fill: var(--text-soft); }
-.fifths-label.is-on { fill: var(--on-accent); }
+.fifths-label.is-on { fill: #062824; }
 .fifths-core { fill: var(--surface-solid); stroke: color-mix(in oklab, var(--string) 45%, transparent); stroke-width: 1.5; }
 .fifths-key { fill: var(--accent-text); font-size: 30px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
 .fifths-sub { fill: var(--text-muted); font-size: calc(13px * var(--ts)); font-weight: 600; text-anchor: middle; dominant-baseline: central; }
@@ -308,65 +308,53 @@
   color: var(--on-accent);
   box-shadow: none;
 }
-.theory-notes .is-root small { background: rgba(255, 255, 255, 0.24); color: inherit; opacity: 1; }
+.theory-notes .is-root small { background: color-mix(in oklab, currentColor 22%, transparent); color: inherit; opacity: 1; }
 
 /* ---- theory: the keyboard ---- */
 
 .theory-piano {
   position: relative;
-  height: 190px;
+  height: 200px;
   display: flex;
-  padding-top: 8px;
-  border-radius: var(--radius);
-  background: #1b1a22;
-  box-shadow: var(--shadow-md);
+  padding: 10px;
+  border-radius: var(--r-3);
+  background: #062824;
   overflow: hidden;
   user-select: none;
-}
-/* The lit strip above the keys, as on the piano tool. */
-.theory-piano::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 8px;
-  background: var(--accent);
-  opacity: 0.85;
 }
 .theory-key { border: 0; padding: 0; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
 .theory-key.white {
   flex: 1;
-  border-inline-end: 2px solid #0d0c12;
-  border-radius: 0 0 7px 7px;
-  background: #f1f0f5;
+  border-inline-end: 1px solid #062824;
+  border-radius: 0 0 6px 6px;
+  background: #fbfdf6;
   padding-bottom: 10px;
 }
 .theory-key.black {
   position: absolute;
-  top: 8px;
+  top: 10px;
   width: calc(100% / var(--white-count) * 0.6);
   height: 58%;
   z-index: 2;
   border-radius: 0 0 6px 6px;
-  background: #2c2a36;
-  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.45);
+  background: #062824;
   padding-bottom: 8px;
 }
 .theory-key span {
   display: grid;
   place-items: center;
-  min-width: 26px;
-  height: 26px;
+  min-width: 34px;
+  height: 25px;
   padding: 0 4px;
-  border-radius: 99px;
-  font-size: calc(13px * var(--ts));
+  border-radius: 50%;
+  font-size: calc(14px * var(--ts));
   font-weight: 800;
-  color: var(--on-accent);
-  background: var(--paint);
-  box-shadow: none;
+  color: #062824;
+  background: var(--string);
   pointer-events: none;
 }
-.theory-key.white.in-scale { background: color-mix(in oklab, var(--string) 30%, #fbfdf6); }
-.theory-key.is-root span { background: var(--accent-strong); color: #fff; box-shadow: 0 0 0 3px color-mix(in oklab, var(--string) 35%, transparent); }
+.theory-key.is-root span { background: #062824; color: var(--string); }
+.theory-key.black.is-root span { background: var(--leaf); color: #062824; }
 .theory-key.white.is-lit { background: var(--paint); }
 .theory-key.black.is-lit { background: var(--paint); }
 
@@ -415,24 +403,21 @@
   border-radius: 99px;
   font-size: calc(13px * var(--ts));
   font-weight: 800;
-  color: var(--on-accent);
-  background: var(--paint);
-  box-shadow: none;
-  transition: transform 0.15s var(--ease-spring), box-shadow 0.15s var(--ease);
+  color: #062824;
+  background: var(--string);
+  transition: transform 0.15s var(--ease-spring);
 }
-.fret.is-root span { background: var(--accent-strong); color: #fff; box-shadow: 0 0 0 3px var(--accent-ring); }
-:root[data-theme="dark"] .fret.is-root span { color: #0b0b10; background: var(--accent); }
+.fret.is-root span { background: var(--ink); color: var(--on-ink); }
 .fret.is-lit span { transform: scale(1.18); box-shadow: none; }
 
 /* ---- theory: chords ---- */
 
 .theory-heading { margin: 0; font-size: calc(19px * var(--ts)); }
 .chord-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
-/* A glass card tinted by the chord's quality: major in the tool's own
-   colour, minor turned cooler, diminished warmer, augmented the other way.
-   Each hue is a turn from the tool's, so every tool's palette stays whole. */
+/* The chord's quality is told by one of the five colours: major in the tool's
+   own, minor in pink, diminished in red, augmented in orange. */
 .chord-card {
-  --chord-hue: var(--accent-hue);
+  --chord-paint: var(--string);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -440,25 +425,25 @@
   gap: 3px;
   padding: 12px 8px;
   border-radius: var(--radius);
-  border: 1px solid oklch(0.65 0.16 var(--chord-hue) / 0.28);
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border: 0;
+  background: var(--surface-2);
   color: var(--text);
-  box-shadow: none;
   cursor: pointer;
   transition: transform 0.2s var(--ease-spring), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s var(--ease);
 }
 .chord-card:hover {
   transform: translateY(-3px);
-  border-color: oklch(0.65 0.16 var(--chord-hue) / 0.55);
-  box-shadow: none;
+  background: var(--surface-3);
 }
 .chord-card.is-playing {
-  border-color: oklch(0.62 0.2 var(--chord-hue));
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  box-shadow: 0 0 0 3px oklch(0.62 0.2 var(--chord-hue) / 0.22);
-  animation: chord-pulse 0.9s var(--ease) infinite alternate;
+  --text-muted: #062824;
+  --text-soft: #062824;
+  background: var(--chord-paint);
+  color: #062824;
+  animation: chord-pulse 0.45s var(--ease) infinite alternate;
 }
-@keyframes chord-pulse { to { box-shadow: 0 0 0 6px oklch(0.62 0.2 var(--chord-hue) / 0.1); } }
+.chord-card.is-playing .chord-roman { background: #062824; color: var(--chord-paint); }
+@keyframes chord-pulse { to { transform: scale(1.04); } }
 .chord-roman {
   display: inline-flex;
   align-items: center;
@@ -467,23 +452,22 @@
   height: 20px;
   padding: 0 7px;
   border-radius: var(--radius-pill);
-  background: oklch(0.62 0.2 var(--chord-hue) / 0.14);
-  color: oklch(0.42 0.16 var(--chord-hue));
+  background: var(--chord-paint);
+  color: #062824;
   font-size: calc(13px * var(--ts));
   font-weight: 800;
   letter-spacing: 0.02em;
 }
-:root[data-theme="dark"] .chord-roman { background: oklch(0.72 0.16 var(--chord-hue) / 0.18); color: oklch(0.86 0.11 var(--chord-hue)); }
 .chord-card strong { margin-top: 2px; font-size: 24px; font-weight: 800; line-height: 1.1; }
 .chord-card small { font-size: calc(13px * var(--ts)); font-weight: 600; color: var(--text-muted); }
 .chord-notes { margin-top: 3px; font-size: calc(13px * var(--ts)); color: var(--text-soft); font-variant-numeric: tabular-nums; }
 .chord-card.q-minor,
 .chord-card.q-m7,
-.chord-card.q-mMaj7 { --chord-hue: calc(var(--accent-hue) + 95); }
+.chord-card.q-mMaj7 { --chord-paint: var(--s-words); }
 .chord-card.q-diminished,
 .chord-card.q-m7b5,
-.chord-card.q-dim7 { --chord-hue: calc(var(--accent-hue) + 200); }
-.chord-card.q-augmented { --chord-hue: calc(var(--accent-hue) - 55); }
+.chord-card.q-dim7 { --chord-paint: var(--s-create); }
+.chord-card.q-augmented { --chord-paint: var(--s-edit); }
 
 .progressions h3 { margin: 6px 0 10px; font-size: calc(15px * var(--ts)); }
 .progressions ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

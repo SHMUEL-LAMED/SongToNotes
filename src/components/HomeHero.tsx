@@ -1,4 +1,4 @@
-import { ArrowLeft, Wand2 } from "lucide-react";
+import { ArrowLeft, GraduationCap, Guitar, MicVocal, Scissors, SlidersHorizontal, Wand2, type LucideIcon } from "lucide-react";
 import { memo, useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { MENU_TOOLS, TOOLS, findTool, type ToolDefinition } from "../lib/tools";
 import { ROLES, isCalm, rolePicks, setTuning, useTuning, type Role } from "../lib/tuning";
@@ -67,7 +67,7 @@ export function HomeHero({ kicker, onOpen, onCatalog, children }: HeroProps) {
   return (
     <section className="hub-hero on-deep" aria-labelledby="hero-title">
       <div className="hero-neck">
-        <Strings className="hero-strings" weight={10} reach={64} places={[0.14, 0.32, 0.5, 0.68, 0.86]} playable />
+        <Strings className="hero-strings" weight={9} reach={30} places={[0.14, 0.32, 0.5, 0.68, 0.86]} playable />
         <div className="hero-copy">
           <p className="hero-kicker">{kicker}</p>
           <h1 id="hero-title" aria-label="הופכים כל שיר לתווים, לקריוקי, לרמיקס, למילים ולאימון">
@@ -115,8 +115,9 @@ export function HomeHero({ kicker, onOpen, onCatalog, children }: HeroProps) {
   );
 }
 
-/** Which string each answer is painted in. */
+/** Which string each answer is painted in, and the mark on its note. */
 const ROLE_STRING: Record<Role, string> = { player: "notation", quick: "edit", producer: "create", singer: "words", teacher: "practice" };
+const ROLE_ICON: Record<Role, LucideIcon> = { player: Guitar, quick: Scissors, producer: SlidersHorizontal, singer: MicVocal, teacher: GraduationCap };
 const ROLE_ORDER: Role[] = ["player", "quick", "producer", "singer", "teacher"];
 
 /**
@@ -141,6 +142,7 @@ export const RoleBand = memo(function RoleBand({
       <div className="roles-row" data-chosen={role ? "true" : undefined}>
         {roles.map((item) => {
           const on = item.id === role;
+          const Mark = ROLE_ICON[item.id];
           const picks = on ? rolePicks(role, recent, disabledTools, 5).map(findTool).filter((tool): tool is ToolDefinition => Boolean(tool)) : [];
           return (
             <div key={item.id} className={`role${on ? " is-on" : ""}`} data-string={ROLE_STRING[item.id]}>
@@ -153,6 +155,9 @@ export const RoleBand = memo(function RoleBand({
                   ringString(ROLE_STRING[item.id], 1);
                 }}
               >
+                <span className="note-head role-note" aria-hidden="true">
+                  <Mark size={24} />
+                </span>
                 <b>{item.label}</b>
                 <small>{on ? "האתר מסודר בשבילכם. לחיצה נוספת מחזירה לסדר הרגיל." : item.hint}</small>
               </button>

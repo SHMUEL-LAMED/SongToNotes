@@ -1,21 +1,26 @@
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 
-/** A small round button that appears once the page has been scrolled a
- *  screen or so, and brings the reader back to the top. */
+/** A small round button that brings the reader back to the top. It comes out
+ *  when they turn to scroll up, a screen or more down the page, and stays out
+ *  of the way while they read on. */
 export function BackToTop() {
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
     let frame = 0;
+    let last = window.scrollY;
     const check = () => {
       frame = 0;
-      setShown(window.scrollY > Math.max(700, window.innerHeight * 1.2));
+      const now = window.scrollY;
+      // A few pixels either way are the finger settling, not a change of mind.
+      if (Math.abs(now - last) < 6) return;
+      setShown(now < last && now > Math.max(700, window.innerHeight * 1.2));
+      last = now;
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(check);
     };
-    check();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);

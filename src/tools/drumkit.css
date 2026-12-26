@@ -259,9 +259,9 @@
   font-size: 0.9em;
   font-weight: 700;
   padding: 0.15em 0.5em;
-  border-radius: 0.4em;
-  background: color-mix(in srgb, currentColor 14%, transparent);
-  color: inherit;
+  border-radius: 99px;
+  background: #062824;
+  color: #eaf7e6;
 }
 .drumkit-pad.is-cymbal .drumkit-label b { padding: 0.1em 0.7em 0.2em; border-radius: var(--r-pill); background: var(--brass); }
 .drumkit-pad.is-pad .drumkit-label { color: #062824; }

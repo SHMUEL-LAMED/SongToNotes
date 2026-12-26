@@ -41,6 +41,11 @@
 }
 :root[data-theme="dark"] .hub-hero { background: var(--deep); }
 .hero-neck {
+  /* The words and the hole share the line: the hole takes its part, and the
+     longer line of the headline (4.9 times its size) is set to the rest. */
+  --line: calc(100cqi - 2 * var(--edge));
+  --hole: clamp(330px, calc(var(--line) * 0.4), 540px);
+  --between: clamp(16px, 3cqi, 48px);
   position: relative;
   isolation: isolate;
   min-height: clamp(420px, calc(100dvh - var(--topbar-h) - 150px), 720px);
@@ -48,17 +53,18 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: clamp(16px, 3cqi, 56px);
+  gap: var(--between);
   touch-action: pan-y;
   cursor: grab;
 }
 .hero-neck:active { cursor: grabbing; }
-.hero-strings { position: absolute; inset: 0; z-index: -1; }
-.hero-copy { min-width: 0; pointer-events: none; }
+/* The strings run under the words and into the sound hole. */
+.hub-hero .hero-strings { position: absolute; inset: auto 0 clamp(10px, 2.4vh, 26px); z-index: -1; height: clamp(150px, 27vh, 210px); }
+.hero-copy { min-width: 0; align-self: start; padding: clamp(24px, 5vh, 56px) 0 clamp(170px, 30vh, 236px); pointer-events: none; }
 .hero-kicker { margin: 0 0 14px; width: fit-content; padding: 3px 14px; border-radius: var(--r-pill); background: var(--leaf); color: var(--deep); font-size: calc(16px * var(--ts)); font-weight: 700; }
 .hub-hero h1 {
   margin: 0;
-  font-size: clamp(64px, 9.9cqi, 168px);
+  font-size: clamp(56px, calc((var(--line) - var(--hole) - var(--between)) / 4.98), 168px);
   line-height: 0.82;
   font-weight: 900;
   font-stretch: var(--wide-display);
@@ -77,14 +83,17 @@
 /* The sound hole, and the inlaid rings that turn around it. */
 .hero-hole {
   position: relative;
-  width: clamp(330px, 37cqi, 580px);
+  width: var(--hole);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
+  border-radius: 50%;
+  background: var(--bottle);
   cursor: auto;
   animation: hole-open 1100ms var(--ease-spring) backwards;
 }
 @keyframes hole-open { from { scale: 0; rotate: 200deg; } }
+:root[data-theme="dark"] .hero-hole { background: var(--deep); }
 .rosette { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rosette circle {
   fill: none;
@@ -137,8 +146,8 @@
 .quick-drop-icon svg { rotate: 18deg; }
 @keyframes note-bob { to { translate: 0 -9px; rotate: -26deg; } }
 .quick-start:has(.quick-drop.is-dragging) .quick-drop-icon { background: #062824; color: var(--s-notation); }
-.quick-drop strong { font-size: clamp(34px, 3.5cqi, 56px); font-weight: 900; font-stretch: var(--wide-display); line-height: 0.92; }
-.quick-drop > span:not([class]) { max-width: 27ch; font-size: calc(14.5px * var(--ts)); line-height: 1.4; }
+.quick-drop strong { font-size: clamp(32px, 3.4cqi, 54px); font-weight: 900; font-stretch: var(--wide-display); line-height: 0.92; }
+.quick-drop > span:not([class]) { max-width: 27ch; font-size: calc(14.5px * var(--ts)); line-height: 1.4; text-wrap: balance; }
 .quick-formats { display: none; }
 /* The real file input covers the whole hole (a programmatic click is blocked
    by mobile Safari and embedded browsers). */
@@ -166,7 +175,7 @@
 .quick-start .error-message { position: relative; z-index: 1; margin: 4px 0 0; }
 
 /* A file in hand: the hole becomes a sheet of what can be done with it. */
-.hero-hole:has(.is-chosen) { width: clamp(330px, 42cqi, 560px); aspect-ratio: auto; animation: none; }
+.hero-hole:has(.is-chosen) { width: clamp(330px, 42cqi, 560px); aspect-ratio: auto; border-radius: var(--r-4); animation: none; }
 .hero-hole:has(.is-chosen) .rosette { display: none; }
 .quick-start.is-chosen {
   width: 100%;
@@ -228,11 +237,21 @@
 .hub-hero .btn-primary { --paint: var(--s-notation); background-color: var(--s-notation); color: #062824; }
 .hero-hint { grid-column: 1 / -1; margin: 0; font-size: calc(14.5px * var(--ts)); color: var(--deck-muted); }
 
+/* A small hole: a smaller note, and the words under it stay clear of the rings. */
+@container (min-width: 860.02px) and (max-width: 1100px) {
+  .quick-drop { width: 78%; gap: 4px; }
+  .quick-drop-icon { width: 62px; height: 44px; margin-bottom: 2px; }
+  .quick-drop > span:not([class]) { font-size: calc(13px * var(--ts)); line-height: 1.3; }
+  .quick-demo { min-height: 32px; margin-top: 0; font-size: calc(14px * var(--ts)); }
+}
 @container (max-width: 860px) {
-  .hero-neck { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; min-height: 0; padding-block: 30px 34px; gap: 26px; }
-  .hero-copy { justify-self: start; }
+  .hero-neck { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; min-height: 0; padding-block: 26px 62px; gap: 14px; }
+  .hero-copy { justify-self: start; padding: 0; }
+  /* One under the other: the words, the strings, the hole. */
+  .hub-hero .hero-strings { position: static; order: 1; justify-self: stretch; width: auto; height: 96px; margin-inline: calc(-1 * var(--edge)); }
+  .hero-hole { order: 2; }
   .hub-hero h1 { font-size: clamp(48px, 17.2cqi, 150px); }
-  .hero-hole { width: min(88cqi, 460px); }
+  .hero-hole { width: min(86cqi, 440px); }
   .hero-hole:has(.is-chosen) { width: 100%; }
   .quick-drop strong { font-size: 38px; }
   .hero-foot { grid-template-columns: minmax(0, 1fr); padding-block: 8px 30px; }
@@ -243,6 +262,8 @@
   .quick-drop > span:not([class]) { font-size: calc(13.5px * var(--ts)); }
   .quick-drop-icon { width: 68px; height: 48px; margin-bottom: 2px; }
   .quick-drop strong { font-size: 34px; }
+  /* No room for it inside the hole: it hangs under the rings. */
+  .quick-start:not(.is-chosen) .quick-demo { position: absolute; top: calc(100% + 25.8% + 6px); margin: 0; white-space: nowrap; }
 }
 
 /* ---- the studio: where the visitor left off ---- */
@@ -336,7 +357,7 @@
 
 .roles { padding: clamp(40px, 6cqi, 88px) var(--edge) 0; }
 .roles h2 { margin: 0 0 22px; font-size: clamp(42px, 6cqi, 92px); line-height: 0.9; letter-spacing: -0.02em; }
-.roles-row { display: flex; gap: 8px; height: 400px; }
+.roles-row { display: flex; gap: 8px; height: 350px; }
 .role {
   position: relative;
   flex: 1 1 0;
@@ -366,13 +387,12 @@
   text-align: start;
   cursor: pointer;
 }
+/* Its note, and the mark on it. */
+.role-note { width: 72px; height: 52px; margin-bottom: auto; background: #062824; color: var(--string); }
+.role-key:hover .role-note { rotate: -40deg; }
 .role-key b { font-size: clamp(34px, 3.9cqi, 60px); font-weight: 900; font-stretch: var(--wide-display); line-height: 0.88; letter-spacing: -0.015em; }
 .role-key small { max-width: 24ch; font-size: calc(15px * var(--ts)); line-height: 1.35; }
 .role-key:focus-visible { outline: 3px solid #062824; outline-offset: -8px; border-radius: var(--r-4); }
-/* The note that marks the choice drops into the band. */
-.role-key::before { content: ""; width: 58px; height: 42px; margin-bottom: auto; border: 4px solid #062824; border-radius: 50%; rotate: -18deg; transition: background var(--dur-2) var(--ease-out), rotate var(--dur-4) var(--ease-spring); }
-.role-key:hover::before { rotate: -44deg; }
-.role-key[aria-pressed="true"]::before { background: #062824; }
 .role-picks { flex: 1.25 1 0; min-width: 0; margin: 0; padding: 16px 22px 16px 14px; padding-inline: 0 18px; list-style: none; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
 .role-picks li { animation: pluck-in 560ms var(--ease-spring) backwards; animation-delay: calc(120ms + var(--i) * 50ms); }
 .role-picks button {
@@ -401,7 +421,7 @@
   .roles-row { height: auto; flex-direction: column; }
   .role { flex: none; flex-direction: column; }
   .role-key { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 16px; padding: 16px 18px; }
-  .role-key::before { flex: none; width: 44px; height: 32px; margin: 0; }
+  .role-note { width: 50px; height: 36px; margin: 0; }
   .role-key b { flex: 1; font-size: 36px; }
   .role-key small { flex-basis: 100%; max-width: none; }
   .role-picks { padding: 0 10px 14px; }
@@ -426,9 +446,11 @@
   background: var(--bg);
 }
 .catalog-bar .hub-search { flex: 0 1 330px; }
-.catalog-chips { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-.catalog-chips::-webkit-scrollbar { display: none; }
+.catalog-chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .catalog-chips .chip-toggle { flex: none; min-height: 46px; white-space: nowrap; }
+/* All the families in one row: beside the search, the names do without their marks. */
+.catalog-chips .chip-toggle { padding-inline: 13px; }
+.catalog-chips .chip-toggle svg { display: none; }
 .catalog-result { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* The search field: the catalogue's, the drawer's and the personal area's. */
@@ -455,6 +477,8 @@
 .catalog-groups { margin-top: 10px; }
 .catalog-group {
   position: relative;
+  /* Laps over the band before it, so no hairline of the page shows between them. */
+  margin-top: -1px;
   padding: 0 var(--edge) clamp(36px, 5cqi, 72px);
   background: var(--string);
   color: #062824;
@@ -468,7 +492,7 @@
 .catalog-count b { display: block; font-size: clamp(56px, 7cqi, 112px); font-weight: 900; font-stretch: var(--wide-display); line-height: 0.8; text-align: center; }
 @supports (animation-timeline: view()) {
   :root:not([data-motion="calm"]) .catalog-group { animation: string-opens linear both; animation-timeline: view(); animation-range: entry 0% entry 42%; }
-  @keyframes string-opens { from { clip-path: inset(34px 0 calc(100% - 42px) 0); } to { clip-path: inset(0); } }
+  @keyframes string-opens { from { clip-path: inset(0 0 calc(100% - 42px) 0); } to { clip-path: inset(0); } }
 }
 
 .catalog-grid { container: catalog / inline-size; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(264px, 100%), 1fr)); gap: 6px; margin-inline: calc(-1 * min(18px, var(--edge))); }
@@ -524,7 +548,8 @@
 @container (max-width: 860px) {
   .catalog-bar { flex-wrap: wrap; gap: 8px; }
   .catalog-bar .hub-search { flex: 1 1 100%; }
-  .catalog-chips { flex: 1 1 100%; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); }
+  .catalog-chips { flex: 1 1 100%; flex-wrap: nowrap; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); overflow-x: auto; scrollbar-width: none; }
+  .catalog-chips::-webkit-scrollbar { display: none; }
   .catalog-chips .chip-toggle { min-height: 42px; }
   .catalog-group-head h3 { font-size: clamp(50px, 17cqi, 120px); }
 }

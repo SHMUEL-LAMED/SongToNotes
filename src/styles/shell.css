@@ -87,24 +87,33 @@
 
 .neck-brand { align-self: center; margin-block: 12px 6px; }
 .sidebar-nav.neck {
+  /* The two keys that are not strings stand under them, past the nut. */
+  --off-string: clamp(50px, 8vh, 64px);
+  --nut: calc(2 * var(--off-string) + 14px);
   position: relative;
   flex: 1;
   min-height: 0;
   padding: 0;
   overflow: visible;
 }
+.sidebar-nav.neck::after { content: ""; position: absolute; inset-inline: 12px; bottom: var(--nut); height: 4px; border-radius: var(--r-pill); background: var(--leaf); }
 .strings { display: block; width: 100%; height: 100%; pointer-events: none; }
-.neck-strings { position: absolute; inset: 0; }
+.sidebar-nav .neck-strings { position: absolute; inset: 0 0 var(--nut); height: calc(100% - var(--nut)); }
 .neck-list {
   position: relative;
   height: 100%;
   margin: 0;
-  padding: 6px 0;
+  padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
+  display: grid;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: var(--off-string);
+  align-items: center;
 }
+/* By position, not by a transform: a transformed item would hold its band
+   (position: fixed) inside its own few pixels. */
+.neck-item:nth-child(6) { position: relative; top: 8px; }
+.neck-item:nth-child(7) { position: relative; top: 10px; }
 .string-key {
   position: relative;
   width: 100%;
@@ -153,10 +162,10 @@
 [dir="ltr"] .neck-item.is-string .string-key.is-current::before { animation-name: run-out-ltr; }
 @keyframes run-out-ltr { from { clip-path: inset(0 100% 0 0); } }
 
-.neck-item:not(.is-string) .string-key { height: clamp(44px, 7vh, 62px); }
+.neck-item:not(.is-string) .string-key { height: var(--off-string); }
 .neck-item:not(.is-string) .string-head { width: 42px; height: 30px; background: var(--deck-3); color: var(--leaf); }
 .neck-item:not(.is-string) .string-key:is(:hover, .is-open, .is-current) .string-head { background: var(--leaf); color: var(--deep); }
-.string-word { font-size: calc(13px * var(--ts)); font-weight: 600; line-height: 1; padding: 1px 5px; background: var(--deep); }
+.string-word { font-size: calc(13px * var(--ts)); font-weight: 600; line-height: 1; }
 
 /* ---- the band that opens beside the neck ---- */
 
@@ -395,7 +404,8 @@
 }
 [dir="ltr"] .topbar::after { transform-origin: left; }
 .topbar.is-scrolled::after { scale: 1 1; }
-.topbar-start { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.topbar-start { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.topbar-start > button { flex: none; }
 .topbar-actions { flex: none; display: flex; align-items: center; gap: 6px; }
 
 .crumbs { min-width: 0; display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: calc(14.5px * var(--ts)); white-space: nowrap; overflow: hidden; }
@@ -433,13 +443,20 @@
 .pocket-button { padding-inline: 14px 16px; }
 .topbar :is(.icon-button, .tour-button, .pocket-button, .account-button, .credits-pill):hover { background: var(--paint); color: var(--on-paint); scale: 1.05; }
 .topbar :is(.icon-button, .tour-button, .pocket-button, .account-button, .credits-pill):active { scale: 0.95; }
+/* The assistant's way in: the one button of the bar that is always painted. */
+.topbar .assistant-launcher { flex: none; height: 42px; display: inline-flex; align-items: center; gap: 8px; padding-inline: 14px 16px; border: 0; border-radius: var(--r-pill); background: var(--ink); color: var(--on-ink); font: inherit; font-size: calc(14.5px * var(--ts)); font-weight: 700; white-space: nowrap; cursor: pointer; transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), scale var(--dur-3) var(--ease-spring); }
+.topbar .assistant-launcher svg { transition: rotate var(--dur-4) var(--ease-spring); }
+.topbar .assistant-launcher:is(:hover, [aria-expanded="true"]) { background: var(--paint); color: var(--on-paint); }
+.topbar .assistant-launcher:hover { scale: 1.05; }
+.topbar .assistant-launcher:hover svg { rotate: 90deg; }
+.topbar .assistant-launcher:active { scale: 0.95; }
 .tour-button-mark { display: inline-grid; }
 .tour-button[aria-pressed="true"],
 .topbar .credits-pill.is-current,
 .account-button.is-current { background: var(--ink); color: var(--on-ink); }
 .topbar .credits-pill { padding-inline: 12px 14px; font-variant-numeric: tabular-nums; }
 .topbar .credits-pill svg { color: var(--accent); }
-.topbar .credits-pill:hover svg { color: inherit; }
+.topbar .credits-pill:is(:hover, .is-current) svg { color: inherit; }
 .fav-toggle.is-on svg { fill: currentColor; }
 .fav-toggle.is-on { background: var(--paint) !important; color: var(--on-paint) !important; }
 .fav-toggle.is-on svg { animation: star-hit 620ms var(--ease-spring); }
@@ -456,8 +473,8 @@
 .account-button-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 
 .topbar-search:not(.tabbar-search) {
-  flex: 0 1 300px;
-  min-width: 42px;
+  flex: 0 9 280px;
+  min-width: 170px;
   height: 42px;
   display: flex;
   align-items: center;
@@ -694,45 +711,15 @@
   .app-notices { bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom, 0px)); }
 }
 
-/* ---- the assistant's launcher ---- */
-
-.app .assistant-launcher:not(.tabbar-assistant) {
-  position: fixed;
-  bottom: 22px;
-  inset-inline-end: 22px;
-  z-index: var(--z-assistant);
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-  height: 54px;
-  padding-inline: 8px 22px;
-  gap: 10px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--deep);
-  color: var(--leaf);
-  box-shadow: var(--shadow-raised);
-  font-size: 23px;
-  font-weight: 800;
-  font-stretch: var(--wide-display);
-  transition: scale var(--dur-3) var(--ease-spring), background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
-}
-.app .assistant-launcher:not(.tabbar-assistant)::before,
-.app .assistant-launcher:not(.tabbar-assistant)::after { content: none; }
-.app .assistant-launcher:not(.tabbar-assistant):hover { scale: 1.07; background: var(--paint); color: var(--on-paint); transform: none; }
-.app .assistant-launcher:not(.tabbar-assistant):active { scale: 0.95; }
-.app .assistant-launcher:not(.tabbar-assistant) .assistant-launcher-orb { display: grid; place-items: center; width: 50px; height: 36px; border-radius: 50%; background: var(--paint); color: var(--on-paint); rotate: -14deg; box-shadow: none; animation: none; }
-.app .assistant-launcher:not(.tabbar-assistant):hover .assistant-launcher-orb { background: var(--on-paint); color: var(--paint); }
-
 /* ---- back to the top: a note thrown up the string ---- */
 
 .back-to-top {
   position: fixed;
-  bottom: 26px;
-  inset-inline-start: calc(var(--rail-w) + 18px);
+  bottom: 24px;
+  inset-inline-end: 22px;
   z-index: var(--z-topbar);
-  width: 62px;
-  height: 44px;
+  width: 56px;
+  height: 40px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -750,8 +737,7 @@
 .back-to-top svg { rotate: 18deg; }
 .back-to-top.is-shown { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
 .back-to-top:hover { rotate: -46deg; translate: 0 -8px; }
-@media (max-width: 1119.98px) { .back-to-top { inset-inline-start: 14px; } }
-@media (max-width: 719.98px) { .back-to-top { width: 48px; height: 34px; bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 719.98px) { .back-to-top { inset-inline-end: 14px; width: 48px; height: 34px; bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom, 0px)); } }
 
 /* ---- what is new, and a file dropped anywhere ---- */
 
@@ -841,21 +827,27 @@
 
 /* ---- notices: the toast slips (the slips themselves are in ui.css) ---- */
 
-/* An invitation to a tool: the whole slip is the way in. */
+/* An invitation to a tool: one slim line of ink, and all of it is the way in. */
 .app-notice.tool-promo {
+  width: auto;
+  max-width: min(760px, 100%);
   flex-wrap: nowrap;
-  align-items: stretch;
   gap: 0;
   padding: 0;
   overflow: hidden;
+  border-radius: var(--r-pill);
+  background: #062824;
+  color: var(--leaf);
 }
+:root[data-theme="dark"] .app-notice.tool-promo { background: var(--deck-3); }
 .tool-promo-open {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  min-height: 56px;
+  padding: 6px 12px;
   border: 0;
   background: transparent;
   color: inherit;
@@ -863,28 +855,36 @@
   text-align: start;
   cursor: pointer;
 }
-.tool-promo-open:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.tool-promo-icon { color: var(--accent); }
-.tool-promo-text { flex: 1; min-width: 0; font-size: calc(13.5px * var(--ts)); line-height: 1.55; opacity: 0.85; }
-.tool-promo-text strong { opacity: 1; font-weight: 600; }
+.tool-promo-open:focus-visible { outline: 3px solid var(--string); outline-offset: -4px; border-radius: var(--r-pill); }
+.app-notice .tool-promo-icon { flex: none; width: 46px; height: 33px; border-radius: 50%; background: var(--string); color: #062824; rotate: -18deg; }
+.tool-promo-icon svg { rotate: 18deg; }
+.tool-promo-text { flex: 1; min-width: 0; font-size: calc(14px * var(--ts)); line-height: 1.35; }
+.tool-promo-text strong { font-weight: 700; }
+.tool-promo-text span { opacity: 0.82; }
 .tool-promo-go {
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 32px;
-  padding-inline: 12px;
-  border-radius: var(--r-2);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: calc(13.5px * var(--ts));
-  font-weight: 600;
+  min-height: 36px;
+  padding-inline: 16px;
+  border-radius: var(--r-pill);
+  background: var(--string);
+  color: #062824;
+  font-size: calc(14px * var(--ts));
+  font-weight: 700;
+  white-space: nowrap;
 }
-.tool-promo .app-notice-close { align-self: flex-start; margin: 8px; margin-inline-start: 0; }
-@media (max-width: 599.98px) {
-  .tool-promo-open { flex-wrap: wrap; }
-  .tool-promo-text { flex-basis: calc(100% - 48px); }
-  .tool-promo-go { width: 100%; justify-content: center; }
+.tool-promo .app-notice-close { width: 40px; height: 40px; margin-inline-end: 8px; border-radius: 50%; }
+.tool-promo .app-notice-close:hover { background: rgba(234, 247, 230, 0.16); }
+@media (max-width: 719.98px) {
+  .app-notice.tool-promo { width: 100%; }
+  .tool-promo-text span,
+  .tool-promo-icon,
+  .tool-promo-go svg { display: none; }
+  .tool-promo-open { gap: 10px; padding-inline: 20px 4px; }
+  .tool-promo-go { padding-inline: 13px; }
+  .tool-promo .app-notice-close { margin-inline-end: 4px; }
 }
 
 /* ---- page-level states ---- */
@@ -1087,11 +1087,11 @@
 
 .appearance-section { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .appearance-label { font-size: 22px; font-weight: 800; font-stretch: var(--wide-display); line-height: 1; color: var(--text); }
-.appearance-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.appearance-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(35px, 1fr)); place-items: center; gap: 8px; }
 .appearance-swatch {
   --accent-hue: var(--swatch-hue, 101);
-  width: 40px;
-  height: 40px;
+  width: min(40px, 100%);
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
   padding: 0;
@@ -1106,9 +1106,13 @@
 .appearance-swatch:hover { box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--line-strong); }
 .appearance-swatch.is-on { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--text); }
 .appearance-swatch.is-default {
-  width: auto;
-  padding-inline: 14px;
+  grid-column: span 2;
+  width: 100%;
+  aspect-ratio: auto;
+  height: 38px;
+  padding-inline: 10px;
   display: inline-flex;
+  justify-content: center;
   gap: 6px;
   border: var(--hair-strong);
   border-radius: var(--r-pill);
@@ -1233,7 +1237,6 @@
   .skip-link,
   .site-banner,
   .site-footer,
-  .assistant-launcher,
   .assistant-panel,
   .app-notices { display: none !important; }
   .app { display: block; background: #fff; }
@@ -1242,22 +1245,27 @@
 
 /* The bar sheds its words by its own width. Last in the file, so these win
    over the controls' own rules above. */
-@container topbar (max-width: 1240px) {
+@container topbar (max-width: 1360px) {
   .privacy-pill { display: none; }
 }
-@container topbar (max-width: 1010px) {
+@container topbar (max-width: 1140px) {
+  .crumbs :is(button, span),
+  .crumbs svg { display: none; }
   .topbar .credits-pill .credits-pill-label,
   .tour-button-label { display: none; }
   .tour-button { width: 42px; padding: 0; }
-  .topbar-search:not(.tabbar-search) .kbd { display: none; }
-  .crumbs :is(button, span),
-  .crumbs svg { display: none; }
 }
-@container topbar (max-width: 780px) {
+@container topbar (max-width: 1010px) {
+  .topbar-search:not(.tabbar-search) .kbd { display: none; }
+}
+@container topbar (max-width: 960px) {
   .account-button-copy,
   .pocket-button:not(.is-running) .pocket-button-label { display: none; }
   .account-button { padding-inline: 5px; }
   .pocket-button { min-width: 42px; padding-inline: 12px; }
-  .topbar-search:not(.tabbar-search) { flex: none; width: 42px; padding: 0; justify-content: center; cursor: pointer; }
+  .topbar-search:not(.tabbar-search) { flex: none; width: 42px; min-width: 42px; padding: 0; justify-content: center; cursor: pointer; }
   .topbar-search:not(.tabbar-search) > span { display: none; }
+}
+@container topbar (max-width: 780px) {
+  .topbar .assistant-launcher span { display: none; }
 }

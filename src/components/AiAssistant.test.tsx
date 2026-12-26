@@ -134,9 +134,8 @@ describe("the conversation it comes back to", () => {
     expect(html).toContain("אין פעולה כזאת");
     expect(html).not.toContain("[תוצאות פעולות]");
   });
-  it("renders only the launcher when closed", () => {
+  it("draws nothing when closed: the way in is the shell's", () => {
     const html = renderToStaticMarkup(<AiAssistant {...props} open={false} />);
-    expect(html).toContain("assistant-launcher");
     expect(html).not.toContain("assistant-panel");
   });
 });

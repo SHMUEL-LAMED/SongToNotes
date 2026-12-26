@@ -709,8 +709,8 @@ log(true, "share: a token route opens the share page instead of the hub");
 await page.waitForFunction(() => document.querySelector(".share-page .share-poster h1"), null, { timeout: 20_000 });
 log((await page.locator(".share-page .share-poster h1").count()) > 0, "share: the page resolves the token (here: not reachable, explained)");
 
-// --- the assistant: a corner button on every page, a panel with a sign-in prompt when signed out ---
-log(await page.locator(".assistant-launcher").isVisible(), "assistant: the launcher sits at the corner of the page");
+// --- the assistant: a button in the top bar of every page, a panel with a sign-in prompt when signed out ---
+log(await page.locator(".assistant-launcher").isVisible(), "assistant: the launcher is in the top bar");
 await page.locator(".assistant-launcher").click();
 await page.waitForSelector(".assistant-panel", { timeout: 5_000 });
 log(true, "assistant: the panel opens");
@@ -887,6 +887,31 @@ await page.locator(".me-tile", { hasText: "הסרת שירה" }).locator(".icon-
 await page.waitForTimeout(400);
 log((await page.locator(".me-badge.is-file").count()) === 0, "area: deleting a work removes it and its file");
 log((await page.locator(".me-tile").count()) === 3, "area: three works are left");
+
+// --- the layout at the widths between the phone and the wide screen ---
+await page.goto(`${BASE}#/`, { waitUntil: "load" });
+await page.waitForSelector(".hub-hero h1", { timeout: 10_000 });
+const before = page.viewportSize();
+for (const width of [900, 1100, 1360, 1920]) {
+  await page.setViewportSize({ width, height: 900 });
+  // The hole opens and the letters land before anything is measured.
+  await page.waitForTimeout(1400);
+  const covered = await page.evaluate(() => {
+    const hole = document.querySelector(".hero-hole").getBoundingClientRect();
+    return [...document.querySelectorAll(".hub-hero .kinetic-letter")].filter((letter) => {
+      const box = letter.getBoundingClientRect();
+      return box.width > 0 && box.left < hole.right && box.right > hole.left && box.top < hole.bottom && box.bottom > hole.top;
+    }).length;
+  });
+  log(covered === 0, `hub: the headline is clear of the drop hole at ${width}px`, `${covered} letters covered`);
+}
+await page.setViewportSize({ width: 1360, height: 860 });
+await page.locator("#string-more").click();
+await page.waitForTimeout(700);
+const band = await page.locator("#flyout-more").boundingBox();
+log(band !== null && band.height >= 858, "sidebar: the last band opens the full height", `${Math.round(band?.height ?? 0)}px`);
+await page.keyboard.press("Escape");
+await page.setViewportSize(before);
 
 // --- dark/light toggle ---
 await page.goto(BASE, { waitUntil: "load" });

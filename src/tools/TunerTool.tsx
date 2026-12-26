@@ -419,7 +419,11 @@ export function TunerTool({ initial = null }: Props) {
             </>
           ) : (
             <>
-              <strong className="tuner-note placeholder">—</strong>
+              {/* Nothing heard yet: a note waiting, that sways once it listens. */}
+              <svg className={`tuner-waiting${listening ? " is-listening" : ""}`} viewBox="0 0 90 130" aria-hidden="true">
+                <path d="M61 100V12c4 18 24 20 22 44" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+                <ellipse cx="38" cy="102" rx="27" ry="18" transform="rotate(-22 38 102)" fill="currentColor" />
+              </svg>
               <span className="tuner-hint">
                 {listening ? "מקשיב… נגן צליל" : "לחץ על „התחל להאזין”"}
               </span>

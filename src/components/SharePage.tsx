@@ -58,7 +58,7 @@ export function SharePage({ token, onHome }: Props) {
     <section className="share-page" data-string={string?.id ?? "notation"}>
       {error && (
         <div className="share-poster is-gone">
-          <Strings className="share-strings" ink playable />
+          <Strings className="share-strings" ink weight={5} reach={16} playable />
           <h1 role="alert">{error}</h1>
           <button type="button" className="primary-button compact" onClick={onHome}>
             <Sparkles size={16} /> לכלי המוזיקה
@@ -76,7 +76,7 @@ export function SharePage({ token, onHome }: Props) {
       {work && (
         <>
           <div className="share-poster">
-            <Strings className="share-strings" ink playable />
+            <Strings className="share-strings" ink weight={5} reach={16} playable />
             <div className="share-title">
               <span className="tool-intro-icon">
                 <Icon size={34} />

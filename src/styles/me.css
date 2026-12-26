@@ -24,7 +24,7 @@
 .me-full > *,
 .credits-page > * { grid-column: 2; }
 
-/* ---- the head: a band of deep green with the five strings behind it ---- */
+/* ---- the head: a band of deep green over the five strings ---- */
 
 .me-full > .me-hero,
 .credits-page > .credits-hero { grid-column: 1 / -1; padding-inline: max(var(--gutter), calc((100% - var(--content-w)) / 2)); }
@@ -35,19 +35,22 @@
   justify-content: space-between;
   gap: 24px 40px;
   flex-wrap: wrap;
-  padding-block: 56px 48px;
-  background:
-    linear-gradient(var(--s-notation) 0 0) 0 16% / 100% 3px no-repeat,
-    linear-gradient(var(--s-edit) 0 0) 0 33% / 100% 3px no-repeat,
-    linear-gradient(var(--s-create) 0 0) 0 50% / 100% 3px no-repeat,
-    linear-gradient(var(--s-words) 0 0) 0 67% / 100% 3px no-repeat,
-    linear-gradient(var(--s-practice) 0 0) 0 84% / 100% 3px no-repeat,
-    var(--bottle);
+  --staff: 48px;
+  padding-block: 44px calc(var(--staff) + 52px);
+  background: var(--bottle);
   color: var(--leaf);
+}
+/* The five strings, under the words. */
+.me-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 24px;
+  height: var(--staff);
+  background: linear-gradient(to bottom, var(--s-notation) 0 4px, transparent 0 11px, var(--s-edit) 0 15px, transparent 0 22px, var(--s-create) 0 25px, transparent 0 33px, var(--s-words) 0 36px, transparent 0 45px, var(--s-practice) 0 47px, transparent 0);
 }
 .me-identity { display: flex; align-items: center; gap: 26px; min-width: 0; }
 
-/* The person's picture is the notehead on the strings. */
+/* The person's picture, in the shape of a notehead. */
 .me-avatar { position: relative; flex: none; display: grid; place-items: center; animation: pluck-in 700ms var(--ease-spring) both; }
 .me-identity img,
 .me-avatar-placeholder {
@@ -68,16 +71,17 @@
 .me-avatar-placeholder.is-small svg { width: 22px; height: 22px; }
 .me-eyebrow { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 6px; font-size: calc(15px * var(--ts)); font-weight: 700; color: var(--accent-text); }
 .me-hero .me-eyebrow { color: inherit; }
-.me-hero h1 { margin: 0; width: fit-content; padding-inline-end: 14px; background: var(--bottle); font-size: clamp(46px, 7vw, 96px); font-weight: 900; font-stretch: var(--wide-display); line-height: 0.88; color: var(--leaf); }
-.me-subtitle { margin: 10px 0 0; width: fit-content; max-width: 58ch; padding-inline-end: 12px; background: var(--bottle); font-size: calc(16px * var(--ts)); line-height: 1.55; color: #c4dccf; }
+.me-hero h1 { margin: 0; font-size: clamp(46px, 7vw, 96px); font-weight: 900; font-stretch: var(--wide-display); line-height: 0.88; color: var(--leaf); }
+.me-subtitle { margin: 10px 0 0; max-width: 58ch; font-size: calc(16px * var(--ts)); line-height: 1.55; color: #c4dccf; }
 .me-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .me-hero-actions .secondary-button,
 .me-hero-actions .primary-button { min-height: 48px; padding-inline: 20px; border: 0; }
 .me-hero-actions .secondary-button { background: var(--leaf); color: #062824; }
+.me-hero-actions .secondary-button svg { color: inherit; }
 .me-hero-actions .secondary-button:hover:not(:disabled) { background: #fff; color: #062824; }
 .me-hero-actions .primary-button { background: var(--s-notation); color: #062824; }
 @media (max-width: 719.98px) {
-  .me-hero { padding-block: 34px 30px; }
+  .me-hero { padding-block: 28px calc(var(--staff) + 42px); }
   .me-identity { gap: 16px; }
   .me-identity img,
   .me-avatar-placeholder:not(.is-small) { width: 92px; height: 68px; }
@@ -198,7 +202,7 @@
   color: var(--on-accent);
   box-shadow: none;
 }
-.me-kinds .chip-toggle.active b { background: rgba(255, 255, 255, 0.28); }
+.me-kinds .chip-toggle.active b { background: color-mix(in oklab, currentColor 22%, transparent); }
 .me-kinds .chip-toggle.active svg { color: var(--on-accent); }
 
 .me-tags-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-muted); }

@@ -21,7 +21,6 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { AssistantLauncher } from "./AssistantLauncher";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AssistantHistory } from "./AssistantHistory";
 import { AiError, chatStream, type AssistantMode, type ChatMessage } from "../lib/aiApi";
@@ -61,12 +60,6 @@ type Props = {
   /** The tool the visitor is on, so the assistant can be asked "how do I use this?". */
   toolId?: string | null;
   toolTitle: string | null;
-  /**
-   * Whether to draw the floating launcher while the panel is closed. On a
-   * phone the shell's tab bar carries the way in (and the launcher's class),
-   * so the shell turns this one off there.
-   */
-  launcher?: boolean;
 };
 
 /**
@@ -292,7 +285,7 @@ export function AiAssistant(props: Props) {
 
 type Confirmation = { call: ActionCall; spec: ActionSpec; resolve: (approved: boolean) => void };
 
-function AssistantConversation({ open, onClose, onOpen, toolId = null, toolTitle, launcher = true }: Props) {
+function AssistantConversation({ open, onClose, onOpen, toolId = null, toolTitle }: Props) {
   const { user, signInWithGoogle } = useAuth();
   const { rules: creditRules } = useCredits();
   const userId = user?.id ?? null;
@@ -923,7 +916,6 @@ function AssistantConversation({ open, onClose, onOpen, toolId = null, toolTitle
 
   return (
     <>
-      {!open && launcher && <AssistantLauncher onOpen={onOpen} />}
       {open && (
         <aside ref={panelRef} tabIndex={-1} data-string="notation" className={`assistant-panel on-deep ${busy ? "is-busy" : ""}`} aria-label="העוזר של כלי מוזיקה">
           <div className="assistant-resize" onPointerDown={startResize} role="separator" aria-orientation="vertical" aria-label="שינוי רוחב העוזר" title="גרור כדי לשנות רוחב" />
