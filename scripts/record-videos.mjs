@@ -51,14 +51,16 @@ const ids = args.filter((a) => !a.startsWith("--"));
 const WORK = mkdtempSync(join(tmpdir(), "record-videos-"));
 const SONG = join(WORK, "song.wav");
 const SONG2 = join(WORK, "song-2.wav");
-const CLIP = join(WORK, "clip.mp4");
+// WebM: the open-source Chromium that records on deploy has no AAC or H.264.
+const CLIP = join(WORK, "clip.webm");
 function prepareInputs() {
   const demo = join(ROOT, "public", "demo.wav");
   execFileSync("ffmpeg", ["-v", "error", "-y", "-i", demo, "-c:a", "pcm_s16le", SONG]);
   execFileSync("ffmpeg", ["-v", "error", "-y", "-i", demo, "-af", "asetrate=44100*1.12,aresample=44100", SONG2]);
   execFileSync("ffmpeg", [
     "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=25:duration=8",
-    "-i", demo, "-t", "8", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", CLIP,
+    "-i", demo, "-t", "8", "-c:v", "libvpx", "-deadline", "realtime", "-b:v", "1500k",
+    "-pix_fmt", "yuv420p", "-c:a", "libopus", "-shortest", CLIP,
   ]);
 }
 
