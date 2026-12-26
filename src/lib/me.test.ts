@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
+import { itemCount,
   activityByDay,
   expiryLabel,
   exportName,
@@ -130,5 +130,13 @@ describe("naming things", () => {
   it("files a work under its tool with its extension", () => {
     expect(exportName(work({ createdAt: at(1), title: "שיר", kind: "vocals" }), "x.wav")).toBe("הסרת שירה/שיר.wav");
     expect(exportName(work({ createdAt: at(1), title: "שיר" }), null)).toBe("תווים/שיר");
+  });
+});
+
+describe("itemCount", () => {
+  it("speaks of one work in the singular", () => {
+    expect(itemCount(1)).toBe("פריט אחד");
+    expect(itemCount(0)).toBe("0 פריטים");
+    expect(itemCount(4)).toBe("4 פריטים");
   });
 });

@@ -47,7 +47,7 @@ import "./songcard.css";
 let fontsPromise: Promise<void> | null = null;
 
 /**
- * The canvas does not wait for web fonts: text drawn before Rubik arrives is
+ * The canvas does not wait for web fonts: text drawn before the site's font arrives is
  * drawn in a fallback face and stays that way in the PNG. So the card asks
  * for every weight it uses — with Hebrew and Latin sample text, since each
  * script is its own file — and draws again once they are in. A slow network
@@ -58,7 +58,7 @@ function loadCardFonts() {
   const fonts = typeof document !== "undefined" ? document.fonts : undefined;
   if (!fonts?.load) return (fontsPromise = Promise.resolve());
   const sample = "אבגדהוזחטיכלמנסעפצקרשת ABCabc 0123456789 /.-";
-  const loads = [400, 500, 600, 700, 800].map((weight) => fonts.load(`${weight} 64px "Rubik Variable"`, sample));
+  const loads = [400, 500, 600, 700, 800].map((weight) => fonts.load(`${weight} 64px "Noto Sans Hebrew Variable"`, sample));
   fontsPromise = Promise.race([
     Promise.all(loads).then(() => undefined),
     new Promise<void>((resolve) => window.setTimeout(resolve, 4000)),

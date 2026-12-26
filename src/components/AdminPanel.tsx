@@ -430,7 +430,7 @@ export function AdminPanel({ section: sectionRoute, onSection, onHome }: Props) 
   }
 
   return (
-    <div className="admin-page adm" style={{ "--accent-hue": 250 } as CSSProperties}>
+    <div className="admin-page adm" style={{ "--accent-hue": 101 } as CSSProperties}>
       <header className="adm-head">
         <div className="adm-head-text">
           <p className="adm-kicker">

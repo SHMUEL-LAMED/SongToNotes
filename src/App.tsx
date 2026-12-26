@@ -30,12 +30,14 @@ import { setSignedIn, startAnalytics, trackLeave, trackView } from "./lib/analyt
 import { useAuth } from "./lib/auth";
 import { balanceOf, referralLink, untilReset } from "./lib/credits";
 import { useCredits } from "./lib/creditsContext";
+import { turnPage } from "./lib/pageTurn";
 import { useRoute } from "./lib/router";
 import { useSiteControl } from "./lib/siteControl";
 import { langForModel } from "./lib/i18n";
 import { recordToolVisit, useRecentTools } from "./lib/prefs";
 import { useCommandKey } from "./lib/useCommandKey";
 import { PHONE_QUERY, useMediaQuery } from "./lib/useMediaQuery";
+import { setWarmer } from "./lib/warm";
 import { ASSISTANT_TARGET, useToolPromo } from "./lib/toolPromo";
 import { ACCENT_CHOICES, useAccent, useTheme, type ThemePreference } from "./lib/theme";
 import { createShare, shareTokenFromRoute } from "./lib/share";
@@ -95,6 +97,12 @@ const TOOL_LOADERS = {
   sing: () => import("./tools/SingTrainerTool").then((module) => ({ default: module.SingTrainerTool })),
   notes: () => import("./tools/TranscriberTool").then((module) => ({ default: module.TranscriberTool })),
 };
+
+// A tool's code is fetched as the pointer reaches its name (see lib/warm.ts).
+setWarmer((id) => {
+  const loaders: Record<string, (() => Promise<unknown>) | undefined> = TOOL_LOADERS;
+  void loaders[id]?.().catch(() => undefined);
+});
 
 const AnalyzeTool = lazy(TOOL_LOADERS["analyze"]);
 const BeatMakerTool = lazy(TOOL_LOADERS["beats"]);
@@ -387,19 +395,22 @@ function WorkspaceApp() {
   }, [user]);
 
   const go = useCallback(
-    (next: string) => {
-      setPending(null);
-      navigate(next);
-    },
+    (next: string) =>
+      turnPage(() => {
+        setPending(null);
+        navigate(next);
+      }),
     [navigate],
   );
 
   const openWork = useCallback(
     (work: SavedWork) => {
       const target = KIND_TOOL[work.kind];
-      setPending((current) => ({ key: (current?.key ?? 0) + 1, work, route: target }));
       setAccountOpen(false);
-      navigate(target);
+      turnPage(() => {
+        setPending((current) => ({ key: (current?.key ?? 0) + 1, work, route: target }));
+        navigate(target);
+      });
     },
     [navigate],
   );

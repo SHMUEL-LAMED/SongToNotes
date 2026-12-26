@@ -35,7 +35,7 @@ import {
 
 /**
  * A stand-in for canvas measureText: every character is 11/20 of the font
- * size wide (Rubik's average is close), read from the CSS font string.
+ * size wide (Noto Sans Hebrew's average is close), read from the CSS font string.
  */
 const measure: Measure = (text, font) => {
   const size = Number(/(\d+)px/.exec(font)?.[1] ?? 16);

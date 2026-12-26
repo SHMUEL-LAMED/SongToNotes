@@ -1,19 +1,17 @@
-import { Calculator, Download, Library, Mic, MicVocal, ScrollText, Search, Sparkles, X } from "lucide-react";
-import { speechRecognition } from "../lib/voiceSearch";
+import { CircleDot, Gauge, Guitar, MoveHorizontal, SlidersHorizontal, Sparkles, Timer, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 /** Bump when the list below changes, so returning visitors see it once more. */
-const SEEN_KEY = "musictools.whatsnew.v2026-12c";
+const SEEN_KEY = "musictools.whatsnew.v2026-12d";
 
-/** `keys`: only for a device with a keyboard and a mouse; `voice`: only where the browser hears speech. */
+/** `keys`: only for a device with a keyboard and a mouse. */
 const ITEMS = [
-  { icon: MicVocal, title: "חדש: מאמן שירה", text: "האתר משמיע תו, אתם שרים, ומחוג מראה אם הקול גבוה או נמוך.", keys: false },
-  { icon: ScrollText, title: "חדש: קריאת תווים", text: "תו על החמשה, לוחצים על שמו — במפתח סול ובמפתח פה.", keys: false },
-  { icon: Library, title: "חדש: מילון אקורדים", text: "כל אקורד בגיטרה ובפסנתר, מחשבון קאפו, וזיהוי אקורד מתווים.", keys: false },
-  { icon: Calculator, title: "חדש: מחשבון מוזיקלי", text: "טאפ־טמפו, זמני דיליי במילישניות, תדר לתו ומשך שיר.", keys: false },
-  { icon: Mic, title: "חיפוש בקול", text: "בחיפוש לוחצים על המיקרופון ואומרים „תפתח את המטרונום”. זהו.", keys: false, voice: true },
-  { icon: Search, title: "הקישו / לחיפוש", text: "מכל עמוד, בלי עכבר: כלי, עבודה או פעולה.", keys: true },
-  { icon: Download, title: "אפליקציה במכשיר", text: "בדפדפנים שתומכים בכך: „התקנת האפליקציה” באזור האישי.", keys: false },
+  { icon: Guitar, title: "האתר הוא כלי מיתר", text: "חמישה מיתרים, חמש משפחות של כלים. לוחצים על מיתר והוא מנגן.", keys: false },
+  { icon: SlidersHorizontal, title: "האתר מתכוונן אליכם", text: "אומרים אם אתם מנגנים, שרים או מלמדים, והכלים שלכם עולים ראשונים.", keys: false },
+  { icon: Timer, title: "מטרונום עם משקולת", text: "גוררים את המשקולת, משתיקים פעמות, והוא מאיץ לבד תוך כדי אימון.", keys: false },
+  { icon: CircleDot, title: "גלגל מקצב", text: "בתופים וביטים: התיבה כגלגל שמסתובב, טבעת לכל תוף.", keys: false },
+  { icon: Gauge, title: "טיונר עם מיתר חי", text: "הגל נודד כשהצליל מזייף, ונעצר כשהוא מדויק.", keys: false },
+  { icon: MoveHorizontal, title: "מחוונים חכמים", text: "לחיצה כפולה מחזירה להתחלה, ו־Shift בגרירה מזיז לאט ובדיוק.", keys: true },
 ];
 
 function touchOnly() {
@@ -37,8 +35,7 @@ export function WhatsNew({ paused = false }: { paused?: boolean }) {
   const [open, setOpen] = useState(false);
 
   const touch = touchOnly();
-  const hears = speechRecognition() !== null;
-  const items = ITEMS.filter((item) => !(touch && item.keys) && !(item.voice && !hears));
+  const items = ITEMS.filter((item) => !(touch && item.keys));
 
   useEffect(() => {
     if (seen()) return;

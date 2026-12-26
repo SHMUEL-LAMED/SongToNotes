@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { turnPage } from "./pageTurn";
 
 /**
  * Hash routing keeps every tool linkable and the browser's back button
@@ -33,17 +34,28 @@ export function currentRoute(): string {
 }
 
 export function useRoute() {
-  const [route, setRoute] = useState(currentRoute);
+  const [route, setRouteState] = useState(currentRoute);
+  // The route last put on screen: an address change that only confirms what
+  // `navigate` already did does not turn the page a second time.
+  const shown = useRef(route);
+  const setRoute = useCallback((next: string) => {
+    shown.current = next;
+    setRouteState(next);
+  }, []);
 
   useEffect(() => {
-    const onChange = () => setRoute(currentRoute());
+    // Back, forward, a link or an address typed by hand.
+    const onChange = () => {
+      const next = currentRoute();
+      if (next !== shown.current) turnPage(() => setRoute(currentRoute()));
+    };
     window.addEventListener("hashchange", onChange);
     window.addEventListener("popstate", onChange);
     return () => {
       window.removeEventListener("hashchange", onChange);
       window.removeEventListener("popstate", onChange);
     };
-  }, []);
+  }, [setRoute]);
 
   /**
    * Opens a page. `replace` swaps the current history entry instead of
@@ -72,7 +84,9 @@ export function useRoute() {
       return;
     }
     window.location.hash = target;
-  }, []);
+    // The event that reports it comes later; the page changes with the click.
+    setRoute(currentRoute());
+  }, [setRoute]);
 
   return { route, navigate };
 }

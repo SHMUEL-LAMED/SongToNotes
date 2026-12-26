@@ -17,19 +17,14 @@
   padding: 16px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--line);
-  background:
-    linear-gradient(90deg, transparent, oklch(0.7 0.16 var(--accent-hue) / 0.5), transparent) top / 100% 1px no-repeat,
-    radial-gradient(60% 140% at 100% 50%, color-mix(in srgb, var(--danger) 10%, transparent), transparent 65%),
-    var(--surface-2);
-  box-shadow: var(--inner-highlight);
+  background: var(--surface-2);
+  box-shadow: none;
   transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
 }
 .recorder-stage.is-countin,
 .recorder-stage.is-recording {
   border-color: color-mix(in srgb, var(--danger) 45%, transparent);
-  background:
-    radial-gradient(60% 140% at 100% 50%, color-mix(in srgb, var(--danger) 22%, transparent), transparent 70%),
-    var(--danger-soft);
+  background: var(--danger-soft);
 }
 
 .recorder-record {
@@ -41,8 +36,8 @@
   border: 0;
   border-radius: 50%;
   color: #fff;
-  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--danger) 70%, white), var(--danger) 70%);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--danger) 12%, transparent), 0 8px 22px color-mix(in srgb, var(--danger) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: color-mix(in srgb, var(--danger) 70%, white);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--danger) 12%, transparent);
   cursor: pointer;
   transition: transform 0.18s var(--ease), filter 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
@@ -68,7 +63,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--ts));
   font-weight: 700;
   color: var(--text-soft);
 }
@@ -90,12 +85,11 @@
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   color: var(--text);
-  letter-spacing: -0.02em;
   text-align: start;
 }
 .recorder-clock small { font-size: 0.5em; font-weight: 600; color: var(--text-muted); }
 .recorder-countin { color: var(--danger); }
-.recorder-hint { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+.recorder-hint { font-size: calc(13px * var(--ts)); color: var(--text-muted); line-height: 1.5; }
 
 .recorder-meter {
   flex: 1 1 100%;
@@ -110,7 +104,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--success), var(--warning) 75%, var(--danger));
+  background: var(--success);
   transition: inline-size 0.06s linear;
 }
 
@@ -129,7 +123,7 @@
 .recorder-import:has(input:disabled) input { cursor: not-allowed; }
 .recorder-count {
   margin-inline-start: auto;
-  font-size: 13px;
+  font-size: calc(13px * var(--ts));
   font-weight: 700;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
@@ -149,13 +143,11 @@
   border-radius: var(--radius);
   border: 1px solid var(--line);
   border-inline-start: 4px solid var(--track-color);
-  background:
-    radial-gradient(50% 120% at 100% 0%, color-mix(in srgb, var(--track-color) 9%, transparent), transparent 70%),
-    var(--surface);
-  box-shadow: var(--shadow-xs);
+  background: var(--surface);
+  box-shadow: none;
   transition: opacity 0.18s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
 }
-.recorder-track:hover { box-shadow: var(--shadow-sm); border-color: var(--line-strong); border-inline-start-color: var(--track-color); }
+.recorder-track:hover { box-shadow: none; border-color: var(--line-strong); border-inline-start-color: var(--track-color); }
 :root[data-theme="dark"] .recorder-track { --track-color: oklch(0.76 0.13 var(--track-hue)); }
 .recorder-track.is-silent { opacity: 0.55; }
 
@@ -185,7 +177,7 @@
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--ts));
   font-weight: 700;
   text-overflow: ellipsis;
   transition: border-color 0.18s var(--ease), background 0.18s var(--ease);
@@ -199,7 +191,7 @@
 }
 .recorder-track-time {
   flex: none;
-  font-size: 12.5px;
+  font-size: calc(13px * var(--ts));
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -239,13 +231,13 @@
   display: flex;
   justify-content: space-between;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: calc(13px * var(--ts));
   font-weight: 600;
   color: var(--text-soft);
 }
 .recorder-track-controls b { color: var(--accent-text); font-variant-numeric: tabular-nums; }
 
-.recorder-footnote { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+.recorder-footnote { margin: 0; font-size: calc(13px * var(--ts)); color: var(--text-muted); }
 
 .recorder-empty {
   display: flex;
@@ -254,11 +246,11 @@
   padding: 18px;
   border-radius: var(--radius-lg);
   border: 1.5px dashed var(--line-strong);
-  background: radial-gradient(70% 120% at 100% 0%, var(--accent-tint), transparent 70%);
+  background: var(--accent-tint);
   color: var(--text-muted);
 }
-.recorder-empty svg { flex: none; box-sizing: content-box; padding: 8px; border-radius: var(--radius-sm); color: var(--on-accent); background: var(--accent-grad); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); margin-top: -4px; }
-.recorder-empty p { margin: 0; font-size: 14px; line-height: 1.65; }
+.recorder-empty svg { flex: none; box-sizing: content-box; padding: 8px; border-radius: var(--radius-sm); color: var(--on-accent); background: var(--accent-grad); box-shadow: none; margin-top: -4px; }
+.recorder-empty p { margin: 0; font-size: calc(14px * var(--ts)); line-height: 1.65; }
 
 /* ---- settings ---- */
 

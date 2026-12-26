@@ -5,7 +5,6 @@ import {
   Clock3,
   Cloud,
   Copy,
-  Gift,
   ShieldCheck,
   Sparkles,
   Star,
@@ -23,8 +22,7 @@ import { clearRecentTools, useFavorites, useRecentTools } from "../lib/prefs";
 import { findTool, type ToolDefinition } from "../lib/tools";
 import { KIND_LABELS, KIND_TOOL, cachedWorks, describeWork, listWorks, type SavedWork } from "../lib/works";
 import { Button, SectionHead } from "../ui";
-import { spotlight } from "../lib/spotlight";
-import { FinalCall, HomeHero, StatsBand, ToolMarquee, VideoTour, WaysIn } from "./HomeHero";
+import { HomeHero, RoleBand, VideoTour } from "./HomeHero";
 import { QuickStart } from "./QuickStart";
 import { SiteFooter } from "./SiteFooter";
 import { ToolMosaic } from "./ToolMosaic";
@@ -67,9 +65,10 @@ function greeting(now: Date) {
 }
 
 /**
- * The home page: the headline beside the quick start, the visitor's own
- * studio (when there is anything in it), every tool, the routes, the word
- * about credits and the promises.
+ * The home page: the playable strings with the headline and the quick start,
+ * the visitor's own studio (when there is anything in it), what brings them
+ * here, every tool on its string, the routes, the videos, the word about
+ * credits and the promises.
  */
 export function Home({ onOpen, onOpenWork, disabledTools = NO_TOOLS, onFeedback, onOpenPalette }: Props) {
   const { user, profile } = useAuth();
@@ -101,18 +100,14 @@ export function Home({ onOpen, onOpenWork, disabledTools = NO_TOOLS, onFeedback,
   const scrollToCatalog = () => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <div className="home" onPointerMove={spotlight}>
+    <div className="home">
       <HomeHero
-        kicker={firstName ? `${greeting(now)}, ${firstName}` : "הסטודיו המוזיקלי שלך, בדפדפן"}
+        kicker={firstName ? `${greeting(now)}, ${firstName}` : "כלי מוזיקה, חינם ובדפדפן"}
         onOpen={onOpen}
         onCatalog={scrollToCatalog}
       >
         <QuickStart disabledTools={disabledTools} onOther={onOpenPalette} />
       </HomeHero>
-
-      <ToolMarquee onOpen={onOpen} disabledTools={disabledTools} />
-
-      <StatsBand />
 
       {(favoriteTools.length > 0 || recent.length > 0 || works.length > 0) && (
         <Studio
@@ -127,26 +122,24 @@ export function Home({ onOpen, onOpenWork, disabledTools = NO_TOOLS, onFeedback,
         />
       )}
 
-      <WaysIn onOpen={onOpen} disabledTools={disabledTools} />
-
-      <VideoTour onOpen={onOpen} disabledTools={disabledTools} />
+      <RoleBand recent={recentTools} onOpen={onOpen} disabledTools={disabledTools} />
 
       <ToolMosaic onOpen={onOpen} disabledTools={disabledTools} />
 
       <WorkflowStories onOpen={onOpen} disabledTools={disabledTools} />
 
+      <VideoTour onOpen={onOpen} disabledTools={disabledTools} />
+
       <CreditsBand onOpen={onOpen} />
 
       <Pledge />
-
-      <FinalCall onOpen={onOpen} />
 
       <SiteFooter onOpen={onOpen} onFeedback={onFeedback} />
     </div>
   );
 }
 
-/** The promises in four ruled columns: what the site does with your files, and what it does for you. */
+/** The promises in four columns: what the site does with your files, and what it does for you. */
 const Pledge = memo(function Pledge() {
   return (
     <section className="pledge aura-pledge" aria-labelledby="promises-title">
@@ -196,9 +189,9 @@ const CreditsBand = memo(function CreditsBand({ onOpen }: { onOpen: (id: string)
   };
 
   return (
-    <section className="credits-band credits-promo" aria-labelledby="credits-promo-title">
-      <span className="credits-promo-icon" aria-hidden="true">
-        <Gift size={22} />
+    <section className="credits-band credits-promo" data-string="words" aria-labelledby="credits-promo-title">
+      <span className="credits-promo-count" aria-hidden="true">
+        {user && status ? balanceOf(status) : rules.daily}
       </span>
       <div className="credits-promo-copy">
         <h2 id="credits-promo-title">
@@ -303,7 +296,7 @@ function Studio({ lastTool, favoriteTools, recentTools, canClear, works, disable
                     <button
                       type="button"
                       className="studio-work"
-                      style={{ "--accent-hue": tool?.hue ?? 292 } as CSSProperties}
+                      style={{ "--accent-hue": tool?.hue ?? 101 } as CSSProperties}
                       onClick={() => onOpenWork(work)}
                     >
                       <WorkThumb work={work} className="is-tiny" />
@@ -338,7 +331,7 @@ function LastOpened({ tool, off, onOpen }: { tool: ToolDefinition; off: boolean;
       </p>
       <div className="studio-last-tool">
         <span className="studio-last-icon" aria-hidden="true">
-          <Icon size={24} />
+          <Icon size={34} />
         </span>
         <span className="studio-last-text">
           <b>{tool.title}</b>
@@ -394,9 +387,8 @@ function ShelfGroup({
                 disabled={off}
                 title={off ? "מכובה זמנית" : tool.tagline}
               >
-                <span className="led" aria-hidden="true" />
-                <span className="studio-app-icon" aria-hidden="true">
-                  <Icon size={18} />
+                <span className="note-head" aria-hidden="true">
+                  <Icon size={17} />
                 </span>
                 <span className="studio-app-name">{tool.title}</span>
                 {off && <span className="sr-only">מכובה זמנית</span>}

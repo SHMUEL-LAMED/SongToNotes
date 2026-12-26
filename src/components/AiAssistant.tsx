@@ -925,7 +925,7 @@ function AssistantConversation({ open, onClose, onOpen, toolId = null, toolTitle
     <>
       {!open && launcher && <AssistantLauncher onOpen={onOpen} />}
       {open && (
-        <aside ref={panelRef} tabIndex={-1} className={`assistant-panel ${busy ? "is-busy" : ""}`} aria-label="העוזר של כלי מוזיקה">
+        <aside ref={panelRef} tabIndex={-1} data-string="notation" className={`assistant-panel on-deep ${busy ? "is-busy" : ""}`} aria-label="העוזר של כלי מוזיקה">
           <div className="assistant-resize" onPointerDown={startResize} role="separator" aria-orientation="vertical" aria-label="שינוי רוחב העוזר" title="גרור כדי לשנות רוחב" />
           <header className="assistant-head">
             <span className="assistant-orb" aria-hidden="true">

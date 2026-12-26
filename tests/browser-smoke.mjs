@@ -82,7 +82,7 @@ await page.goto(BASE, { waitUntil: "networkidle" });
 
 // --- hub ---
 const cards = await page.locator(".tool-card").count();
-log(cards === 25, "hub renders a card for each of the 25 tools in the menu (tabs live inside them)", `found ${cards}`);
+log(cards === 28, "hub renders a card for each of the 28 tools in the menu (tabs live inside them)", `found ${cards}`);
 
 await page.locator(".hub-search input").fill("קריוקי");
 await page.waitForTimeout(150);
@@ -262,7 +262,7 @@ log(true, "speed: time-stretch renders and the transport appears");
 // --- metronome starts and stops ---
 await page.goto(`${BASE}#/metronome`, { waitUntil: "load" });
 await page.waitForTimeout(400);
-const metroButton = page.locator(".tool-body button").first();
+const metroButton = page.locator(".metronome-actions .primary-button");
 await metroButton.click();
 await page.waitForTimeout(700);
 log(true, "metronome: start button responds");
@@ -706,8 +706,8 @@ log((await page.locator(".transcript-jump").count()) === 1, "transcript: each se
 await page.goto(`${BASE}#/s/0123456789abcdef`, { waitUntil: "load" });
 await page.waitForSelector(".share-page", { timeout: 10_000 });
 log(true, "share: a token route opens the share page instead of the hub");
-await page.waitForFunction(() => document.querySelector(".share-page .error-message") || document.querySelector(".share-page .tool-intro"), null, { timeout: 20_000 });
-log((await page.locator(".share-page .error-message, .share-page .tool-intro").count()) > 0, "share: the page resolves the token (here: not reachable, explained)");
+await page.waitForFunction(() => document.querySelector(".share-page .share-poster h1"), null, { timeout: 20_000 });
+log((await page.locator(".share-page .share-poster h1").count()) > 0, "share: the page resolves the token (here: not reachable, explained)");
 
 // --- the assistant: a corner button on every page, a panel with a sign-in prompt when signed out ---
 log(await page.locator(".assistant-launcher").isVisible(), "assistant: the launcher sits at the corner of the page");
@@ -830,6 +830,8 @@ log(
 await page.locator(".account-button").click();
 await page.waitForSelector(".quick-open");
 await page.locator(".quick-open").click();
+// The page opens on its overview; the gallery is the tab beside it.
+await page.locator(".admin-tab", { hasText: "הגלריה" }).click();
 await page.waitForSelector(".me-tile", { timeout: 10_000 });
 log(page.url().endsWith("#/me"), "area: the drawer opens the full personal area", page.url().split("#")[1]);
 const tiles = await page.locator(".me-tile").count();

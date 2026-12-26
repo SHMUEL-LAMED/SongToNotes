@@ -1,5 +1,5 @@
 import { ArrowLeft, ChevronDown, FileAudio, Forward, Loader2, Sparkles } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { receivingTools, sendOffer, useFileOffer, type FileOffer } from "../lib/currentFile";
 import { currentRoute } from "../lib/router";
 
@@ -18,6 +18,28 @@ function useSender() {
       .finally(() => setSending(null));
   };
   return { sending, error, send };
+}
+
+/** Closes an open menu on a press outside it and on Esc, which gives the focus back to its button. */
+function useMenuDismiss(open: boolean, rootRef: RefObject<HTMLElement | null>, toggle: string, setOpen: (open: boolean) => void) {
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      setOpen(false);
+      rootRef.current?.querySelector<HTMLElement>(toggle)?.focus();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey, true);
+    };
+  }, [open, rootRef, setOpen, toggle]);
 }
 
 /**
@@ -93,24 +115,7 @@ export function SendFileMenu({ file }: { file: File }) {
   const tool = currentRoute();
   const targets = receivingTools(tool);
 
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.stopPropagation();
-      setOpen(false);
-      rootRef.current?.querySelector<HTMLElement>(".send-file-toggle")?.focus();
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey, true);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey, true);
-    };
-  }, [open]);
+  useMenuDismiss(open, rootRef, ".send-file-toggle", setOpen);
 
   if (!targets.length) return null;
   const offer: FileOffer = { kind: "source", name: file.name, tool, get: () => file };
@@ -152,6 +157,72 @@ export function SendFileMenu({ file }: { file: File }) {
             </p>
           )}
         </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The file on the desk, in the top bar of a tool: what is open now, and
+ * every tool it can go to next, without scrolling to the foot of the page.
+ */
+export function DeskChip({ disabledTools = [] }: { disabledTools?: readonly string[] }) {
+  const offer = useFileOffer();
+  const [open, setOpen] = useState(false);
+  const { sending, error, send } = useSender();
+  const rootRef = useRef<HTMLDivElement>(null);
+  useMenuDismiss(open, rootRef, ".desk-toggle", setOpen);
+  if (!offer) return null;
+  const targets = receivingTools(offer.tool, disabledTools);
+  if (!targets.length) return null;
+  const isResult = offer.kind === "result";
+
+  return (
+    <div className="desk" ref={rootRef}>
+      <button
+        type="button"
+        className="desk-toggle"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((current) => !current)}
+        title="הקובץ שעל השולחן: לשלוח לכלי אחר"
+      >
+        <span className="desk-note" aria-hidden="true">
+          {isResult ? <Sparkles size={14} /> : <FileAudio size={14} />}
+        </span>
+        <bdi>{offer.name}</bdi>
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="desk-menu" role="menu" aria-label="לשלוח את הקובץ לכלי">
+          <p>{isResult ? "התוצאה עוברת" : "הקובץ עובר"} כמו שהוא אל:</p>
+          {targets.map((target, index) => {
+            const Icon = target.icon;
+            return (
+              <button
+                key={target.id}
+                type="button"
+                role="menuitem"
+                className="desk-item"
+                style={{ "--accent-hue": target.hue, "--i": index } as CSSProperties}
+                onClick={() => {
+                  send(offer, target.id);
+                  setOpen(false);
+                }}
+                disabled={Boolean(sending)}
+              >
+                {sending === target.id ? <Loader2 size={15} className="spin" /> : <Icon size={15} />}
+                <b>{target.quick}</b>
+                <small>{target.title}</small>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {error && (
+        <p className="error-message desk-error" role="alert">
+          {error}
+        </p>
       )}
     </div>
   );

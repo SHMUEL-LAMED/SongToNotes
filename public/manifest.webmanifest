@@ -1,7 +1,7 @@
 {
   "name": "כלי מוזיקה — הסטודיו המוזיקלי שלך בדפדפן",
   "short_name": "כלי מוזיקה",
-  "description": "24 כלי מוזיקה בדפדפן: שיר לתווים ו-MIDI, הסרת שירה, אקורדים, צלצולים, מכונת תופים, מכוון, מטרונום, פסנתר, מאמן שמיעה ועוד. הכול רץ במכשיר שלכם.",
+  "description": "28 כלי מוזיקה בדפדפן: שיר לתווים ו-MIDI, הסרת שירה, אקורדים, צלצולים, מכונת תופים, מכוון, מטרונום, פסנתר, מאמן שמיעה ועוד. הכול רץ במכשיר שלכם.",
   "lang": "he",
   "dir": "rtl",
   "start_url": "./",
@@ -9,8 +9,8 @@
   "id": "/SongToNotes/",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#09090d",
-  "background_color": "#09090d",
+  "theme_color": "#0b3b36",
+  "background_color": "#0b3b36",
   "categories": [
     "music",
     "productivity",

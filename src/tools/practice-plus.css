@@ -18,8 +18,8 @@
 .reading-clef { fill: currentColor; }
 .reading-note ellipse { fill: currentColor; transition: fill 0.2s var(--ease, ease); }
 .reading-note .reading-note-hole { fill: var(--surface); }
-.reading-staff[data-state="right"] .reading-note ellipse:first-child { fill: oklch(0.62 0.17 150); }
-.reading-staff[data-state="wrong"] .reading-note ellipse:first-child { fill: oklch(0.6 0.2 25); }
+.reading-staff[data-state="right"] .reading-note ellipse:first-child { fill: var(--success); }
+.reading-staff[data-state="wrong"] .reading-note ellipse:first-child { fill: var(--danger); }
 
 .reading-answers {
   width: 100%;
@@ -114,8 +114,8 @@
 .mini-key { position: absolute; top: 0; padding: 0; border: 1px solid var(--line-strong); }
 .mini-key.is-white { height: 100%; background: #fbfbf8; border-radius: 0 0 6px 6px; z-index: 1; }
 .mini-key.is-black { height: 62%; background: #1d1f25; border-radius: 0 0 4px 4px; z-index: 2; border-color: #000; }
-.mini-key.is-lit.is-white { background: oklch(0.82 0.13 var(--accent-hue)); }
-.mini-key.is-lit.is-black { background: oklch(0.55 0.2 var(--accent-hue)); }
+.mini-key.is-lit.is-white { background: var(--paint); }
+.mini-key.is-lit.is-black { background: var(--paint); }
 button.mini-key { cursor: pointer; }
 button.mini-key:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: -3px; z-index: 3; }
 
@@ -166,14 +166,14 @@ button.mini-key:focus-visible { outline: 3px solid var(--accent-ring); outline-o
 .sing-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; list-style: none; margin: 0; padding: 0; }
 .sing-steps li { min-width: 42px; padding: 4px 8px; border-radius: var(--radius-pill); border: 1px solid var(--line); font-size: 0.85rem; color: var(--text-muted); }
 .sing-steps li[data-state="now"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
-.sing-steps li[data-state="done"] { color: oklch(0.55 0.15 150); border-color: oklch(0.7 0.12 150 / 0.6); }
+.sing-steps li[data-state="done"] { color: var(--success); border-color: var(--success); }
 .sing-meter {
   position: relative;
   width: min(100%, 520px);
   height: 64px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  background: linear-gradient(90deg, oklch(0.65 0.15 250 / 0.18), transparent 35%, transparent 65%, oklch(0.65 0.18 30 / 0.18));
+  background: var(--surface-2);
   overflow: hidden;
 }
 .sing-zone {
@@ -181,8 +181,8 @@ button.mini-key:focus-visible { outline: 3px solid var(--accent-ring); outline-o
   inset-block: 0;
   left: 50%;
   translate: -50% 0;
-  background: oklch(0.7 0.15 150 / 0.28);
-  border-inline: 1px solid oklch(0.62 0.15 150 / 0.7);
+  background: var(--success-soft);
+  border-inline: 1px solid var(--success);
 }
 .sing-needle {
   position: absolute;
@@ -195,16 +195,16 @@ button.mini-key:focus-visible { outline: 3px solid var(--accent-ring); outline-o
   opacity: 0.35;
 }
 .sing-needle[data-live="true"] { background: var(--text); opacity: 1; }
-.sing-stage[data-on="true"] .sing-needle { background: oklch(0.55 0.17 150); }
+.sing-stage[data-on="true"] .sing-needle { background: var(--success); }
 .sing-label { position: absolute; bottom: 4px; font-size: 0.72rem; color: var(--text-muted); }
 .sing-label.is-low { left: 8px; }
 .sing-label.is-high { right: 8px; }
 .sing-hold { width: min(100%, 520px); height: 8px; border-radius: 4px; background: var(--surface-sunken); overflow: hidden; }
-.sing-hold div { height: 100%; background: oklch(0.62 0.16 150); transition: width 0.08s linear; }
+.sing-hold div { height: 100%; background: var(--success); transition: width 0.08s linear; }
 .sing-words { margin: 0; min-height: 1.5em; font-weight: 700; }
 .sing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: center; }
 .sing-actions button { display: inline-flex; align-items: center; gap: 7px; }
-.sing-error { margin: 0; color: oklch(0.55 0.2 25); font-weight: 600; }
+.sing-error { margin: 0; color: var(--danger); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
   .sing-needle, .sing-hold div, .chordbook-pill, .reading-note ellipse { transition: none; }

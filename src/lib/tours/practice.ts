@@ -5,7 +5,7 @@ export const PRACTICE_TOURS: Record<string, TourStep[]> = {
   tuner: [
     {
       target: ".tool-body.tuner .tuner-stage",
-      title: "המחוג והתו",
+      title: "המחוג, התו והמיתר",
       text: "כאן מופיעים התו שנקלט, הסטייה בסנטים והתדר. „מכוון ✓” מופיע כשהסטייה עד 5 סנט; אחרת כתוב אם למתוח או לשחרר.",
     },
     {
@@ -44,7 +44,12 @@ export const PRACTICE_TOURS: Record<string, TourStep[]> = {
     {
       target: ".tool-body.metronome .beat-dots",
       title: "פעמות התיבה",
-      text: "נקודה לכל פעמה בתיבה, והראשונה מודגשת כמו הקליק שלה. בזמן הנגינה נדלקת הנקודה של הפעמה הנוכחית והמטוטלת זזה.",
+      text: "תו לכל פעמה בתיבה. לחיצה על תו מחליפה אותו: מודגש, רגיל או שקט. בזמן הנגינה קופץ התו של הפעמה הנוכחית.",
+    },
+    {
+      target: ".tool-body.metronome .swing",
+      title: "המשקולת",
+      text: "כמו במטרונום אמיתי: גוררים את המשקולת למעלה כדי להאט ולמטה כדי להאיץ, גם תוך כדי נגינה.",
     },
     {
       target: ".tool-body.metronome .metronome-actions .primary-button",
@@ -60,6 +65,11 @@ export const PRACTICE_TOURS: Record<string, TourStep[]> = {
       target: ".tool-body.metronome .settings-panel",
       title: "משקל, חלוקה וצליל",
       text: "בוחרים משקל (2/4 עד 7/8), חלוקת משנה שמוסיפה קליקים חלשים בין הפעמות, צליל (קליק, עץ או ביפ) ועוצמה. ההגדרות נזכרות במכשיר.",
+    },
+    {
+      target: ".tool-body.metronome .trainers",
+      title: "אימון קצב",
+      text: "„מאיצים לבד” מעלה את הקצב כל כמה תיבות עד היעד. „בודקים קצב פנימי” משתיק תיבות שלמות, כדי לראות אם נשארתם בקצב.",
     },
     {
       target: ".tool-body.metronome .preset-strip",

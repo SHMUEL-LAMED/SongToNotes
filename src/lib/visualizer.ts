@@ -586,7 +586,7 @@ export type SceneFrame = {
   coverShape?: "square" | "window" | "stage";
 };
 
-export const CANVAS_FONT = '"Rubik Variable", Rubik, Heebo, "Segoe UI", system-ui, "Arial Hebrew", sans-serif';
+export const CANVAS_FONT = '"Noto Sans Hebrew Variable", Heebo, "Segoe UI", system-ui, "Arial Hebrew", sans-serif';
 
 /** Draws `image` to fill `box` without distorting it, cropping what spills over. */
 export function coverFit(sourceWidth: number, sourceHeight: number, box: Box) {

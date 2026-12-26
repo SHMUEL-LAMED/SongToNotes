@@ -32,12 +32,8 @@
   padding: 14px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--line);
-  background:
-    linear-gradient(90deg, transparent, oklch(0.72 0.18 var(--accent-hue) / 0.55), transparent) top / 100% 1px no-repeat,
-    radial-gradient(70% 60% at 50% 40%, oklch(0.65 0.18 var(--accent-hue) / 0.16), transparent 72%),
-    repeating-conic-gradient(var(--surface-sunken) 0 25%, transparent 0 50%) 0 0 / 22px 22px,
-    var(--surface);
-  box-shadow: var(--shadow-sm), var(--inner-highlight);
+  background: repeating-conic-gradient(var(--surface-sunken) 0 25%, transparent 0 50%) 0 0 / 22px 22px, var(--surface);
+  box-shadow: none;
   min-width: 0;
 }
 
@@ -50,7 +46,7 @@
   max-width: 100%;
   max-height: min(70vh, 760px);
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-md), 0 18px 40px -20px oklch(0.6 0.2 var(--accent-hue) / 0.55);
+  box-shadow: var(--shadow-md);
 }
 .songcard-preview[data-size="post"] .songcard-canvas { max-height: min(62vh, 620px); }
 
@@ -63,13 +59,13 @@
   border: 1px solid color-mix(in srgb, var(--success) 30%, transparent);
   background: var(--success-soft);
   color: var(--success);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--ts));
   font-weight: 600;
 }
 
 .songcard-send { display: flex; flex-direction: column; gap: 12px; }
 .songcard-send .settings-title { margin-bottom: 0; }
-.songcard-send-note { margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+.songcard-send-note { margin: 0; font-size: calc(13px * var(--ts)); color: var(--text-muted); line-height: 1.55; }
 .songcard-send .share-site-targets { justify-content: flex-start; }
 .songcard-send .share-site-target { flex: 1 1 84px; max-width: 120px; }
 .songcard-copy { align-self: flex-start; }
@@ -84,7 +80,7 @@
   border: 1px solid var(--accent-line);
   background: var(--accent-soft);
   color: var(--accent-text);
-  font-size: 13px;
+  font-size: calc(13px * var(--ts));
   font-weight: 700;
 }
 .setting-field small.songcard-warning { color: var(--warning); }
@@ -99,7 +95,7 @@
   border-radius: var(--radius-pill);
   background: var(--surface-sunken);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: calc(13px * var(--ts));
 }
 
 .songcard-cover-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -112,7 +108,7 @@
   border: 1px solid var(--line);
 }
 
-.songcard-size-hint { font-weight: 500; font-size: 11.5px; opacity: 0.9; margin-inline-start: 4px; }
+.songcard-size-hint { font-weight: 500; font-size: calc(13px * var(--ts)); opacity: 0.9; margin-inline-start: 4px; }
 
 .songcard-swatch {
   width: 18px;
@@ -139,7 +135,7 @@ input.songcard-hue[type="range"]::-webkit-slider-thumb { margin-top: -6px; }
   align-items: flex-start;
   gap: 8px;
   margin: 16px 0 0;
-  font-size: 12.5px;
+  font-size: calc(13px * var(--ts));
   line-height: 1.55;
   color: var(--text-muted);
 }

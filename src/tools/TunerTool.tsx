@@ -8,6 +8,7 @@ import { parseNoteName } from "../lib/noteNames";
 import { useAssistantTool } from "../lib/useAssistantTool";
 import { useSaveWork } from "../lib/useSaveWork";
 import type { SavedWork } from "../lib/works";
+import { StrobeString } from "../components/StrobeString";
 import { ToolActions } from "../components/ToolFrame";
 import { Fader } from "../ui";
 
@@ -366,28 +367,9 @@ export function TunerTool({ initial = null }: Props) {
 
       <div className={`tuner-stage ${inTune ? "is-in-tune" : ""} ${display ? "has-signal" : ""}`}>
         <svg viewBox="0 0 320 190" className="tuner-gauge" aria-hidden="true">
-          <defs>
-            <linearGradient id="tuner-arc" x1="0" x2="1">
-              <stop offset="0" stopColor="hsl(20 90% 60%)" />
-              <stop offset="0.5" stopColor="hsl(150 70% 50%)" />
-              <stop offset="1" stopColor="hsl(20 90% 60%)" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M 30 160 A 130 130 0 0 1 290 160"
-            fill="none"
-            stroke="var(--line-strong)"
-            strokeWidth="12"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 30 160 A 130 130 0 0 1 290 160"
-            fill="none"
-            stroke="url(#tuner-arc)"
-            strokeWidth="12"
-            strokeLinecap="round"
-            opacity={display ? 0.75 : 0.25}
-          />
+          <path className="tuner-arc" d="M 30 160 A 130 130 0 0 1 290 160" />
+          {/* The five cents either side that count as true. */}
+          <path className="tuner-true" d="M 146.4 30.7 A 130 130 0 0 1 173.6 30.7" />
           {[-50, -25, 0, 25, 50].map((mark) => {
             const angle = ((mark / 50) * 60 - 90) * (Math.PI / 180);
             const x1 = 160 + Math.cos(angle) * 112;
@@ -444,6 +426,8 @@ export function TunerTool({ initial = null }: Props) {
             </>
           )}
         </div>
+
+        <StrobeString cents={display ? display.cents : null} level={reading?.level ?? 0} inTune={inTune} />
 
         <div className="level-meter tuner-level" aria-hidden="true">
           <div style={{ width: `${Math.round((reading?.level ?? 0) * 100)}%` }} />

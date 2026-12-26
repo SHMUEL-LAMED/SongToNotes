@@ -1,228 +1,187 @@
-import { ArrowLeft, Cloud, Clapperboard, LockKeyhole, Music4, Scissors, Search, Sparkles, Wand2, WifiOff, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Wand2 } from "lucide-react";
 import { memo, useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { spotlight } from "../lib/spotlight";
 import { MENU_TOOLS, TOOLS, findTool, type ToolDefinition } from "../lib/tools";
+import { ROLES, isCalm, rolePicks, setTuning, useTuning, type Role } from "../lib/tuning";
+import { warmTool } from "../lib/warm";
 import { Button } from "../ui";
+import { Kinetic } from "./Kinetic";
+import { ringAll, ringString } from "../lib/ring";
+import { Strings } from "./Strings";
 import { VideoPlayer } from "./ToolVideo";
 
-/**
- * The home page's front: the headline with its turning word, the live
- * spectrum, the strip of every tool, the figures, the three ways in and the
- * closing call. Everything here is drawn by the page itself (markup and CSS),
- * never as an image: filters replace pictures they have not reviewed.
- */
-
-/** The words the headline turns through. */
-const WORDS = ["לתווים", "לאקורדים", "לקריוקי", "לצלצול", "ל־MIDI"];
-
-/** The three promises under the actions. */
-const PILLARS: { icon: LucideIcon; text: string }[] = [
-  { icon: LockKeyhole, text: "פרטי — העיבוד בדפדפן" },
-  { icon: WifiOff, text: "עובד גם בלי רשת" },
-  { icon: Cloud, text: "נשמר אם מתחברים" },
+/** What a song can become here, each on the string it belongs to. */
+const TURNS = [
+  { word: "לתווים", string: "notation" },
+  { word: "לקריוקי", string: "edit" },
+  { word: "לרמיקס", string: "create" },
+  { word: "למילים", string: "words" },
+  { word: "לאימון", string: "practice" },
 ];
 
-/** Bar heights for the spectrum, fixed so every render draws the same skyline. */
-const SPECTRUM = Array.from({ length: 64 }, (_, i) => {
-  const wave = Math.sin(i * 0.37) * 0.5 + Math.sin(i * 0.11 + 1.3) * 0.35 + Math.sin(i * 1.7) * 0.15;
-  return Math.round(28 + (wave + 1) * 34);
-});
-
-function reducedMotion() {
-  return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-}
-
-/** Turns through WORDS every few seconds; stays on the first for a visitor who asked for less motion. */
-function useTurningWord() {
-  const [index, setIndex] = useState(0);
+/** The word on show. It changes every few seconds, and plucks its string as it lands; it holds still for whoever asked for calm. */
+function useTurn() {
+  const [at, setAt] = useState(0);
   useEffect(() => {
-    if (reducedMotion()) return;
-    const timer = window.setInterval(() => setIndex((i) => (i + 1) % WORDS.length), 2600);
+    if (isCalm()) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden || window.scrollY > window.innerHeight) return;
+      setAt((now) => {
+        const next = (now + 1) % TURNS.length;
+        window.setTimeout(() => ringString(TURNS[next].string, 0.8), 260);
+        return next;
+      });
+    }, 3400);
     return () => window.clearInterval(timer);
   }, []);
-  return index;
+  return TURNS[at];
 }
+
+/** The rings around a guitar's sound hole, one per string, each turning at its own pace. */
+const RINGS = [
+  { id: "notation", r: 193, width: 11, dash: "2.4 1.6", turn: 90 },
+  { id: "edit", r: 178, width: 8, dash: "0.7 1.3", turn: -64 },
+  { id: "create", r: 164, width: 12, dash: "5 2.14", turn: 120 },
+  { id: "words", r: 150, width: 7, dash: "1 1", turn: -80 },
+  { id: "practice", r: 138, width: 10, dash: "3.2 0.8", turn: 54 },
+];
 
 type HeroProps = {
   kicker: string;
   onOpen: (id: string) => void;
   onCatalog: () => void;
-  /** The quick-start deck, set beside the headline. */
+  /** The quick start, inside the sound hole. */
   children: ReactNode;
 };
 
+/**
+ * The top of the page is the instrument itself: five strings across the
+ * whole width that bend, swing and sound under the pointer, the headline
+ * lying on them, and a sound hole that takes a song.
+ */
 export function HomeHero({ kicker, onOpen, onCatalog, children }: HeroProps) {
-  const index = useTurningWord();
+  const turn = useTurn();
+  useEffect(() => {
+    const timer = window.setTimeout(() => ringAll(0.9), 650);
+    return () => window.clearTimeout(timer);
+  }, []);
   return (
-    <section className="hub-hero px-hero" aria-labelledby="hero-title">
-      <div className="px-hero-sky" aria-hidden="true">
-        <span className="px-blob px-blob-a" />
-        <span className="px-blob px-blob-b" />
-        <span className="px-blob px-blob-c" />
-        <span className="px-grid" />
-      </div>
-
-      <div className="hero-copy px-hero-copy">
-        <p className="px-kicker">
-          <span className="px-live" aria-hidden="true" />
-          {kicker}
-        </p>
-        <h1 id="hero-title" className="px-title">
-          <span className="sr-only">הופכים כל שיר לתווים, לאקורדים, לקריוקי.</span>
-          <span aria-hidden="true" className="px-title-line">הופכים כל שיר</span>
-          <span aria-hidden="true" className="px-title-turn">
-            {WORDS.map((word, i) => (
-              <span key={word} className={`px-word${i === index ? " is-on" : ""}${i === (index + WORDS.length - 1) % WORDS.length ? " is-out" : ""}`}>
-                {word}
-              </span>
+    <section className="hub-hero on-deep" aria-labelledby="hero-title">
+      <div className="hero-neck">
+        <Strings className="hero-strings" weight={10} reach={64} places={[0.14, 0.32, 0.5, 0.68, 0.86]} playable />
+        <div className="hero-copy">
+          <p className="hero-kicker">{kicker}</p>
+          <h1 id="hero-title" aria-label="הופכים כל שיר לתווים, לקריוקי, לרמיקס, למילים ולאימון">
+            <span className="hero-line" aria-hidden="true">
+              <Kinetic text="הופכים כל שיר" />
+            </span>
+            <span className="hero-line hero-turn" data-string={turn.string} aria-hidden="true">
+              <Kinetic key={turn.word} text={turn.word} />
+            </span>
+          </h1>
+        </div>
+        <div className="hero-hole">
+          <svg className="rosette" viewBox="0 0 400 400" aria-hidden="true">
+            {RINGS.map((ring) => (
+              <circle
+                key={ring.id}
+                cx="200"
+                cy="200"
+                r={ring.r}
+                pathLength={100}
+                strokeWidth={ring.width}
+                strokeDasharray={ring.dash}
+                style={{ stroke: `var(--s-${ring.id})`, "--turn": `${Math.abs(ring.turn)}s`, "--way": ring.turn > 0 ? "normal" : "reverse" } as CSSProperties}
+              />
             ))}
-          </span>
-        </h1>
-        <p className="px-lead">
-          {MENU_TOOLS.length} כלים למוזיקאים — תווים, קריוקי, אקורדים, צלצולים, מכונת תופים, טיונר ועוד. רובם רצים אצלך
-          במכשיר, בלי להעלות את הקובץ לשום מקום.
+          </svg>
+          {children}
+        </div>
+      </div>
+      <div className="hero-foot">
+        <p className="hero-lead">
+          {MENU_TOOLS.length} כלים למי שמנגן, שר, יוצר או רק צריך צלצול. רובם רצים אצלכם במכשיר, בלי להעלות את הקובץ לשום מקום.
         </p>
-        <div className="hero-actions px-actions">
-          <Button variant="primary" size="lg" className="hero-cta px-cta" icon={<Wand2 size={18} aria-hidden="true" />} onClick={() => onOpen("notes")}>
+        <div className="hero-actions">
+          <Button variant="primary" size="lg" icon={<Wand2 size={18} aria-hidden="true" />} onClick={() => onOpen("notes")}>
             הפכו שיר לתווים
           </Button>
-          <Button size="lg" className="px-ghost" onClick={onCatalog}>
+          <Button size="lg" onClick={onCatalog}>
             לכל הכלים <ArrowLeft size={16} aria-hidden="true" />
           </Button>
         </div>
-        <ul className="px-pillars">
-          {PILLARS.map(({ icon: Icon, text }) => (
-            <li key={text}>
-              <Icon size={15} aria-hidden="true" />
-              {text}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="px-stage">
-        <span className="px-ring px-ring-1" aria-hidden="true" />
-        <span className="px-ring px-ring-2" aria-hidden="true" />
-        <div className="px-stage-card">{children}</div>
-      </div>
-
-      <div className="px-spectrum" aria-hidden="true">
-        {SPECTRUM.map((height, i) => (
-          <i key={i} style={{ "--h": `${height}%`, "--d": `${(i % 16) * -0.11}s`, "--i": i } as CSSProperties} />
-        ))}
+        <p className="hero-hint">המיתרים מנגנים. לוחצים וגוררים.</p>
       </div>
     </section>
   );
 }
 
-/** Every tool on a strip that drifts sideways; the copy that closes the loop is hidden from readers. */
-export const ToolMarquee = memo(function ToolMarquee({ onOpen, disabledTools }: { onOpen: (id: string) => void; disabledTools: string[] }) {
-  const tools = MENU_TOOLS.filter((tool) => !disabledTools.includes(tool.id));
-  const row = (copy: boolean) => (
-    <ul className="px-marquee-row" aria-hidden={copy || undefined}>
-      {tools.map((tool) => {
-        const Icon = tool.icon;
-        return (
-          <li key={tool.id}>
-            <button type="button" tabIndex={copy ? -1 : undefined} style={{ "--accent-hue": tool.hue } as CSSProperties} onClick={() => onOpen(tool.id)}>
-              <Icon size={16} aria-hidden="true" />
-              {tool.title}
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
-  return (
-    <nav className="px-marquee" aria-label="כל הכלים בשורה אחת">
-      <div className="px-marquee-track">
-        {row(false)}
-        {row(true)}
-      </div>
-    </nav>
-  );
-});
+/** Which string each answer is painted in. */
+const ROLE_STRING: Record<Role, string> = { player: "notation", quick: "edit", producer: "create", singer: "words", teacher: "practice" };
+const ROLE_ORDER: Role[] = ["player", "quick", "producer", "singer", "teacher"];
 
-/** The figures, large. */
-export const StatsBand = memo(function StatsBand() {
-  const stats = [
-    { value: String(MENU_TOOLS.length), label: "כלים במקום אחד" },
-    { value: "₪0", label: "לכל הכלים שבדפדפן" },
-    { value: "0", label: "הרשמות כדי להתחיל" },
-    { value: "✈", label: "רוב הכלים עובדים גם במצב טיסה" },
-  ];
+/**
+ * "What brings you here?": five bands of colour. The one chosen opens and
+ * holds the tools that person usually needs (the ones they keep opening
+ * first), and the menu and the catalogue follow the same order.
+ */
+export const RoleBand = memo(function RoleBand({
+  recent,
+  onOpen,
+  disabledTools,
+}: {
+  recent: readonly string[];
+  onOpen: (id: string) => void;
+  disabledTools: string[];
+}) {
+  const { role } = useTuning();
+  const roles = ROLE_ORDER.map((id) => ROLES.find((item) => item.id === id)!);
   return (
-    <section className="px-stats" aria-label="במספרים">
-      <ul>
-        {stats.map((stat) => (
-          <li key={stat.label}>
-            <strong>{stat.value}</strong>
-            <span>{stat.label}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-});
-
-const WAYS = [
-  { id: "notes", icon: Music4, title: "הפקת תווים", description: "הקלטה או שיר הופכים לתווים, ל־MIDI ולתרגול נגינה.", hue: 292, art: "roll" },
-  { id: "ringtone", icon: Scissors, title: "יצירת צלצול", description: "בוחרים קטע, מעדנים בפתיחה ובסיום ומורידים.", hue: 20, art: "wave" },
-  { id: "identify", icon: Search, title: "זיהוי מנגינה", description: "שומעים משהו? גלו מה הקטע.", hue: 200, art: "radar" },
-] as const;
-
-/** The three common ways in, as a bento of large lit cards. */
-export const WaysIn = memo(function WaysIn({ onOpen, disabledTools }: { onOpen: (id: string) => void; disabledTools: string[] }) {
-  return (
-    <section className="discovery-section px-ways" aria-labelledby="discovery-title">
-      <header className="px-head">
-        <p className="px-eyebrow">
-          <Sparkles size={14} aria-hidden="true" /> מתחילים ליצור
-        </p>
-        <h2 id="discovery-title">מה תרצו לעשות היום?</h2>
-      </header>
-      <div className="px-bento" onPointerMove={spotlight}>
-        {WAYS.map(({ id, icon: Icon, title, description, hue, art }) => (
-          <button
-            key={id}
-            type="button"
-            data-spot
-            disabled={disabledTools.includes(id)}
-            className={`px-way px-way-${art}`}
-            style={{ "--accent-hue": hue } as CSSProperties}
-            onClick={() => onOpen(id)}
-          >
-            <span className="px-way-art" aria-hidden="true">
-              {art === "roll" &&
-                [3, 5, 2, 6, 4, 1, 5, 3, 6, 2, 4, 5].map((row, i) => <i key={i} style={{ "--r": row, "--c": i } as CSSProperties} />)}
-              {art === "wave" && SPECTRUM.slice(8, 40).map((h, i) => <i key={i} style={{ "--h": `${h}%` } as CSSProperties} />)}
-              {art === "radar" && (
-                <>
-                  <i />
-                  <i />
-                  <i />
-                  <b />
-                </>
+    <section className="roles" aria-labelledby="roles-title">
+      <h2 id="roles-title">מה מביא אתכם לכאן?</h2>
+      <div className="roles-row" data-chosen={role ? "true" : undefined}>
+        {roles.map((item) => {
+          const on = item.id === role;
+          const picks = on ? rolePicks(role, recent, disabledTools, 5).map(findTool).filter((tool): tool is ToolDefinition => Boolean(tool)) : [];
+          return (
+            <div key={item.id} className={`role${on ? " is-on" : ""}`} data-string={ROLE_STRING[item.id]}>
+              <button
+                type="button"
+                className="role-key"
+                aria-pressed={on}
+                onClick={() => {
+                  setTuning({ role: on ? null : item.id });
+                  ringString(ROLE_STRING[item.id], 1);
+                }}
+              >
+                <b>{item.label}</b>
+                <small>{on ? "האתר מסודר בשבילכם. לחיצה נוספת מחזירה לסדר הרגיל." : item.hint}</small>
+              </button>
+              {on && (
+                <ul className="role-picks">
+                  {picks.map((tool, index) => {
+                    const Icon = tool.icon;
+                    return (
+                      <li key={tool.id} style={{ "--i": index } as CSSProperties}>
+                        <button type="button" onClick={() => onOpen(tool.id)} onPointerEnter={() => warmTool(tool.id)}>
+                          <span className="note-head" aria-hidden="true">
+                            <Icon size={18} />
+                          </span>
+                          {tool.title}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
-            </span>
-            <span className="px-way-icon">
-              <Icon size={22} aria-hidden="true" />
-            </span>
-            <span className="px-way-text">
-              <strong>{title}</strong>
-              <small>{description}</small>
-            </span>
-            <span className="px-way-go" aria-hidden="true">
-              <ArrowLeft size={18} />
-            </span>
-          </button>
-        ))}
+            </div>
+          );
+        })}
       </div>
     </section>
   );
 });
 
-/** The tools whose videos the home page offers first, in this order. */
+/** The tools on the video shelf: the ones that are easiest to grasp by watching. */
 const TOUR = ["notes", "vocals", "chordbook", "sing", "ringtone", "beats", "reading", "piano"];
 
 /**
@@ -238,66 +197,36 @@ export const VideoTour = memo(function VideoTour({ onOpen, disabledTools }: { on
   if (!tool) return null;
   const total = TOOLS.filter((item) => item.video).length;
   return (
-    <section className="px-tour" aria-labelledby="tour-title">
-      <header className="px-head">
-        <p className="px-eyebrow">
-          <Clapperboard size={14} aria-hidden="true" /> סרטוני הסבר
-        </p>
-        <h2 id="tour-title">רואים — ומבינים בחצי דקה</h2>
-        <p className="section-lead">לכל כלי יש סרטון קצר שמראה בדיוק איך משתמשים בו — {total} סרטונים, פחות מדקה כל אחד.</p>
+    <section className="video-tour on-deep" aria-labelledby="tour-title">
+      <header className="video-tour-head">
+        <h2 id="tour-title">חצי דקה, והבנתם</h2>
+        <p>לכל כלי יש סרטון קצר שמראה איך משתמשים בו: {total} סרטונים, פחות מדקה כל אחד.</p>
       </header>
-      <div className="px-tour-body" style={{ "--accent-hue": tool.hue } as CSSProperties}>
-        <div className="px-tour-list" role="group" aria-label="בחירת סרטון">
-          {tools.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className="px-tour-pick"
-                aria-pressed={item.id === tool.id}
-                style={{ "--accent-hue": item.hue } as CSSProperties}
-                onClick={() => setCurrent(item.id)}
-              >
-                <span className="px-tour-icon" aria-hidden="true">
-                  <Icon size={18} />
-                </span>
-                <span className="px-tour-text">
-                  <strong>{item.title}</strong>
-                  <small>{item.tagline}</small>
-                </span>
-              </button>
-            );
-          })}
+      <div className="video-tour-body" style={{ "--accent-hue": tool.hue } as CSSProperties}>
+        <div className="video-tour-list" role="group" aria-label="בחירת סרטון">
+          {tools.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="video-tour-pick"
+              aria-pressed={item.id === tool.id}
+              style={{ "--accent-hue": item.hue } as CSSProperties}
+              onClick={() => setCurrent(item.id)}
+            >
+              {item.title}
+            </button>
+          ))}
         </div>
-        <div className="px-tour-stage">
+        <div className="video-tour-stage">
           <VideoPlayer key={tool.id} tool={tool} autoStart={watching} onStart={onStart} />
-          <div className="px-tour-foot">
-            <p>
-              <strong>{tool.title}</strong> — {tool.tagline}
-            </p>
-            <Button variant="secondary" onClick={() => onOpen(tool.id)}>
-              פתחו את הכלי <ArrowLeft size={16} aria-hidden="true" />
+          <div className="video-tour-foot">
+            <p>{tool.tagline}</p>
+            <Button variant="primary" onClick={() => onOpen(tool.id)}>
+              לפתוח את הכלי <ArrowLeft size={16} aria-hidden="true" />
             </Button>
           </div>
         </div>
       </div>
-    </section>
-  );
-});
-
-/** The last word on the page: one big invitation. */
-export const FinalCall = memo(function FinalCall({ onOpen }: { onOpen: (id: string) => void }) {
-  return (
-    <section className="px-final" aria-labelledby="final-title">
-      <div className="px-final-glow" aria-hidden="true" />
-      <h2 id="final-title">
-        יש לכם שיר? <span>יש לכם תווים.</span>
-      </h2>
-      <p>בוחרים קובץ, וכעבור רגע הוא תווים, אקורדים או קריוקי — ישר בדפדפן.</p>
-      <Button variant="primary" size="lg" className="px-cta" icon={<Wand2 size={18} aria-hidden="true" />} onClick={() => onOpen("notes")}>
-        מתחילים עכשיו
-      </Button>
     </section>
   );
 });

@@ -28,7 +28,7 @@ export function ToolPromo({
     <div
       className="app-notice tool-promo"
       role="status"
-      style={{ "--accent-hue": tool?.hue ?? 292 } as CSSProperties}
+      style={{ "--accent-hue": tool?.hue ?? 101 } as CSSProperties}
       onKeyDown={(event) => {
         if (event.key === "Escape") onClose();
       }}

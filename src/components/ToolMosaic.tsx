@@ -3,7 +3,11 @@ import { memo, useMemo, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { useFavorites } from "../lib/prefs";
 import { MENU_GROUPS, MENU_TOOLS, type ToolDefinition } from "../lib/tools";
+import { orderGroups, useTuning } from "../lib/tuning";
+import { warmTool } from "../lib/warm";
 import { Button, Chip, ChipToggle, SectionHead } from "../ui";
+import { ringString } from "../lib/ring";
+import { Strings } from "./Strings";
 
 type Filter = "all" | "favorites" | string;
 
@@ -43,12 +47,14 @@ function matches(tool: ToolDefinition, needle: string) {
 
 /**
  * The catalogue (`#catalog`): a search and a row of filters that stay in
- * reach as the page scrolls, then one group per menu group, each a grid of
- * tool cards. The search reads titles, taglines, descriptions and tags (a
+ * reach as the page scrolls, then one full-width band per menu group, in its
+ * string's colour and with the string itself along its top, ordered by what
+ * the visitor said they came for. The search reads titles, taglines, descriptions and tags (a
  * family's tags include its tabs', so "karaoke" finds the tool that has it).
  */
 export const ToolMosaic = memo(function ToolMosaic({ onOpen, disabledTools }: { onOpen: (id: string) => void; disabledTools: string[] }) {
   const { favorites, toggle, isFavorite } = useFavorites();
+  const { role } = useTuning();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const chipsRef = useRef<HTMLDivElement>(null);
@@ -94,7 +100,7 @@ export const ToolMosaic = memo(function ToolMosaic({ onOpen, disabledTools }: { 
 
   const groups = useMemo(
     () =>
-      MENU_GROUPS.map((group) => {
+      orderGroups(role).map((group) => {
         const tools = found
           .filter((tool) => {
             if (GROUP_OF.get(tool.id) !== group.id) return false;
@@ -105,7 +111,7 @@ export const ToolMosaic = memo(function ToolMosaic({ onOpen, disabledTools }: { 
           .sort((a, b) => Number(b.id === FLAGSHIP) - Number(a.id === FLAGSHIP));
         return { group, tools };
       }).filter((entry) => entry.tools.length > 0),
-    [favorites, filter, found],
+    [favorites, filter, found, role],
   );
   const shown = groups.reduce((sum, entry) => sum + entry.tools.length, 0);
 
@@ -116,8 +122,8 @@ export const ToolMosaic = memo(function ToolMosaic({ onOpen, disabledTools }: { 
 
   return (
     <section className="catalog" id="catalog" aria-labelledby="catalog-title">
-      <SectionHead id="catalog-title" kicker="הקטלוג" title="כל הכלים">
-        <p>סמנו ☆ כדי להצמיד כלי לתפריט ולראש הדף.</p>
+      <SectionHead id="catalog-title" title={`${MENU_TOOLS.length} כלים על חמישה מיתרים`}>
+        <p>הכוכב מצמיד כלי לתפריט ולראש הדף.</p>
       </SectionHead>
 
       <div className="catalog-bar aura-controls">
@@ -161,7 +167,10 @@ export const ToolMosaic = memo(function ToolMosaic({ onOpen, disabledTools }: { 
 
       <div className="catalog-groups" ref={catalogRef}>
         {groups.map(({ group, tools }) => (
-          <section key={group.id} className="catalog-group" aria-labelledby={`group-${group.id}`}>
+          <section key={group.id} className="catalog-group" data-string={group.id} aria-labelledby={`group-${group.id}`}>
+            <div className="group-string">
+              <Strings ink only={group.id} places={[0.5]} weight={9} reach={30} playable />
+            </div>
             <header className="catalog-group-head">
               <h3 id={`group-${group.id}`}>{group.label}</h3>
               <p>{BLURBS[group.id]}</p>
@@ -223,7 +232,7 @@ type CardProps = {
 };
 
 /**
- * One tool: its mark, its name (the card's one real button, stretched over
+ * One tool, a note on its band: its mark, its name (the card's one real button, stretched over
  * the card) and tagline, and the star. The description is there for readers,
  * as the button's description, and for the search.
  */
@@ -234,9 +243,14 @@ function ToolCard({ tool, flagship, off, pinned, onToggle, onOpen }: CardProps) 
     <article
       className={`tool-card${flagship ? " is-flagship" : ""}${off ? " is-off" : ""}`}
       style={{ "--accent-hue": tool.hue } as CSSProperties}
+      onPointerEnter={() => {
+        warmTool(tool.id);
+        const group = GROUP_OF.get(tool.id);
+        if (group) ringString(group, 0.35);
+      }}
     >
-      <span className="tool-card-icon" aria-hidden="true">
-        <Icon size={20} />
+      <span className="note-head tool-card-icon" aria-hidden="true">
+        <Icon size={flagship ? 34 : 22} />
       </span>
       <div className="tool-card-text">
         <div className="tool-card-head">
@@ -257,10 +271,7 @@ function ToolCard({ tool, flagship, off, pinned, onToggle, onOpen }: CardProps) 
         </p>
         {flagship && (
           <p className="tool-card-outputs" aria-hidden="true">
-            <span className="tool-card-output-dot" />
-            <span>תווים</span><span className="tool-card-output-divider">·</span>
-            <bdi dir="ltr">MIDI</bdi><span className="tool-card-output-divider">·</span>
-            <bdi dir="ltr">MusicXML</bdi>
+            תווים, <bdi dir="ltr">MIDI</bdi> ו־<bdi dir="ltr">MusicXML</bdi>
           </p>
         )}
       </div>
@@ -271,7 +282,7 @@ function ToolCard({ tool, flagship, off, pinned, onToggle, onOpen }: CardProps) 
         aria-pressed={pinned}
         aria-label={pinned ? `הסרת ${tool.title} מהמועדפים` : `הוספת ${tool.title} למועדפים`}
       >
-        <Star size={16} />
+        <Star size={19} />
       </button>
     </article>
   );

@@ -6,64 +6,6 @@
    the buttons match the tool instead of carrying a colour of their own.
    ========================================================================== */
 
-:root {
-  /* The bubble's glass, tuned per theme below. */
-  --tour-glass: rgba(255, 255, 255, 0.9);
-}
-:root[data-theme="dark"] {
-  --tour-glass: rgba(21, 21, 28, 0.88);
-}
-
-/* ---- the button: one of the top bar's pills; only its mark is coloured ---- */
-
-.tour-button {
-  flex: none;
-  height: 38px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding-block: 0;
-  padding-inline: 4px 14px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: var(--text-soft);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: border-color 0.18s var(--ease), background 0.18s var(--ease), box-shadow 0.18s var(--ease), transform 0.18s var(--ease);
-}
-.tour-button:hover {
-  border-color: var(--line-strong);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-xs);
-}
-.tour-button:active { transform: translateY(0) scale(0.97); }
-.tour-button[aria-pressed="true"] {
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-.tour-button-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  background: var(--brand-gradient);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 10px -4px color-mix(in srgb, var(--brand-2) 75%, transparent);
-}
-
-/* Where the bar is short of room, the word goes and the mark stays. */
-@container topbar (max-width: 420px) {
-  .tour-button { width: 38px; padding: 0; border-radius: 11px; justify-content: center; }
-  .tour-button > span:last-child { display: none; }
-}
-
 /* ---- the tour ---- */
 
 .tour {
@@ -80,7 +22,7 @@
 .tour-dim {
   position: absolute;
   inset: 0;
-  fill: rgba(6, 6, 12, 0.62);
+  fill: rgba(3, 26, 23, 0.78);
   pointer-events: none;
 }
 
@@ -90,98 +32,62 @@
 .tour-hole {
   position: fixed;
   border-radius: 14px;
-  box-shadow:
-    0 0 0 2px oklch(0.82 0.15 var(--accent-hue)),
-    0 0 0 6px oklch(0.72 0.2 var(--accent-hue) / 0.28),
-    0 0 40px 6px oklch(0.7 0.2 var(--accent-hue) / 0.45);
+  box-shadow: 0 0 0 2px var(--paint), 0 0 0 6px color-mix(in oklab, var(--string) 28%, transparent);
   pointer-events: none;
 }
 
-/* A glass card with a lit top edge and a glow of the page's colour behind it. */
+/* The bubble: a flat card, tilted a hair, hanging off the lit part. */
 .tour-bubble {
   position: fixed;
-  width: min(380px, calc(100vw - 24px));
-  padding: 14px 16px 16px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--line-strong);
-  background:
-    linear-gradient(90deg, transparent, oklch(0.78 0.17 var(--accent-hue) / 0.75), transparent) top / 100% 1px no-repeat,
-    radial-gradient(90% 60% at 100% 0%, oklch(0.7 0.2 var(--accent-hue) / 0.16), transparent 60%),
-    radial-gradient(70% 50% at 0% 100%, oklch(0.7 0.2 calc(var(--accent-hue) + 50) / 0.1), transparent 60%),
-    var(--tour-glass);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  width: min(400px, calc(100vw - 24px));
+  padding: 20px 22px 22px;
+  border-radius: var(--r-3);
+  background: var(--surface);
   color: var(--text);
-  box-shadow:
-    var(--shadow-lg),
-    0 0 0 1px oklch(0.7 0.2 var(--accent-hue) / 0.14),
-    0 26px 70px -30px oklch(0.65 0.22 var(--accent-hue) / 0.65);
-  animation: tour-in 0.26s var(--ease);
+  animation: tour-in 0.42s var(--ease-spring);
 }
 
-/* A small point toward the lit part. */
+/* A point toward the lit part. */
 .tour-bubble::before {
   content: "";
   position: absolute;
-  left: calc(var(--tour-arrow) - 8px);
-  width: 16px;
-  height: 16px;
-  background: var(--tour-glass);
-  border: 1px solid var(--line-strong);
+  left: calc(var(--tour-arrow) - 11px);
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: var(--surface);
   transform: rotate(45deg);
   display: none;
 }
-.tour[data-placement="below"] .tour-bubble::before {
-  display: block;
-  top: -9px;
-  border-bottom-color: transparent;
-  border-right-color: transparent;
-}
-.tour[data-placement="above"] .tour-bubble::before {
-  display: block;
-  bottom: -9px;
-  border-top-color: transparent;
-  border-left-color: transparent;
-}
+.tour[data-placement="below"] .tour-bubble::before { display: block; top: -9px; }
+.tour[data-placement="above"] .tour-bubble::before { display: block; bottom: -9px; }
 
-/* Told in the middle of the screen: a little larger, a little more lit. */
-.tour[data-placement="center"] .tour-bubble {
-  width: min(440px, calc(100vw - 24px));
-  padding: 18px 20px 20px;
-  background:
-    linear-gradient(90deg, transparent, oklch(0.78 0.17 var(--accent-hue) / 0.85), transparent) top / 100% 1px no-repeat,
-    radial-gradient(90% 60% at 100% 0%, oklch(0.7 0.2 var(--accent-hue) / 0.22), transparent 62%),
-    radial-gradient(70% 55% at 0% 100%, oklch(0.7 0.2 calc(var(--accent-hue) + 50) / 0.14), transparent 62%),
-    var(--tour-glass);
-  box-shadow:
-    var(--shadow-lg),
-    0 0 0 1px oklch(0.7 0.2 var(--accent-hue) / 0.18),
-    0 30px 90px -30px oklch(0.65 0.22 var(--accent-hue) / 0.8);
-}
-.tour[data-placement="center"] .tour-badge { width: 36px; height: 36px; border-radius: 12px; }
-.tour[data-placement="center"] .tour-title { font-size: 20px; }
+/* Told in the middle of the screen: larger. */
+.tour[data-placement="center"] .tour-bubble { width: min(500px, calc(100vw - 24px)); padding: 28px 30px 30px; }
+.tour[data-placement="center"] .tour-badge { width: 68px; height: 50px; }
 
 .tour-head {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-/* The step's badge: a gradient tile in the page's colour. */
+/* The step's badge: a notehead in the page's colour. */
 .tour-badge {
-  width: 30px;
-  height: 30px;
+  width: 46px;
+  height: 34px;
   flex: none;
-  border-radius: 10px;
+  border-radius: 50%;
+  rotate: -18deg;
   display: grid;
   place-items: center;
-  background: var(--accent-grad);
-  color: var(--on-accent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px -6px oklch(0.6 0.2 var(--accent-hue) / 0.7);
+  background: var(--paint);
+  color: var(--on-paint);
 }
+.tour-badge > * { rotate: 18deg; }
 .tour-count {
   flex: 1;
   color: var(--text-muted);
-  font-size: 11.5px;
+  font-size: calc(13px * var(--ts));
   font-weight: 700;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
@@ -196,7 +102,7 @@
 }
 .tour-close:hover:not(:disabled) { background: var(--surface-hover); border-color: transparent; color: var(--text); }
 
-/* The progress: a gradient line that glows, growing with each step. */
+/* The progress: a string that fills with each step. */
 .tour-progress {
   height: 4px;
   margin: 12px 0 14px;
@@ -207,23 +113,23 @@
   display: block;
   height: 100%;
   border-radius: var(--radius-pill);
-  background: var(--accent-grad);
-  box-shadow: 0 0 12px oklch(0.7 0.2 var(--accent-hue) / 0.55);
-  transition: width 0.3s var(--ease);
+  background: var(--paint);
+  transition: width 0.5s var(--ease-spring);
 }
 
 .tour-title {
-  margin: 0 0 6px;
-  font-size: 17px;
-  font-weight: 750;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+  margin: 0 0 8px;
+  font-size: 32px;
+  font-weight: 900;
+  font-stretch: var(--wide-display);
+  line-height: 0.95;
 }
+.tour[data-placement="center"] .tour-title { font-size: 46px; }
 .tour-text {
   margin: 0;
   color: var(--text-soft);
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.6;
 }
 
 /* The actions: pills, the way forward in the page's colour. */
@@ -239,19 +145,19 @@
   padding-inline: 10px;
   border-radius: var(--radius-pill);
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--ts));
 }
 .tour-actions .primary-button,
 .tour-actions .secondary-button {
   min-height: 38px;
   padding-inline: 16px;
   border-radius: var(--radius-pill);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--ts));
 }
 .tour-actions .primary-button {
   gap: 6px;
   background: var(--accent-grad);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 20px -8px oklch(0.55 0.2 var(--accent-hue) / 0.75);
+  box-shadow: none;
 }
 .tour-actions .secondary-button {
   padding-inline: 14px;
@@ -266,5 +172,4 @@
 @media (prefers-reduced-motion: reduce) {
   .tour-progress span { transition: none; }
   .tour-bubble { animation: none; }
-  .tour-button:hover { transform: none; }
 }

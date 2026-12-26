@@ -27,8 +27,8 @@
   justify-content: flex-start;
 }
 .joiner-drop.is-compact .upload-icon { width: 40px; height: 40px; margin: 0; border-radius: 12px; }
-.joiner-drop.is-compact strong { font-size: 15px; }
-.joiner-drop.is-compact span:last-child { flex-basis: 100%; padding-inline-start: 52px; font-size: 12.5px; }
+.joiner-drop.is-compact strong { font-size: calc(15px * var(--ts)); }
+.joiner-drop.is-compact span:last-child { flex-basis: 100%; padding-inline-start: 52px; font-size: calc(13px * var(--ts)); }
 .joiner-spin { animation: joiner-spin 0.9s linear infinite; }
 @keyframes joiner-spin { to { transform: rotate(360deg); } }
 
@@ -51,12 +51,10 @@
   border: 1px solid var(--line);
   border-inline-start: 4px solid var(--joiner-clip);
   border-radius: var(--radius-lg);
-  background:
-    radial-gradient(50% 120% at 100% 0%, var(--joiner-clip-soft), transparent 70%),
-    var(--surface-2);
+  background: var(--surface-2);
   transition: box-shadow 0.18s var(--ease), transform 0.18s var(--ease), border-color 0.18s var(--ease);
 }
-.joiner-clip:hover { box-shadow: var(--shadow-sm); }
+.joiner-clip:hover { box-shadow: none; }
 .joiner-clip.is-dragging {
   position: relative;
   z-index: 2;
@@ -100,7 +98,7 @@
   background: var(--joiner-clip-soft);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--joiner-clip) 40%, transparent);
   color: var(--text);
-  font-size: 13px;
+  font-size: calc(13px * var(--ts));
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -112,12 +110,12 @@
   gap: 2px;
 }
 .joiner-clip-title strong {
-  font-size: 15px;
+  font-size: calc(15px * var(--ts));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.joiner-clip-title small { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.joiner-clip-title small { font-size: calc(13px * var(--ts)); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .joiner-clip-actions { flex: none; display: flex; gap: 6px; }
 .joiner-clip-actions .icon-button { width: 36px; height: 36px; }
 
@@ -194,7 +192,7 @@
   border-radius: 7px;
   background: var(--accent);
   border: 2px solid var(--surface-solid);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
   transition: transform 0.15s var(--ease);
 }
 .joiner-handle:hover span,
@@ -213,7 +211,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: calc(13px * var(--ts));
   color: var(--text-soft);
   font-variant-numeric: tabular-nums;
 }
@@ -223,7 +221,7 @@
   border: 0;
   background: none;
   color: var(--accent-text);
-  font-size: 12.5px;
+  font-size: calc(13px * var(--ts));
   font-weight: 600;
   cursor: pointer;
   margin-inline-start: 6px;
@@ -235,14 +233,14 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 12.5px;
+  font-size: calc(13px * var(--ts));
   color: var(--text-muted);
 }
 .joiner-gain span { flex: none; min-width: 84px; }
 .joiner-gain b { color: var(--accent-text); font-variant-numeric: tabular-nums; }
 .joiner-gain input { flex: 1; min-width: 0; }
 
-.joiner-hint { margin: -6px 0 0; font-size: 13px; color: var(--text-muted); }
+.joiner-hint { margin: -6px 0 0; font-size: calc(13px * var(--ts)); color: var(--text-muted); }
 
 /* ---- the joined preview ---- */
 
@@ -253,16 +251,13 @@
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background:
-    linear-gradient(90deg, transparent, oklch(0.7 0.16 var(--accent-hue) / 0.55), transparent) top / 100% 1px no-repeat,
-    radial-gradient(70% 120% at 100% 0%, var(--accent-tint), transparent 65%),
-    var(--surface-2);
-  box-shadow: var(--inner-highlight);
+  background: var(--surface-2);
+  box-shadow: none;
 }
 .joiner-preview-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.joiner-preview-head h2 { margin: 0; font-size: 17px; letter-spacing: -0.02em; }
-.joiner-total { font-size: 13.5px; color: var(--text-muted); }
-.joiner-total b { background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; margin-inline-start: 4px; }
+.joiner-preview-head h2 { margin: 0; font-size: calc(17px * var(--ts)); }
+.joiner-total { font-size: calc(13.5px * var(--ts)); color: var(--text-muted); }
+.joiner-total b { background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; font-size: calc(17px * var(--ts)); font-variant-numeric: tabular-nums; margin-inline-start: 4px; }
 
 /* Two lanes, so a crossfade shows as the overlap between neighbours and a
    gap as the empty space between them. */
@@ -288,7 +283,7 @@
   overflow: hidden;
 }
 .joiner-timeline-block.is-low { top: 25px; }
-.joiner-timeline-block span { font-size: 11px; font-weight: 800; color: var(--text); }
+.joiner-timeline-block span { font-size: calc(13px * var(--ts)); font-weight: 800; color: var(--text); }
 .joiner-timeline-cursor {
   position: absolute;
   top: 0;

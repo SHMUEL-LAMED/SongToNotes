@@ -1,6 +1,21 @@
 import { Minus, Pause, Play, Plus, Volume2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { SaveButton } from "../components/SaveButton";
+import {
+  bpmAt,
+  clampBpm,
+  climbedBpm,
+  DEFAULT_CLIMB,
+  isGapBar,
+  MAX_BPM,
+  MIN_BPM,
+  nextLevel,
+  normalizeClimb,
+  normalizeLevels,
+  weightAt,
+  type BeatLevel,
+  type Climb,
+} from "../lib/metronomePlan";
 import { useAssistantTool } from "../lib/useAssistantTool";
 import { useSaveWork } from "../lib/useSaveWork";
 import type { SavedWork } from "../lib/works";
@@ -35,7 +50,15 @@ type Saved = {
   subdivision: number;
   sound: SoundKind;
   volume: number;
+  /** How loud each beat is, per meter; a meter not here plays its first beat accented. */
+  levels: Record<string, BeatLevel[]>;
+  climb: Climb;
+  gap: boolean;
 };
+
+const LEVEL_NAMES: Record<BeatLevel, string> = { 2: "מודגשת", 1: "רגילה", 0: "שקטה" };
+/** The tempos marked along the rod. */
+const MARKS = [40, 60, 80, 100, 126, 160, 208];
 
 function normalizeSaved(parsed: Partial<Saved> | null | undefined, fallback: Saved): Saved {
   if (!parsed) return fallback;
@@ -50,6 +73,14 @@ function normalizeSaved(parsed: Partial<Saved> | null | undefined, fallback: Sav
       typeof parsed.volume === "number" && Number.isFinite(parsed.volume)
         ? Math.max(0, Math.min(1, parsed.volume))
         : fallback.volume,
+    levels: Object.fromEntries(
+      METERS.filter((meter) => parsed.levels?.[meter.id] ?? fallback.levels[meter.id]).map((meter) => [
+        meter.id,
+        normalizeLevels(parsed.levels?.[meter.id] ?? fallback.levels[meter.id], meter.beats),
+      ]),
+    ),
+    climb: parsed.climb ? normalizeClimb(parsed.climb) : fallback.climb,
+    gap: typeof parsed.gap === "boolean" ? parsed.gap : fallback.gap,
   };
 }
 
@@ -60,6 +91,9 @@ function loadSaved(initial: SavedWork | null): Saved {
     subdivision: 1,
     sound: "click",
     volume: 0.8,
+    levels: {},
+    climb: DEFAULT_CLIMB,
+    gap: false,
   };
   let saved = fallback;
   try {
@@ -90,7 +124,7 @@ function tempoMarking(bpm: number) {
   return "Presto · מהיר מאוד";
 }
 
-type Tick = { time: number; beat: number; sub: number };
+type Tick = { time: number; beat: number; sub: number; silent: boolean };
 
 /**
  * Timing runs on the audio clock with a short look-ahead, the standard
@@ -108,6 +142,11 @@ export function MetronomeTool({ initial = null }: Props) {
   const [activeBeat, setActiveBeat] = useState(-1);
   const [flash, setFlash] = useState(0);
   const [tapHint, setTapHint] = useState("");
+  const [levelsByMeter, setLevelsByMeter] = useState(saved.levels);
+  const [climb, setClimb] = useState(saved.climb);
+  const [gap, setGap] = useState(saved.gap);
+  const [silentBar, setSilentBar] = useState(false);
+  const [dragging, setDragging] = useState(false);
 
   const contextRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
@@ -116,12 +155,15 @@ export function MetronomeTool({ initial = null }: Props) {
   const beatRef = useRef(0);
   const subRef = useRef(0);
   const queueRef = useRef<Tick[]>([]);
-  const settingsRef = useRef({ bpm, subdivision, sound, volume });
   const meter = useMemo(
     () => METERS.find((item) => item.id === meterId) ?? METERS[2],
     [meterId],
   );
   const meterRef = useRef(meter);
+  const levels = useMemo(() => normalizeLevels(levelsByMeter[meter.id], meter.beats), [levelsByMeter, meter]);
+  const settingsRef = useRef({ bpm, subdivision, sound, volume, levels, climb, gap });
+  const barRef = useRef(0);
+  const swingRef = useRef<HTMLDivElement>(null);
   const tapsRef = useRef<number[]>([]);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
   // Bumped by every start and stop, so a start still awaiting the audio
@@ -132,7 +174,7 @@ export function MetronomeTool({ initial = null }: Props) {
   const resetSave = saving.reset;
 
   // A different tempo, meter or sound is a different preset.
-  useEffect(() => resetSave(), [bpm, meterId, resetSave, sound, subdivision]);
+  useEffect(() => resetSave(), [bpm, levels, meterId, resetSave, sound, subdivision]);
 
   const savePreset = () => {
     const subdivisionLabel =
@@ -141,23 +183,23 @@ export function MetronomeTool({ initial = null }: Props) {
       kind: "metronome",
       title: `${bpm} BPM · ${meter.label}`,
       summary: { bpm, meter: meter.label, subdivision, subdivisionLabel, sound },
-      payload: { bpm, meter: meterId, subdivision, sound },
+      payload: { bpm, meter: meterId, subdivision, sound, levels: { [meterId]: levels } },
     });
   };
 
   useEffect(() => {
-    settingsRef.current = { bpm, subdivision, sound, volume };
+    settingsRef.current = { bpm, subdivision, sound, volume, levels, climb, gap };
     meterRef.current = meter;
     if (masterRef.current) masterRef.current.gain.value = volume;
     try {
       localStorage.setItem(
         SETTINGS_KEY,
-        JSON.stringify({ bpm, meter: meterId, subdivision, sound, volume } satisfies Saved),
+        JSON.stringify({ bpm, meter: meterId, subdivision, sound, volume, levels: levelsByMeter, climb, gap } satisfies Saved),
       );
     } catch {
       // Private browsing; settings simply do not persist.
     }
-  }, [bpm, meter, meterId, subdivision, sound, volume]);
+  }, [bpm, climb, gap, levels, levelsByMeter, meter, meterId, subdivision, sound, volume]);
 
   const clickAt = useCallback((time: number, accent: boolean, isSub: boolean) => {
     const context = contextRef.current;
@@ -213,15 +255,26 @@ export function MetronomeTool({ initial = null }: Props) {
       nextTimeRef.current = context.currentTime + 0.02;
     }
     while (nextTimeRef.current < context.currentTime + lookahead) {
-      const { bpm: currentBpm, subdivision: subs } = settingsRef.current;
+      const { subdivision: subs, levels: beatLevels, gap: gaps } = settingsRef.current;
       const currentMeter = meterRef.current;
       // A meter or subdivision changed mid-bar can leave the counters past
       // the new length; fold them back so the next click is still in range.
       const beat = beatRef.current % currentMeter.beats;
       const sub = subRef.current % subs;
-      const accent = beat === 0 && sub === 0;
-      clickAt(nextTimeRef.current, accent, sub !== 0);
-      queueRef.current.push({ time: nextTimeRef.current, beat, sub });
+      if (beat === 0 && sub === 0) {
+        barRef.current += 1;
+        const climbed = climbedBpm(settingsRef.current.bpm, barRef.current, settingsRef.current.climb);
+        if (climbed !== settingsRef.current.bpm) {
+          // The clock takes the new tempo now; the page follows.
+          settingsRef.current.bpm = climbed;
+          setBpm(climbed);
+        }
+      }
+      const currentBpm = settingsRef.current.bpm;
+      const silent = isGapBar(barRef.current, gaps);
+      const level = beatLevels[beat] ?? 1;
+      if (level > 0 && !silent) clickAt(nextTimeRef.current, level === 2 && sub === 0, sub !== 0);
+      queueRef.current.push({ time: nextTimeRef.current, beat, sub, silent });
 
       // In 6/8 and 7/8 the pulse is the eighth, so the beat is half as long.
       const beatSeconds = (60 / currentBpm) * (4 / currentMeter.beatType);
@@ -242,6 +295,7 @@ export function MetronomeTool({ initial = null }: Props) {
           const next = queue.shift()!;
           if (next.sub === 0) {
             setActiveBeat(next.beat);
+            setSilentBar(next.silent);
             setFlash((value) => value + 1);
           }
         }
@@ -271,6 +325,7 @@ export function MetronomeTool({ initial = null }: Props) {
     if (timerRef.current !== null) window.clearInterval(timerRef.current);
     beatRef.current = 0;
     subRef.current = 0;
+    barRef.current = -1;
     queueRef.current = [];
     nextTimeRef.current = context.currentTime + 0.05;
     schedule();
@@ -294,6 +349,7 @@ export function MetronomeTool({ initial = null }: Props) {
     queueRef.current = [];
     setRunning(false);
     setActiveBeat(-1);
+    setSilentBar(false);
     void wakeLockRef.current?.release().catch(() => undefined);
     wakeLockRef.current = null;
   }, []);
@@ -314,7 +370,7 @@ export function MetronomeTool({ initial = null }: Props) {
   }, [running, start, stop]);
 
   const nudge = useCallback((delta: number) => {
-    setBpm((value) => Math.max(30, Math.min(260, value + delta)));
+    setBpm((value) => clampBpm(value + delta));
   }, []);
 
   const tap = useCallback(() => {
@@ -330,7 +386,7 @@ export function MetronomeTool({ initial = null }: Props) {
     const intervals = taps.slice(1).map((time, index) => time - taps[index]);
     const average = intervals.reduce((sum, value) => sum + value, 0) / intervals.length;
     const detected = Math.round(60000 / average);
-    setBpm(Math.max(30, Math.min(260, detected)));
+    setBpm(clampBpm(detected));
     setTapHint(`${taps.length} הקשות`);
   }, []);
 
@@ -368,7 +424,7 @@ export function MetronomeTool({ initial = null }: Props) {
       "metronome.set": ({ bpm: nextBpm, meter: nextMeter, subdivision: nextSubdivision, sound: nextSound, volume: nextVolume }) => {
         const done: string[] = [];
         if (typeof nextBpm === "number") {
-          const clamped = Math.max(30, Math.min(260, Math.round(nextBpm)));
+          const clamped = clampBpm(nextBpm);
           setBpm(clamped);
           done.push(`${clamped} BPM`);
         }
@@ -406,7 +462,27 @@ export function MetronomeTool({ initial = null }: Props) {
     },
   });
 
-  const pendulumAngle = running ? (activeBeat % 2 === 0 ? -22 : 22) : 0;
+  const cycleBeat = (index: number) =>
+    setLevelsByMeter((current) => ({
+      ...current,
+      [meter.id]: levels.map((level, at) => (at === index ? nextLevel(level) : level)),
+    }));
+
+  // The weight is read by its distance from the pivot, so it can be caught
+  // and moved while the rod swings.
+  const dragWeight = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const box = swingRef.current?.getBoundingClientRect();
+    if (!box) return;
+    const pivotY = box.bottom - box.height * 0.06;
+    const distance = Math.hypot(event.clientX - (box.left + box.width / 2), event.clientY - pivotY);
+    const far = box.height * 0.86;
+    const near = box.height * 0.24;
+    setBpm(bpmAt((far - distance) / (far - near)));
+  };
+
+  // flash counts every beat, so the swing keeps alternating through bars of
+  // an odd number of beats.
+  const pendulumAngle = running ? (flash % 2 === 0 ? -24 : 24) : 0;
   const beatSeconds = (60 / bpm) * (4 / meter.beatType);
 
   return (
@@ -415,14 +491,38 @@ export function MetronomeTool({ initial = null }: Props) {
         <SaveButton state={saving.state} onSave={() => void savePreset()} label="שמור את הקצב" message={saving.message} compact />
       </ToolActions>
 
-      <div className="metronome-stage" data-running={running}>
-        <div className="pendulum-frame" aria-hidden="true">
+      <div className="metronome-stage" data-running={running} data-silent={silentBar}>
+        <div
+          ref={swingRef}
+          className={`swing ${dragging ? "is-dragging" : ""}`}
+          aria-hidden="true"
+          onPointerDown={(event) => {
+            event.currentTarget.setPointerCapture(event.pointerId);
+            setDragging(true);
+            dragWeight(event);
+          }}
+          onPointerMove={(event) => {
+            if (dragging) dragWeight(event);
+          }}
+          onPointerUp={() => setDragging(false)}
+          onPointerCancel={() => setDragging(false)}
+        >
+          <div className="swing-scale">
+            {MARKS.map((mark) => (
+              <span key={mark} className={Math.abs(mark - bpm) < 7 ? "is-near" : ""} style={{ "--at": weightAt(mark) } as CSSProperties}>
+                {mark}
+              </span>
+            ))}
+          </div>
           <div
             className="pendulum"
-            style={{
-              transform: `rotate(${pendulumAngle}deg)`,
-              transitionDuration: running ? `${beatSeconds}s` : "0.4s",
-            }}
+            style={
+              {
+                transform: `rotate(${pendulumAngle}deg)`,
+                transitionDuration: running ? `${beatSeconds}s` : "0.6s",
+                "--at": weightAt(bpm),
+              } as CSSProperties
+            }
           >
             <span className="pendulum-weight" />
           </div>
@@ -443,21 +543,27 @@ export function MetronomeTool({ initial = null }: Props) {
 
         <Fader
           className="bpm-slider"
-          min={30}
-          max={260}
+          min={MIN_BPM}
+          max={MAX_BPM}
           value={bpm}
+          format={(value) => `${value} BPM`}
           onChange={setBpm}
           label="קצב"
         />
 
-        <div className="beat-dots" role="img" aria-label={`תיבה של ${meter.beats} פעמות`}>
-          {Array.from({ length: meter.beats }, (_, index) => (
-            <span
+        <div className="beat-dots" role="group" aria-label={`תיבה של ${meter.beats} פעמות; לחיצה על פעמה מדגישה או משתיקה אותה`}>
+          {levels.map((level, index) => (
+            <button
               key={index}
-              className={`beat-dot ${index === activeBeat ? "is-active" : ""} ${index === 0 ? "is-accent" : ""}`}
+              type="button"
+              className={`beat-dot ${index === activeBeat ? "is-active" : ""} ${level === 2 ? "is-accent" : ""} ${level === 0 ? "is-muted" : ""}`}
+              onClick={() => cycleBeat(index)}
+              aria-label={`פעמה ${index + 1}: ${LEVEL_NAMES[level]}`}
+              title={LEVEL_NAMES[level]}
             />
           ))}
         </div>
+        <p className="beat-note">{silentBar ? "תיבה שקטה: המשיכו לבד" : "לחיצה על פעמה: מודגשת, רגילה או שקטה"}</p>
 
         <div className="metronome-actions">
           <button className="primary-button" onClick={toggle} type="button">
@@ -531,6 +637,49 @@ export function MetronomeTool({ initial = null }: Props) {
               onChange={(next) => setVolume(next / 100)}
               label="עוצמה"
             />
+          </label>
+        </div>
+      </div>
+
+      <div className="settings-panel trainers">
+        <div className={`trainer ${climb.on ? "is-on" : ""}`}>
+          <label className="checkbox-field">
+            <input type="checkbox" checked={climb.on} onChange={(event) => setClimb({ ...climb, on: event.target.checked })} />
+            <span>
+              <b>מאיצים לבד</b>
+              <small>הקצב עולה כל כמה תיבות עד היעד, בלי לעצור את הנגינה.</small>
+            </span>
+          </label>
+          {climb.on && (
+            <div className="trainer-fields">
+              <label className="range-field">
+                <span>
+                  מוסיפים <b>{climb.step} BPM</b>
+                </span>
+                <Fader min={1} max={20} value={climb.step} onChange={(step) => setClimb({ ...climb, step })} label="כמה להוסיף" />
+              </label>
+              <label className="range-field">
+                <span>
+                  כל <b>{climb.bars === 1 ? "תיבה" : `${climb.bars} תיבות`}</b>
+                </span>
+                <Fader min={1} max={16} value={climb.bars} onChange={(bars) => setClimb({ ...climb, bars })} label="כל כמה תיבות" />
+              </label>
+              <label className="range-field">
+                <span>
+                  עד <b>{climb.target} BPM</b>
+                </span>
+                <Fader min={MIN_BPM} max={MAX_BPM} value={climb.target} onChange={(target) => setClimb({ ...climb, target })} label="קצב היעד" />
+              </label>
+            </div>
+          )}
+        </div>
+        <div className={`trainer ${gap ? "is-on" : ""}`}>
+          <label className="checkbox-field">
+            <input type="checkbox" checked={gap} onChange={(event) => setGap(event.target.checked)} />
+            <span>
+              <b>בודקים קצב פנימי</b>
+              <small>שתי תיבות נשמעות, שתיים שקטות. חוזרים יחד רק אם שמרתם על הקצב.</small>
+            </span>
           </label>
         </div>
       </div>

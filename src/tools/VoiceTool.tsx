@@ -1,5 +1,5 @@
 import { uploadToDrive } from "../lib/driveUpload";
-import { BellRing, Download, Loader2, Mic, SlidersHorizontal, Square, Trash2 } from "lucide-react";
+import { AudioLines, BellRing, Bot, Download, Landmark, Loader2, Mic, Mountain, Orbit, Phone, Radio, SlidersHorizontal, Square, Squirrel, Trash2, Wind, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { AudioPicker, useAudioFile } from "../components/AudioPicker";
 import { ShareButton } from "../components/ShareButton";
@@ -52,6 +52,25 @@ function loadSaved(): Saved {
 }
 
 type Rendered = { key: string; buffer: AudioBuffer | null; error: string | null };
+
+/** What each effect looks like on its card. */
+const EFFECT_ICONS: Record<VoiceEffectId, LucideIcon> = {
+  none: Mic,
+  robot: Bot,
+  chipmunk: Squirrel,
+  deep: AudioLines,
+  radio: Radio,
+  alien: Orbit,
+  echo: Mountain,
+  hall: Landmark,
+  telephone: Phone,
+  whisper: Wind,
+};
+
+function EffectIcon({ id }: { id: VoiceEffectId }) {
+  const Icon = EFFECT_ICONS[id];
+  return <Icon size={24} />;
+}
 
 /**
  * The voice changer: record or upload a voice, tap an effect card, and the
@@ -297,8 +316,8 @@ export function VoiceTool() {
               className={`voice-effect${effect === item.id ? " active" : ""}`}
               onClick={() => setEffect(item.id)}
             >
-              <span className="voice-effect-emoji" aria-hidden="true">
-                {item.emoji}
+              <span className="voice-effect-icon" aria-hidden="true">
+                <EffectIcon id={item.id} />
               </span>
               <strong>{item.name}</strong>
               <small>{item.blurb}</small>
@@ -327,8 +346,8 @@ export function VoiceTool() {
         <>
           <div className="workspace-card voice-result">
             <div className="voice-result-head">
-              <span className="voice-result-emoji" aria-hidden="true">
-                {current.emoji}
+              <span className="voice-result-icon" aria-hidden="true">
+                <EffectIcon id={effect} />
               </span>
               <div>
                 <h3>{effect === "none" ? "ההקלטה המקורית" : `הקול עם אפקט „${current.name}”`}</h3>

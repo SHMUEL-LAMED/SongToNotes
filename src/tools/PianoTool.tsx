@@ -13,6 +13,8 @@ import { clearPianoLesson, fitKeyboard, readPianoLesson } from "../lib/pianoLess
 import type { DetectedNote } from "../lib/types";
 import { useAssistantTool } from "../lib/useAssistantTool";
 import { useSaveWork } from "../lib/useSaveWork";
+import { KeyTrails } from "../components/KeyTrails";
+import { identifyChord } from "../lib/chordBook";
 import { ToolActions } from "../components/ToolFrame";
 import { Fader } from "../ui";
 
@@ -549,9 +551,9 @@ export function PianoTool() {
     if (![...notes.values()].includes(midi)) noteOff(midi);
   };
 
-  const heldNames = Array.from(held)
-    .sort((a, b) => a - b)
-    .map((midi) => scientificName(midi));
+  const heldNotes = Array.from(held).sort((a, b) => a - b);
+  const heldNames = heldNotes.map((midi) => scientificName(midi));
+  const heldChord = heldNotes.length > 2 ? identifyChord(heldNotes).find((match) => match.exact) : undefined;
 
   return (
     <section className="tool-body piano-tool">
@@ -562,6 +564,7 @@ export function PianoTool() {
       </ToolActions>
 
       <div className="piano-status" aria-live="polite">
+        {heldChord && <strong className="piano-chord" dir="ltr">{heldChord.name}</strong>}
         {heldNames.length ? <span className="piano-held">{heldNames.join("  ")}</span> : <span className="piano-held is-idle">לוחצים על מקש — שם הצליל יופיע כאן</span>}
         {recording && <span className="recording-chip"><span className="recording-dot small" /> מקליט · {recorded.length} תווים</span>}
       </div>
@@ -580,6 +583,7 @@ export function PianoTool() {
             onClose={closeLesson}
           />
         )}
+        {!lesson && <KeyTrails held={held} keysRef={keysRef} layout={`${lowest}-${octaveCount}`} />}
         <div
           ref={keysRef}
           className="piano-keys"

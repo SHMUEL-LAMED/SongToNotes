@@ -79,7 +79,7 @@ export function CreditsPage({ onOpen, onSignInError }: Props) {
     void signInWithGoogle().catch(() => onSignInError("לא הצלחנו לפתוח את ההתחברות ל־Google. נסה שוב."));
 
   return (
-    <div className="credits-page" style={{ "--accent-hue": 62 } as CSSProperties}>
+    <div className="credits-page" style={{ "--accent-hue": 101 } as CSSProperties}>
       <header className="credits-hero">
         <div className="credits-hero-copy">
           <p className="me-eyebrow">

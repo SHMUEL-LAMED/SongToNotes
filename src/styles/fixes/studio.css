@@ -128,7 +128,7 @@ audio.convert-preview::-webkit-media-controls-panel { background: var(--surface-
    caps sat at different heights. Reserve two lines for every name. */
 @media (max-width: 599.98px) {
   .pad-grid .pad strong {
-    font-size: 14px;
+    font-size: calc(14px * var(--ts));
     line-height: 1.2;
     min-height: 2.4em;
     display: flex;
