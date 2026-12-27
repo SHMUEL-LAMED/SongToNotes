@@ -6,9 +6,9 @@
  *   node scripts/record-videos.mjs ringtone beats …   # or no ids for all
  *   node scripts/record-videos.mjs --dry ringtone     # screenshots only
  *
- * What a video holds: an opening card in the tool's colour, the tool at
- * 1280×720 in the dark theme with a cursor and a caption for every step, and a
- * closing card. The frames come from the browser's own screencast, so text
+ * What a video holds: an opening card in the tool's string colour with a
+ * staff that counts in, the tool at 1280×720 in the dark theme with a cursor
+ * and a caption for every step, and a closing card on the front page's green. The frames come from the browser's own screencast, so text
  * stays sharp, and the sound is what the page itself played: every Web Audio
  * context and every audio element is tapped from inside the page and mixed
  * back in time with the frames. A tool that makes no sound gets no track.
@@ -158,53 +158,55 @@ function pageSetup() {
   const css = `
   .app-notice,.ai-fab,[class*=assistant-fab]{display:none!important}
   #rec{position:fixed;inset:0;z-index:2147483647;pointer-events:none;font-family:inherit;direction:rtl}
-  #rec .cur{position:fixed;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
-    border:2.5px solid #fff;background:rgba(255,255,255,.16);box-shadow:0 0 0 1.5px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.45);
+  #rec .cur{position:fixed;left:0;top:0;width:34px;height:26px;margin:-13px 0 0 -17px;border-radius:50%;rotate:-20deg;
+    border:3px solid var(--leaf);background:rgba(234,247,230,.3);box-shadow:0 0 0 2.5px var(--deep),inset 0 0 0 1.5px var(--deep);
     transition:transform .12s ease, opacity .3s;opacity:0}
-  #rec .card ~ .cur{opacity:0!important}
-  #rec .cur.down{transform:scale(.72);background:rgba(255,255,255,.4)}
-  #rec .ring{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid var(--rc);
+  #rec .rec-card ~ .cur{opacity:0!important}
+  #rec .cur.down{transform:scale(.72);background:rgba(234,247,230,.65)}
+  #rec .ring{position:fixed;width:34px;height:26px;margin:-13px 0 0 -17px;border-radius:50%;rotate:-20deg;border:4px solid var(--paint);
     animation:recRing .6s ease-out forwards}
-  @keyframes recRing{from{transform:scale(.6);opacity:1}to{transform:scale(2.6);opacity:0}}
-  #rec .cap{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);opacity:0;display:flex;align-items:center;gap:14px;
-    max-width:880px;padding:13px 26px 13px 14px;border-radius:999px;color:#fff;font-size:25px;font-weight:700;letter-spacing:-.01em;
-    background:linear-gradient(180deg,rgba(28,24,44,.93),rgba(14,12,24,.95));
-    border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 50px -10px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);
-    transition:opacity .35s ease, transform .35s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+  @keyframes recRing{from{transform:scale(.6);opacity:1}to{transform:scale(3);opacity:0}}
+
+  /* The caption is the site's light paper with the step's number on a notehead: it reads over any tool, day or night. */
+  #rec .cap{position:fixed;z-index:1;left:50%;bottom:28px;transform:translate(-50%,24px);opacity:0;display:flex;align-items:center;gap:16px;
+    max-width:1100px;padding:11px 30px 11px 16px;border-radius:999px;color:var(--deep);font-size:27px;font-weight:700;
+    background:var(--leaf);box-shadow:0 0 0 5px var(--deep);
+    transition:opacity .25s ease, transform .4s cubic-bezier(.3,1.5,.5,1);white-space:nowrap}
   #rec .cap.on{opacity:1;transform:translate(-50%,0)}
-  #rec .cap b{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-size:20px;font-weight:800;
-    background:linear-gradient(135deg,oklch(.74 .17 var(--h)),oklch(.58 .2 calc(var(--h) + 40)));box-shadow:0 0 22px oklch(.7 .2 var(--h) / .6)}
-  #rec .card{position:fixed;inset:0;display:grid;place-items:center;text-align:center;color:#fff;
-    background:radial-gradient(60% 70% at 78% 18%,oklch(.5 .2 var(--h) / .55),transparent 70%),
-      radial-gradient(55% 60% at 18% 88%,oklch(.45 .2 calc(var(--h) + 60) / .5),transparent 70%),
-      radial-gradient(120% 90% at 50% 50%,#120f22,#07060d);
-    transition:opacity .55s ease}
-  #rec .card.off{opacity:0}
-  #rec .card::before{content:"";position:absolute;inset:0;
-    background:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px) 0 0/48px 48px,
-      linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/48px 48px;
-    mask:radial-gradient(70% 70% at 50% 50%,#000,transparent)}
-  #rec .card .in{position:relative;display:grid;justify-items:center;gap:22px;animation:recUp .8s cubic-bezier(.2,.8,.2,1) both}
-  @keyframes recUp{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
-  #rec .tile{width:116px;height:116px;border-radius:32px;display:grid;place-items:center;
-    background:linear-gradient(140deg,oklch(.76 .17 var(--h)),oklch(.55 .21 calc(var(--h) + 45)));
-    box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 30px 80px -10px oklch(.6 .22 var(--h) / .75)}
-  #rec .tile svg{width:58px;height:58px;color:#fff;stroke:#fff}
-  #rec .kick{font-size:20px;font-weight:700;padding:8px 20px;border-radius:999px;color:oklch(.9 .08 var(--h));
-    background:oklch(.6 .2 var(--h) / .16);border:1px solid oklch(.75 .15 var(--h) / .35)}
-  #rec .big{font-size:84px;font-weight:800;line-height:1.05;letter-spacing:-.03em;
-    background:linear-gradient(180deg,#fff 30%,oklch(.86 .1 var(--h)));-webkit-background-clip:text;background-clip:text;color:transparent}
-  #rec .sub{font-size:27px;color:rgba(255,255,255,.72);font-weight:500;max-width:900px}
-  #rec .bar{width:240px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
-  #rec .bar i{display:block;height:100%;width:100%;transform-origin:right;
-    background:linear-gradient(90deg,oklch(.75 .17 var(--h)),oklch(.6 .2 calc(var(--h) + 50)));animation:recBar 2.6s linear both}
-  @keyframes recBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  #rec .cap b{flex:none;display:grid;place-items:center;width:58px;height:44px;border-radius:50%;rotate:-20deg;background:var(--deep);color:var(--paint)}
+  #rec .cap b i{rotate:20deg;font-style:normal;font-size:25px;font-weight:900;line-height:1}
+
+  /* The opening is the tool's own masthead at full size; the closing is the front page's green with its five strings. */
+  #rec .rec-card{position:fixed;z-index:2;inset:0;overflow:hidden;background:var(--paint);color:var(--deep);transition:translate .6s cubic-bezier(.7,0,.25,1)}
+  #rec .rec-card.off{translate:0 -101%}
+  #rec .rec-card.outro{background:var(--bottle);color:var(--leaf);animation:recIn .6s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes recIn{from{translate:0 101%}to{translate:0 0}}
+  #rec .words{position:absolute;inset-inline:84px;top:84px;display:grid;justify-items:start;gap:20px}
+  #rec .words > *{animation:recUp .7s cubic-bezier(.2,.9,.2,1) both}
+  #rec .words > :nth-child(2){animation-delay:.08s}
+  #rec .words > :nth-child(3){animation-delay:.16s}
+  @keyframes recUp{from{opacity:0;translate:0 46px}to{opacity:1;translate:0 0}}
+  #rec .kick{font-size:25px;font-weight:700;padding:8px 24px;border-radius:999px;background:var(--deep);color:var(--paint)}
+  #rec .big{font-size:200px;font-weight:900;font-stretch:62.5%;line-height:.92;letter-spacing:-.015em;white-space:nowrap}
+  #rec .big em{font-style:normal;color:var(--paint)}
+  #rec .sub{font-size:38px;font-weight:600;line-height:1.25}
+  #rec .staff{position:absolute;inset:0;width:100%;height:100%}
+  #rec .staff path{fill:none;stroke:var(--deep);stroke-linecap:round;stroke-dasharray:1400;animation:recDraw .7s cubic-bezier(.3,.7,.2,1) both,recPluck 1.1s ease-out both}
+  @keyframes recDraw{from{stroke-dashoffset:-1400}to{stroke-dashoffset:0}}
+  @keyframes recPluck{0%{d:var(--rest)}14%{d:var(--up)}30%{d:var(--down)}46%{d:var(--up2)}64%{d:var(--down2)}100%{d:var(--rest)}}
+  #rec .staff g{transform-box:fill-box;transform-origin:50% 100%;animation:recNote .45s cubic-bezier(.3,1.7,.5,1) both}
+  @keyframes recNote{from{opacity:0;transform:translateY(-70px) scale(.5)}to{opacity:1;transform:none}}
+  #rec .tile{position:absolute;right:84px;width:176px;height:130px;margin-top:-65px;border-radius:50%;rotate:-20deg;display:grid;place-items:center;
+    background:var(--deep);color:var(--paint);animation:recLand .7s cubic-bezier(.3,1.6,.5,1) .25s both}
+  #rec .outro .tile{background:var(--paint);color:var(--deep)}
+  @keyframes recLand{from{opacity:0;translate:0 -220px}to{opacity:1;translate:0 0}}
+  #rec .tile svg{width:62px;height:62px;stroke:currentColor;rotate:20deg}
   `;
   const build = () => {
     if (document.getElementById("rec")) return;
     const root = document.createElement("div");
     root.id = "rec";
-    root.innerHTML = `<style>${css}</style><div class="cap"><b>1</b><span></span></div><div class="cur"></div>`;
+    root.innerHTML = `<style>${css}</style><div class="cap"><b><i>1</i></b><span></span></div><div class="cur"></div>`;
     document.documentElement.appendChild(root);
     const cur = root.querySelector(".cur");
     addEventListener("mousemove", (e) => {
@@ -223,13 +225,24 @@ function pageSetup() {
     }, true);
     addEventListener("mouseup", () => cur.classList.remove("down"), true);
   };
+  /** Five strings across the whole frame, plucked as they are drawn. */
+  const STRINGS = [496, 528, 560, 592, 624];
+  const staff = (colours, notes) => {
+    const line = (y, bend) => `path('M0 ${y} Q640 ${y + bend} 1280 ${y}')`;
+    const strings = STRINGS.map((y, i) => {
+      const swing = `--rest:${line(y, 0)};--up:${line(y, -26)};--down:${line(y, 20)};--up2:${line(y, -12)};--down2:${line(y, 7)}`;
+      const colour = colours ? `stroke:${colours[i]};` : "";
+      return `<path d="M0 ${y} Q640 ${y} 1280 ${y}" stroke-width="${6 - i * 0.6}" style="${colour}${swing};animation-delay:${i * 0.06}s,${0.35 + i * 0.07}s"/>`;
+    }).join("");
+    const heads = notes.map(({ x, y, at, colour = "var(--deep)" }) =>
+      `<g style="animation-delay:${at}s"><rect x="${x + 21}" y="${y - 92}" width="6" height="88" rx="3" fill="${colour}"/><ellipse cx="${x}" cy="${y}" rx="29" ry="21" transform="rotate(-20 ${x} ${y})" fill="${colour}"/></g>`).join("");
+    return `<svg class="staff" viewBox="0 0 1280 720">${strings}${heads}</svg>`;
+  };
   window.__rec = {
     build,
-    hue(h) {
+    paint(colour) {
       build();
-      const root = document.getElementById("rec");
-      root.style.setProperty("--h", h);
-      root.style.setProperty("--rc", `oklch(.8 .16 ${h})`);
+      document.getElementById("rec").style.setProperty("--paint", colour);
     },
     caption(n, text) {
       const cap = document.querySelector("#rec .cap");
@@ -238,7 +251,7 @@ function pageSetup() {
         return;
       }
       const swap = () => {
-        cap.querySelector("b").textContent = n;
+        cap.querySelector("b i").textContent = n;
         cap.querySelector("span").textContent = text;
         cap.classList.add("on");
       };
@@ -250,21 +263,35 @@ function pageSetup() {
     card(kind, title, sub, icon) {
       const root = document.getElementById("rec");
       const card = document.createElement("div");
-      card.className = "card";
-      card.innerHTML =
-        kind === "intro"
-          ? `<div class="in"><div class="tile">${icon}</div><div class="kick">סרטון הסבר קצר</div><div class="big"></div><div class="sub"></div><div class="bar"><i></i></div></div>`
-          : `<div class="in"><div class="tile">${icon}</div><div class="big"></div><div class="sub"></div></div>`;
-      card.querySelector(".big").textContent = title;
+      card.className = `rec-card ${kind}`;
+      const intro = kind === "intro";
+      // The opening counts in, four beats from the right; the closing lands one note on every string.
+      card.innerHTML = intro
+        ? `<div class="words"><div class="kick">סרטון הסבר קצר</div><div class="big"></div><div class="sub"></div></div>${staff(null, [
+            { x: 860, y: 592, at: 0.7 }, { x: 640, y: 560, at: 1.15 }, { x: 420, y: 528, at: 1.6 }, { x: 200, y: 560, at: 2.05 },
+          ])}<div class="tile" style="top:560px">${icon}</div>`
+        : `<div class="words"><div class="big"></div><div class="sub"></div></div>${staff(
+            ["var(--s-notation)", "var(--s-edit)", "var(--s-create)", "var(--s-words)", "var(--s-practice)"], [
+              { x: 900, y: 496, at: 0.75, colour: "var(--s-notation)" }, { x: 735, y: 528, at: 0.9, colour: "var(--s-edit)" },
+              { x: 570, y: 560, at: 1.05, colour: "var(--s-create)" }, { x: 405, y: 592, at: 1.2, colour: "var(--s-words)" },
+              { x: 240, y: 624, at: 1.35, colour: "var(--s-practice)" },
+            ])}<div class="tile" style="top:560px">${icon}</div>`;
+      const big = card.querySelector(".big");
+      const cut = intro ? -1 : title.lastIndexOf(" ");
+      big.textContent = cut < 0 ? title : title.slice(0, cut + 1);
+      if (cut >= 0) big.appendChild(Object.assign(document.createElement("em"), { textContent: title.slice(cut + 1) }));
       card.querySelector(".sub").textContent = sub;
       root.insertBefore(card, root.firstChild.nextSibling);
+      // One line, whatever the tool is called.
+      const room = card.querySelector(".words").clientWidth;
+      if (big.scrollWidth > room || big.offsetWidth > room) big.style.fontSize = `${Math.floor((200 * room) / Math.max(big.scrollWidth, big.offsetWidth))}px`;
       return true;
     },
     dropCard() {
-      const card = document.querySelector("#rec .card");
+      const card = document.querySelector("#rec .rec-card");
       if (!card) return;
       card.classList.add("off");
-      setTimeout(() => card.remove(), 600);
+      setTimeout(() => card.remove(), 650);
     },
   };
   document.addEventListener("DOMContentLoaded", build);
@@ -807,14 +834,13 @@ async function record(browser, id) {
   await page.waitForSelector(".tool-masthead");
   const meta = await page.evaluate(() => {
     const m = document.querySelector(".tool-masthead");
-    const hue = getComputedStyle(m).getPropertyValue("--accent-hue").trim() || "292";
     return {
-      hue,
+      paint: getComputedStyle(m).getPropertyValue("--string").trim() || "#f9e26b",
       title: document.querySelector(".masthead-title")?.textContent?.trim() ?? "",
       icon: document.querySelector(".masthead-icon svg")?.outerHTML ?? "",
     };
   });
-  await page.evaluate(({ hue }) => window.__rec.hue(hue), meta);
+  await page.evaluate(({ paint }) => document.fonts.ready.then(() => window.__rec.paint(paint)), meta);
   await page.evaluate(
     ({ title, icon, sub }) => window.__rec.card("intro", title, sub, icon),
     { ...meta, sub: spec.sub },
@@ -837,6 +863,7 @@ async function record(browser, id) {
   const t0 = Date.now() / 1000;
 
   await sleep(2700);
+  if (DRY) await page.screenshot({ path: join(OUT_DRY, `${id}-0.png`) });
   await page.evaluate(() => window.__rec.dropCard());
   await sleep(700);
 
@@ -852,10 +879,11 @@ async function record(browser, id) {
   await page.evaluate(() => window.__rec.caption(0, ""));
   await sleep(500);
   await page.evaluate(
-    ({ icon }) => window.__rec.card("outro", "עכשיו תורכם", "חינם, ישר בדפדפן — בלי להתקין כלום", icon),
+    ({ icon }) => window.__rec.card("outro", "עכשיו תורכם", "חינם, ישר בדפדפן, בלי להתקין כלום", icon),
     meta,
   );
-  await sleep(2600);
+  await sleep(2900);
+  if (DRY) await page.screenshot({ path: join(OUT_DRY, `${id}-outro.png`) });
   const t1 = Date.now() / 1000;
 
   if (DRY) {
