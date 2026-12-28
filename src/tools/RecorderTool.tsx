@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { openAudioFile } from "../components/AudioPicker";
 import { downloadFile } from "../lib/export";
 import { handOffTo } from "../lib/handoff";
-import { audibleTracks, mixDuration, renderMix, type MixTrack } from "../lib/mixer";
+import { audibleTracks, mixDuration, nextTrackColor, renderMix, type MixTrack } from "../lib/mixer";
 import { useOfferResult } from "../lib/currentFile";
 import {
   MAX_LATENCY_OFFSET_MS,
@@ -36,7 +36,6 @@ import { encodeWav, fromAudioBuffer } from "../lib/wav";
 import "./recorder.css";
 import { Fader } from "../ui";
 
-const HUES = [12, 200, 300, 120, 45, 260, 340, 170];
 const WAVE_WIDTH = 400;
 const WAVE_HEIGHT = 40;
 /** How far ahead of the clock clicks are booked, and how often the booking runs. */
@@ -218,7 +217,7 @@ async function openCapture(context: AudioContext, stream: MediaStream): Promise<
   };
 }
 
-function makeTrack(buffer: AudioBuffer, name: string, index: number, source: RecTrack["source"]): RecTrack {
+function makeTrack(buffer: AudioBuffer, name: string, color: string, source: RecTrack["source"]): RecTrack {
   const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel) => buffer.getChannelData(channel));
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -229,7 +228,7 @@ function makeTrack(buffer: AudioBuffer, name: string, index: number, source: Rec
     muted: false,
     solo: false,
     offset: 0,
-    color: HUES[index % HUES.length],
+    color,
     source,
     path: peaksPath(miniPeaks(channels, 160), WAVE_WIDTH, WAVE_HEIGHT),
   };
@@ -557,7 +556,7 @@ export function RecorderTool() {
     }
     const buffer = context.createBuffer(1, samples.length, rate);
     buffer.getChannelData(0).set(samples);
-    setTracks((list) => (list.length >= MAX_TRACKS ? list : [...list, makeTrack(buffer, nextTrackName(list.map((track) => track.name)), list.length, "mic")]));
+    setTracks((list) => (list.length >= MAX_TRACKS ? list : [...list, makeTrack(buffer, nextTrackName(list.map((track) => track.name)), nextTrackColor(list), "mic")]));
     changePhase("idle");
     return null;
   };
@@ -662,7 +661,7 @@ export function RecorderTool() {
         const { buffer, note } = await openAudioFile(file);
         if (note) setNotice(`„${file.name}”: ${note}`);
         const name = file.name.replace(/\.[^/.]+$/, "").slice(0, 60) || "קובץ";
-        setTracks((list) => (list.length >= MAX_TRACKS ? list : [...list, makeTrack(buffer, name, list.length, "file")]));
+        setTracks((list) => (list.length >= MAX_TRACKS ? list : [...list, makeTrack(buffer, name, nextTrackColor(list), "file")]));
       } catch (caught) {
         setError(caught instanceof Error && caught.message ? caught.message : `לא הצלחנו לפתוח את „${file.name}”.`);
       }
@@ -893,7 +892,7 @@ export function RecorderTool() {
               const silent = track.muted || (anySolo && !track.solo);
               const width = timelineLength > 0 ? Math.min(100, (track.buffer.duration / timelineLength) * 100) : 100;
               return (
-                <div key={track.id} role="listitem" className={`recorder-track ${silent ? "is-silent" : ""}`} style={{ "--track-hue": track.color } as CSSProperties}>
+                <div key={track.id} role="listitem" className={`recorder-track ${silent ? "is-silent" : ""}`} style={{ "--track": track.color } as CSSProperties}>
                   <div className="recorder-track-head">
                     <span className="recorder-track-kind" title={track.source === "mic" ? "הוקלט מהמיקרופון" : "קובץ מיובא"}>
                       {track.source === "mic" ? <Mic size={14} /> : <FileAudio size={14} />}

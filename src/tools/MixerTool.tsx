@@ -8,7 +8,7 @@ import { Waveform } from "../components/Waveform";
 import { buildPeaks, formatTime, type TrimRange } from "../lib/audio";
 import { downloadFile, safeFilename } from "../lib/export";
 import { handOffTo, hasHandoff, takeHandoffFiles } from "../lib/handoff";
-import { MixPlayer, audibleTracks, mixDuration, renderMix, type MixTrack } from "../lib/mixer";
+import { MixPlayer, audibleTracks, mixDuration, nextTrackColor, renderMix, type MixTrack } from "../lib/mixer";
 import { useAssistantTool } from "../lib/useAssistantTool";
 import { useSaveWork } from "../lib/useSaveWork";
 import { encodeWav } from "../lib/wav";
@@ -16,7 +16,6 @@ import type { SavedWork } from "../lib/works";
 import { Fader } from "../ui";
 
 const MAX_TRACKS = 8;
-const HUES = [20, 200, 300, 120, 45, 260, 340, 170];
 
 type Props = { initial?: SavedWork | null };
 
@@ -121,7 +120,7 @@ export function MixerTool({ initial = null }: Props) {
             muted: false,
             solo: false,
             offset: 0,
-            color: HUES[current.length % HUES.length],
+            color: nextTrackColor(current),
           },
         ]);
       } catch (caught) {
@@ -157,7 +156,7 @@ export function MixerTool({ initial = null }: Props) {
         {tracks.map((track) => {
           const audible = audibleIds.has(track.id);
           return (
-            <div key={track.id} role="listitem" className={`mixer-track ${audible ? "" : "is-silent"}`} style={{ "--track-hue": track.color } as React.CSSProperties}>
+            <div key={track.id} role="listitem" className={`mixer-track ${audible ? "" : "is-silent"}`} style={{ "--track": track.color } as React.CSSProperties}>
               <div className="mixer-track-head">
                 <input className="mixer-track-name" value={track.name} onChange={(event) => update(track.id, { name: event.target.value })} aria-label="שם הערוץ" dir="auto" />
                 <span className="mixer-track-meta">{formatTime(track.buffer.duration)}</span>

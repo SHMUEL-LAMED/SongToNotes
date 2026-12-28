@@ -607,6 +607,8 @@ await page.waitForTimeout(300);
 await page.locator(".mixer-add input[type=file]").setInputFiles([DEMO, DEMO]);
 await page.waitForFunction(() => document.querySelectorAll(".mixer-track").length === 2, null, { timeout: 30_000 });
 log(true, "mixer: two tracks load side by side");
+const trackEdges = await page.locator(".mixer-track").evaluateAll((tracks) => tracks.map((track) => getComputedStyle(track).borderInlineStartColor));
+log(new Set(trackEdges).size === 2 && !trackEdges.includes("rgba(0, 0, 0, 0)"), "mixer: each track has a colour of its own", trackEdges.join(" / "));
 await page.locator(".mixer-track").nth(1).locator("button[aria-label^='השתק']").click();
 log((await page.locator(".mixer-track.is-silent").count()) === 1, "mixer: muting silences one track");
 await page.locator(".mixer-tool .download-buttons button", { hasText: "צור מיקס" }).click();
@@ -616,6 +618,24 @@ const [mixDownload] = await Promise.all([
 ]);
 const mixBytes = readFileSync(await mixDownload.path());
 log(mixDownload.suggestedFilename().endsWith("-mix.wav") && mixBytes.length > 44 && mixBytes.toString("ascii", 0, 4) === "RIFF", "mixer: the mix renders to a WAV", `${mixBytes.length} bytes`);
+
+// --- faders: the travelled part starts where the values do ---
+// Only the built stylesheet shows this: the build once rewrote the rule for a
+// left-to-right fader on this right-to-left page, and it filled backwards.
+await page.goto(`${BASE}#/recorder`, { waitUntil: "load" });
+await page.reload({ waitUntil: "load" });
+await page.waitForSelector(".tool-body input[type=range]", { timeout: 30_000 });
+const faders = await page.locator(".tool-body input[type=range]").evaluateAll((all) =>
+  all.map((fader) => {
+    const style = getComputedStyle(fader);
+    return { direction: style.direction, from: style.getPropertyValue("--range-from").trim() };
+  }),
+);
+log(
+  faders.some((fader) => fader.direction === "ltr") && faders.every((fader) => fader.from === (fader.direction === "ltr" ? "left" : "right")),
+  "recorder: every fader fills from the side it starts at",
+  JSON.stringify(faders),
+);
 
 // --- lyrics: a saved work reopens as karaoke lines and exports LRC ---
 await page.goto(`${BASE}#/lyrics`, { waitUntil: "load" });
