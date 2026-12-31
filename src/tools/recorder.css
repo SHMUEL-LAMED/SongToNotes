@@ -134,7 +134,9 @@
 .recorder-tracks { display: flex; flex-direction: column; gap: 10px; }
 
 .recorder-track {
-  --track-color: oklch(0.66 0.16 var(--track-hue));
+  /* By day the paint is too pale to draw with: it fills the lane, and the wave on it is ink. */
+  --track-lane: color-mix(in oklab, var(--track) 55%, var(--surface));
+  --track-wave: #0b3b36;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -142,13 +144,13 @@
   min-width: 0;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  border-inline-start: 4px solid var(--track-color);
+  border-inline-start: 6px solid var(--track);
   background: var(--surface);
   box-shadow: none;
   transition: opacity 0.18s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
 }
-.recorder-track:hover { box-shadow: none; border-color: var(--line-strong); border-inline-start-color: var(--track-color); }
-:root[data-theme="dark"] .recorder-track { --track-color: oklch(0.76 0.13 var(--track-hue)); }
+.recorder-track:hover { box-shadow: none; border-color: var(--line-strong); border-inline-start-color: var(--track); }
+:root[data-theme="dark"] .recorder-track { --track-lane: var(--wave-bg); --track-wave: var(--track); }
 .recorder-track.is-silent { opacity: 0.55; }
 
 .recorder-track-head {
@@ -164,8 +166,8 @@
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  color: var(--track-color);
-  background: color-mix(in srgb, var(--track-color) 14%, transparent);
+  color: #062824;
+  background: var(--track);
 }
 .recorder-track-name {
   flex: 1 1 auto;
@@ -202,7 +204,7 @@
   position: relative;
   height: 44px;
   border-radius: var(--radius-xs);
-  background: var(--wave-bg);
+  background: var(--track-lane);
   overflow: hidden;
 }
 .recorder-wave {
@@ -210,7 +212,7 @@
   height: 100%;
   max-inline-size: 100%;
 }
-.recorder-wave path { fill: var(--track-color); }
+.recorder-wave path { fill: var(--track-wave); }
 .recorder-playhead {
   position: absolute;
   top: 0;

@@ -31,7 +31,8 @@ import type { SavedWork } from "../lib/works";
 import { Fader } from "../ui";
 
 const STEM_NAMES: Record<string, string> = { vocals: "שירה", drums: "תופים", bass: "בס", other: "שאר הכלים", guitar: "גיטרה", piano: "פסנתר", no_vocals: "ליווי" };
-const STEM_HUES: Record<string, number> = { vocals: 340, drums: 20, bass: 260, other: 200, guitar: 45, piano: 120 };
+/** One of the five strings to a stem. Neighbours differ; of six stems the piano shares the voice's, four rows away. */
+const STEM_COLORS: Record<string, string> = { vocals: "var(--s-words)", drums: "var(--s-notation)", bass: "var(--s-practice)", guitar: "var(--s-edit)", piano: "var(--s-words)", other: "var(--s-create)" };
 
 /**
  * The parts people ask for most, one tap each: which stems go into the file.
@@ -417,7 +418,7 @@ export function VocalsTool({ initial = null }: Props) {
           muted: saved?.[name]?.muted ?? false,
           solo: saved?.[name]?.solo ?? false,
           offset: 0,
-          color: STEM_HUES[name] ?? 180,
+          color: STEM_COLORS[name] ?? "var(--s-create)",
         })),
       });
       setAiProgress(100);
@@ -885,7 +886,7 @@ export function VocalsTool({ initial = null }: Props) {
                       {stems.tracks.map((track) => {
                         const audible = audibleTracks(stems.tracks).includes(track);
                         return (
-                          <div key={track.id} role="listitem" className={`mixer-track ${audible ? "" : "is-silent"}`} style={{ "--track-hue": track.color } as React.CSSProperties}>
+                          <div key={track.id} role="listitem" className={`mixer-track ${audible ? "" : "is-silent"}`} style={{ "--track": track.color } as React.CSSProperties}>
                             <div className="mixer-track-head">
                               <strong className="mixer-track-name">{track.name}</strong>
                               <button type="button" className={`mixer-toggle ${track.muted ? "active" : ""}`} onClick={() => updateStem(track.id, { muted: !track.muted })} aria-pressed={track.muted} aria-label={`השתק ${track.name}`} title="השתק (מחק מהמיקס)">

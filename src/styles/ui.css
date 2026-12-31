@@ -800,15 +800,17 @@ input[type="checkbox"]:not(.switch, .switch-row input, .assistant-settings input
    A string with a notehead on it: thin where it has not been travelled,
    thick and painted where it has. Firefox draws the travelled part itself;
    elsewhere a stylesheet cannot read the value, so a control that knows its
-   own share (the transport, <Fader>) hands it over as `--range-fill`. The
-   page reads right to left, so the fill starts from the right (ltr.css
-   turns it round).
+   own share (the transport, <Fader>) hands it over as `--range-fill`. It
+   fills from the side its nearest `dir` attribute starts at. That is not
+   written with :dir(): the build turns that into a check of the page's
+   language, and a left-to-right fader on a Hebrew page then fills backwards.
    ========================================================================== */
 
+[dir="rtl"] { --range-from: right; }
+[dir="ltr"] { --range-from: left; }
 input[type="range"] {
   --range-track: var(--line-strong);
   --range-done: var(--accent);
-  --range-from: right;
   -webkit-appearance: none;
   appearance: none;
   width: 100%;

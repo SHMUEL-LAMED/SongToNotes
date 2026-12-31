@@ -18,8 +18,18 @@ export type MixTrack = {
   solo: boolean;
   /** Seconds the track starts at, relative to the mix. */
   offset: number;
-  color: number;
+  /** The paint of its strip, as CSS: one of the site's five strings. */
+  color: string;
 };
+
+/** The five strings, in an order that keeps the look-alikes (coral, orange, yellow) off neighbouring strips. */
+const TRACK_COLORS = ["var(--s-create)", "var(--s-practice)", "var(--s-edit)", "var(--s-words)", "var(--s-notation)"];
+
+/** The colour for one more track: the least used, so a colour comes back only once all five are on screen. */
+export function nextTrackColor(tracks: Pick<MixTrack, "color">[]) {
+  const uses = TRACK_COLORS.map((color) => tracks.filter((track) => track.color === color).length);
+  return TRACK_COLORS[uses.indexOf(Math.min(...uses))];
+}
 
 export function audibleTracks(tracks: MixTrack[]) {
   const anySolo = tracks.some((track) => track.solo);

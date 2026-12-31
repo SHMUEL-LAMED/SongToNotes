@@ -715,18 +715,16 @@
 .mixer-add strong { display: block; }
 .mixer-add small { color: var(--text-muted); font-size: calc(13px * var(--ts)); }
 .mixer-tracks { display: flex; flex-direction: column; gap: 10px; }
-/* A strip: lit along its top in the track's own hue, which it carries inline. */
+/* A strip: its edge is painted in the track's own string, which it carries inline as --track. */
 .mixer-track {
-  --mixer-track: oklch(0.66 0.16 var(--track-hue));
   padding: 12px 14px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  border-inline-start: 4px solid var(--mixer-track);
+  border-inline-start: 6px solid var(--track);
   background: var(--surface);
   box-shadow: none;
   transition: opacity 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
-:root[data-theme="dark"] .mixer-track { --mixer-track: oklch(0.76 0.13 var(--track-hue)); }
 .mixer-track:hover { box-shadow: none; }
 .mixer-track.is-silent { opacity: 0.55; }
 .mixer-track-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

@@ -18,20 +18,6 @@
   transform: scaleX(-1);
 }
 
-/* The fader's travelled part starts from the left. The second rule covers a
-   range set inside a left-to-right box on a right-to-left page (a separate
-   rule: a browser without :dir() would drop the whole list). */
-:root[dir="ltr"] input[type="range"]:not(.is-vertical)::-webkit-slider-runnable-track {
-  background:
-    linear-gradient(to right, var(--range-done) var(--range-fill, 0%), transparent var(--range-fill, 0%)),
-    var(--range-track);
-}
-input[type="range"]:dir(ltr):not(.is-vertical)::-webkit-slider-runnable-track {
-  background:
-    linear-gradient(to right, var(--range-done) var(--range-fill, 0%), transparent var(--range-fill, 0%)),
-    var(--range-track);
-}
-
 /* A vertical fader's minimum is at the bottom: in a vertical writing mode
    that is the "right to left" inline direction, whichever way the page reads. */
 :root[dir="ltr"] .fader.is-vertical { direction: rtl; }

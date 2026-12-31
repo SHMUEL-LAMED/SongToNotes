@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MixPlayer, audibleTracks, mixDuration, type MixTrack } from "./mixer";
+import { MixPlayer, audibleTracks, mixDuration, nextTrackColor, type MixTrack } from "./mixer";
 
 const fake = (id: string, duration: number, extra: Partial<MixTrack> = {}): MixTrack => ({
   id,
@@ -10,7 +10,7 @@ const fake = (id: string, duration: number, extra: Partial<MixTrack> = {}): MixT
   muted: false,
   solo: false,
   offset: 0,
-  color: 0,
+  color: "",
   ...extra,
 });
 
@@ -23,6 +23,14 @@ describe("mixer bookkeeping", () => {
   it("the mix lasts until the last track ends, offsets included", () => {
     expect(mixDuration([fake("a", 10), fake("b", 4, { offset: 8 })])).toBe(12);
     expect(mixDuration([])).toBe(0);
+  });
+  it("a colour comes back only once all five are taken, and a removed track frees its own", () => {
+    const tracks: { color: string }[] = [];
+    for (let index = 0; index < 8; index += 1) tracks.push({ color: nextTrackColor(tracks) });
+    const colors = tracks.map((track) => track.color);
+    expect(new Set(colors.slice(0, 5)).size).toBe(5);
+    expect(colors.slice(5)).toEqual(colors.slice(0, 3));
+    expect(nextTrackColor([tracks[0], tracks[2]])).toBe(tracks[1].color);
   });
 });
 
