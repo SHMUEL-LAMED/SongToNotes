@@ -473,6 +473,7 @@
 .account-button-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 
 .topbar-search:not(.tabbar-search) {
+  container: search / inline-size;
   flex: 0 9 280px;
   min-width: 170px;
   height: 42px;
@@ -519,9 +520,11 @@
 @keyframes beat-hop { from { transform: translateY(-7px) rotate(-16deg); } }
 
 /* The file on the desk. */
-.desk { position: relative; min-width: 0; }
+/* It gives way with the page's name beside it: the file's name is cut short
+   before the button lies on its neighbours. */
+.desk { position: relative; min-width: 62px; }
 .desk-toggle {
-  max-width: 260px;
+  max-width: min(260px, 100%);
   height: 42px;
   display: inline-flex;
   align-items: center;
@@ -1247,6 +1250,8 @@
    over the controls' own rules above. */
 @container topbar (max-width: 1360px) {
   .privacy-pill { display: none; }
+  /* The way home is on the logo too; a file in hand needs the room. */
+  .topbar-start:has(.desk) .crumbs :is(button, svg) { display: none; }
 }
 @container topbar (max-width: 1140px) {
   .crumbs :is(button, span),
@@ -1258,7 +1263,13 @@
 @container topbar (max-width: 1010px) {
   .topbar-search:not(.tabbar-search) .kbd { display: none; }
 }
+/* The shortcut goes before the question is cut in the middle of a word. */
+@container search (max-width: 180px) {
+  .topbar-search .kbd { display: none; }
+}
 @container topbar (max-width: 960px) {
+  /* The page's name is in its heading as well: the file goes first. */
+  .topbar-start:has(.desk) .crumbs { display: none; }
   .account-button-copy,
   .pocket-button:not(.is-running) .pocket-button-label { display: none; }
   .account-button { padding-inline: 5px; }
@@ -1267,5 +1278,6 @@
   .topbar-search:not(.tabbar-search) > span { display: none; }
 }
 @container topbar (max-width: 780px) {
+  .topbar .credits-pill.is-guest .credits-pill-label { display: none; }
   .topbar .assistant-launcher span { display: none; }
 }

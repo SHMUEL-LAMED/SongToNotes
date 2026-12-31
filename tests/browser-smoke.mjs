@@ -609,6 +609,12 @@ await page.waitForFunction(() => document.querySelectorAll(".mixer-track").lengt
 log(true, "mixer: two tracks load side by side");
 const trackEdges = await page.locator(".mixer-track").evaluateAll((tracks) => tracks.map((track) => getComputedStyle(track).borderInlineStartColor));
 log(new Set(trackEdges).size === 2 && !trackEdges.includes("rgba(0, 0, 0, 0)"), "mixer: each track has a colour of its own", trackEdges.join(" / "));
+const pan = page.locator(".mixer-track").first().locator("input[aria-label^='פאן']");
+await pan.focus();
+for (let step = 0; step < 5; step += 1) await page.keyboard.press("ArrowRight");
+const panned = (await page.locator(".mixer-track").first().innerText()).match(/פאן .*/)?.[0] ?? "";
+log(panned.startsWith("פאן ימין"), "mixer: moving the pan to the right sends the sound right", panned);
+await pan.fill("0");
 await page.locator(".mixer-track").nth(1).locator("button[aria-label^='השתק']").click();
 log((await page.locator(".mixer-track.is-silent").count()) === 1, "mixer: muting silences one track");
 await page.locator(".mixer-tool .download-buttons button", { hasText: "צור מיקס" }).click();
@@ -636,6 +642,26 @@ log(
   "recorder: every fader fills from the side it starts at",
   JSON.stringify(faders),
 );
+
+// --- the top bar with a file in hand: nothing lies on anything ---
+await page.locator(".tool-body input[type=file][multiple]").first().setInputFiles(DEMO);
+await page.waitForSelector(".desk-toggle", { timeout: 30_000 });
+const fullSize = page.viewportSize();
+for (const width of [1366, 1140, 900, 768]) {
+  await page.setViewportSize({ width, height: 800 });
+  await page.waitForTimeout(300);
+  const covered = await page.evaluate(async () => {
+    const bar = document.querySelector(".topbar");
+    await Promise.allSettled(bar.getAnimations({ subtree: true }).filter((item) => item.effect.getComputedTiming().iterations === 1).map((item) => item.finished));
+    const parts = [...bar.querySelectorAll(".topbar-start > *:not(.desk), .desk-toggle, .topbar-search, .topbar-actions > *")]
+      .map((part) => ({ name: part.className.split(" ")[0], box: part.getBoundingClientRect() }))
+      .filter((part) => part.box.width > 0)
+      .sort((one, other) => one.box.left - other.box.left);
+    return parts.slice(1).flatMap((part, index) => (parts[index].box.right - part.box.left > 1 ? [`${parts[index].name} on ${part.name}`] : []));
+  });
+  log(covered.length === 0, `top bar: nothing is covered at ${width}px with a file in hand`, covered.join(", "));
+}
+await page.setViewportSize(fullSize);
 
 // --- lyrics: a saved work reopens as karaoke lines and exports LRC ---
 await page.goto(`${BASE}#/lyrics`, { waitUntil: "load" });

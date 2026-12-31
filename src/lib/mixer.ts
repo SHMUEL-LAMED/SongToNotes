@@ -25,8 +25,8 @@ export type MixTrack = {
 /** The five strings, in an order that keeps the look-alikes (coral, orange, yellow) off neighbouring strips. */
 const TRACK_COLORS = ["var(--s-create)", "var(--s-practice)", "var(--s-edit)", "var(--s-words)", "var(--s-notation)"];
 
-/** The colour for one more track: the least used, so a colour comes back only once all five are on screen. */
-export function nextTrackColor(tracks: Pick<MixTrack, "color">[]) {
+/** The colour for one more track (or file in the joiner): the least used, so a colour comes back only once all five are on screen. */
+export function nextTrackColor(tracks: { color: string }[]) {
   const uses = TRACK_COLORS.map((color) => tracks.filter((track) => track.color === color).length);
   return TRACK_COLORS[uses.indexOf(Math.min(...uses))];
 }

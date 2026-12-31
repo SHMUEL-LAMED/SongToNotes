@@ -1,19 +1,14 @@
 /* The file joiner. Everything is built on the shared tokens so it follows the
-   tool's hue and the light/dark theme; the only colours of its own are the
-   per-clip hues, which tie a card to its block on the timeline. */
+   tool's string and the light/dark theme. A file's own colour, one of the five
+   strings, comes inline as --clip and ties its card to its block on the
+   timeline. By day it fills the lane and the wave on it is ink; by night the
+   wave is drawn in it. */
 
-/* Declared where --clip-hue is set, so each card and timeline block
-   derives its colours from its own hue. */
-.joiner-clip,
-.joiner-timeline-block {
-  --joiner-clip: oklch(0.64 0.15 var(--clip-hue));
-  --joiner-clip-soft: oklch(0.64 0.15 var(--clip-hue) / 0.14);
+.joiner-clip {
+  --clip-lane: color-mix(in oklab, var(--clip) 55%, var(--surface));
+  --clip-wave: #0b3b36;
 }
-:root[data-theme="dark"] .joiner-clip,
-:root[data-theme="dark"] .joiner-timeline-block {
-  --joiner-clip: oklch(0.76 0.13 var(--clip-hue));
-  --joiner-clip-soft: oklch(0.76 0.13 var(--clip-hue) / 0.16);
-}
+:root[data-theme="dark"] .joiner-clip { --clip-lane: var(--wave-bg); --clip-wave: var(--clip); }
 
 /* ---- adding files ---- */
 
@@ -51,7 +46,7 @@
   flex-direction: column;
   gap: 10px;
   border: 1px solid var(--line);
-  border-inline-start: 4px solid var(--joiner-clip);
+  border-inline-start: 6px solid var(--clip);
   border-radius: var(--radius-lg);
   background: var(--surface-2);
   transition: box-shadow 0.18s var(--ease), transform 0.18s var(--ease), border-color 0.18s var(--ease);
@@ -97,9 +92,8 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-pill);
-  background: var(--joiner-clip-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--joiner-clip) 40%, transparent);
-  color: var(--text);
+  background: var(--clip);
+  color: #062824;
   font-size: calc(13px * var(--ts));
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -127,7 +121,7 @@
   position: relative;
   height: 72px;
   border-radius: var(--radius-sm);
-  background: var(--wave-bg);
+  background: var(--clip-lane);
   border: 1px solid var(--line);
   /* Room for the handles' grab area at the very edges. */
   margin-inline: 6px;
@@ -135,7 +129,7 @@
   user-select: none;
 }
 .joiner-trim svg { position: absolute; inset: 4px 0; width: 100%; height: calc(100% - 8px); display: block; }
-.joiner-trim path { fill: var(--joiner-clip); opacity: 0.85; }
+.joiner-trim path { fill: var(--clip-wave); }
 .joiner-trim-shade {
   position: absolute;
   top: 0;
@@ -149,7 +143,6 @@
   top: 0;
   bottom: 0;
   border-block: 2px solid var(--accent);
-  background: var(--accent-tint);
   pointer-events: none;
 }
 .joiner-trim-cursor {
@@ -280,12 +273,12 @@
   align-items: center;
   padding-inline: 6px;
   border-radius: 6px;
-  background: var(--joiner-clip-soft);
-  border: 1.5px solid var(--joiner-clip);
+  background: var(--clip);
+  color: #062824;
   overflow: hidden;
 }
 .joiner-timeline-block.is-low { top: 25px; }
-.joiner-timeline-block span { font-size: calc(13px * var(--ts)); font-weight: 800; color: var(--text); }
+.joiner-timeline-block span { font-size: calc(13px * var(--ts)); font-weight: 800; }
 .joiner-timeline-cursor {
   position: absolute;
   top: 0;

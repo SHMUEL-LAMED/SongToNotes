@@ -906,7 +906,7 @@ export function VocalsTool({ initial = null }: Props) {
                               </label>
                               <label>
                                 <span>פאן {track.pan === 0 ? "מרכז" : track.pan < 0 ? `שמאל ${Math.round(-track.pan * 100)}` : `ימין ${Math.round(track.pan * 100)}`}</span>
-                                <Fader min={-100} max={100} value={Math.round(track.pan * 100)} onChange={(value) => updateStem(track.id, { pan: value / 100 })} label={`פאן של ${track.name}`} />
+                                <Fader min={-100} max={100} value={Math.round(track.pan * 100)} onChange={(value) => updateStem(track.id, { pan: value / 100 })} label={`פאן של ${track.name}`} dir="ltr" />
                               </label>
                             </div>
                           </div>

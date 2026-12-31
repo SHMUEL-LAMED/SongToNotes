@@ -185,7 +185,7 @@ export function DeskChip({ disabledTools = [] }: { disabledTools?: readonly stri
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((current) => !current)}
-        title="הקובץ שעל השולחן: לשלוח לכלי אחר"
+        title={`${offer.name}: לשלוח לכלי אחר`}
       >
         <span className="desk-note" aria-hidden="true">
           {isResult ? <Sparkles size={14} /> : <FileAudio size={14} />}
