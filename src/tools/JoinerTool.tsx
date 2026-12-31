@@ -9,13 +9,13 @@ import { downloadFile, safeFilename } from "../lib/export";
 import { useOfferResult } from "../lib/currentFile";
 import { handOffTo, hasHandoff, takeHandoffFiles } from "../lib/handoff";
 import { MAX_TRANSITION_SECONDS, clampTransitionSeconds, clampTrim, joinPcmSteps, layoutTimeline, moveItem, mp3SampleRate, outputFormat, type PcmClip, type Transition, type TransitionKind } from "../lib/joiner";
+import { nextTrackColor } from "../lib/mixer";
 import { useAssistantTool } from "../lib/useAssistantTool";
 import { encodeWav } from "../lib/wav";
 import "./joiner.css";
 import { Fader } from "../ui";
 
 const MAX_CLIPS = 12;
-const HUES = [96, 200, 300, 30, 250, 150, 340, 60];
 const ACCEPT = ["audio/*", "video/*", ...ACCEPTED_EXTENSIONS.map((extension) => `.${extension}`)].join(",");
 
 type Clip = {
@@ -28,7 +28,8 @@ type Clip = {
   start: number;
   end: number;
   gain: number;
-  hue: number;
+  /** What ties the card to its block on the timeline, as CSS: one of the five strings. */
+  color: string;
 };
 
 type Format = "wav" | "mp3";
@@ -246,7 +247,7 @@ function ClipCard({ clip, index, count, dragging, playback, clock, onUpdate, onM
   const duration = clip.buffer.duration;
   const trimmed = clip.start > 0.05 || clip.end < duration - 0.05;
   return (
-    <li className={`joiner-clip ${dragging ? "is-dragging" : ""}`} data-clip={clip.id} style={{ "--clip-hue": clip.hue } as React.CSSProperties}>
+    <li className={`joiner-clip ${dragging ? "is-dragging" : ""}`} data-clip={clip.id} style={{ "--clip": clip.color } as React.CSSProperties}>
       <div className="joiner-clip-head">
         <button
           type="button"
@@ -506,7 +507,7 @@ export function JoinerTool() {
           start: 0,
           end: buffer.duration,
           gain: 1,
-          hue: 0,
+          color: "",
         };
         // Captured now: the updater below may run after later files are added.
         const position = added.length;
@@ -517,8 +518,8 @@ export function JoinerTool() {
           // A second batch dropped while this one is still opening counted
           // its room from a list that had not grown yet; the cap holds here.
           if (current.length >= MAX_CLIPS) return current;
-          const withHue = { ...clip, hue: HUES[current.length % HUES.length] };
-          return atStart ? [...current.slice(0, position), withHue, ...current.slice(position)] : [...current, withHue];
+          const painted = { ...clip, color: nextTrackColor(current) };
+          return atStart ? [...current.slice(0, position), painted, ...current.slice(position)] : [...current, painted];
         });
       } catch (caught) {
         setError(
@@ -893,7 +894,7 @@ export function JoinerTool() {
                   <div
                     key={clip.id}
                     className={`joiner-timeline-block ${index % 2 ? "is-low" : ""}`}
-                    style={{ "--clip-hue": clip.hue, left: `${total ? (layout.starts[index] / total) * 100 : 0}%`, width: `${total ? (layout.lengths[index] / total) * 100 : 0}%` } as React.CSSProperties}
+                    style={{ "--clip": clip.color, left: `${total ? (layout.starts[index] / total) * 100 : 0}%`, width: `${total ? (layout.lengths[index] / total) * 100 : 0}%` } as React.CSSProperties}
                     title={`${index + 1}. ${clip.name}`}
                   >
                     <span>{index + 1}</span>

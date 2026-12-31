@@ -185,7 +185,7 @@ export function MixerTool({ initial = null }: Props) {
                 </label>
                 <label>
                   <span>פאן {track.pan === 0 ? "מרכז" : track.pan < 0 ? `שמאל ${Math.round(-track.pan * 100)}` : `ימין ${Math.round(track.pan * 100)}`}</span>
-                  <Fader min={-100} max={100} value={Math.round(track.pan * 100)} onChange={(next) => update(track.id, { pan: next / 100 })} label={`פאן של ${track.name}`} />
+                  <Fader min={-100} max={100} value={Math.round(track.pan * 100)} onChange={(next) => update(track.id, { pan: next / 100 })} label={`פאן של ${track.name}`} dir="ltr" />
                 </label>
                 <label>
                   <span>התחלה {track.offset.toFixed(2)} ש׳</span>
