@@ -79,4 +79,4 @@
 .me-tile-title { unicode-bidi: plaintext; text-align: match-parent; }
 
 /* pages-13. The promo toast waits while a tour is on. */
-body:has(.tour) .tool-promo { visibility: hidden; }
+body:has(.tour) .app-notices .tool-promo { visibility: hidden; }

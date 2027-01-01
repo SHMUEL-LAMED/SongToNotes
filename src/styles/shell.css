@@ -844,6 +844,8 @@
   color: var(--leaf);
 }
 :root[data-theme="dark"] .app-notice.tool-promo { background: var(--deck-3); }
+/* In the foot of a tool's page it is part of the page, as wide as its neighbours. */
+.tool-foot .app-notice.tool-promo { width: 100%; max-width: none; box-shadow: none; }
 .tool-promo-open {
   flex: 1;
   min-width: 0;
