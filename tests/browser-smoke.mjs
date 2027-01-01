@@ -975,7 +975,7 @@ await page.keyboard.press("Escape");
 await page.waitForTimeout(200);
 log(!(await page.locator(".appearance-dialog").count()), "theme: Escape closes the appearance dialog");
 
-// --- an invitation floats on the site's other pages, and never over a tool ---
+// --- an invitation floats on the site's other pages, and never over a tool or the home page ---
 const invited = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 await invited.addInitScript(() => {
   sessionStorage.setItem("musictools.tool-promos.spent.v1", "60000");
@@ -984,13 +984,17 @@ await invited.addInitScript(() => {
 });
 await invited.goto(`${BASE}#/metronome`, { waitUntil: "load" });
 await invited.waitForSelector(".tool-promo", { timeout: 20_000 });
-const placed = () => invited.evaluate(() => ({ floating: document.querySelectorAll(".app-notices .tool-promo").length, foot: document.querySelectorAll(".tool-foot .tool-promo").length }));
+const placed = () => invited.evaluate(() => ({ floating: document.querySelectorAll(".app-notices .tool-promo").length, foot: document.querySelectorAll(".tool-foot .tool-promo").length, home: document.querySelectorAll(".home-notices .tool-promo").length }));
 const onTool = await placed();
 log(onTool.floating === 0 && onTool.foot === 1, "invitation: on a tool's page it waits under the tool", JSON.stringify(onTool));
 await invited.evaluate(() => { location.hash = "#/home"; });
-await invited.waitForSelector(".app-notices .tool-promo", { timeout: 10_000 }).catch(() => {});
+await invited.waitForSelector(".home-notices .tool-promo", { timeout: 10_000 }).catch(() => {});
 const onHome = await placed();
-log(onHome.floating === 1 && onHome.foot === 0, "invitation: on the home page it floats", JSON.stringify(onHome));
+log(onHome.floating === 0 && onHome.home === 1, "invitation: on the home page it waits under the hero", JSON.stringify(onHome));
+await invited.evaluate(() => { location.hash = "#/me"; });
+await invited.waitForSelector(".app-notices .tool-promo", { timeout: 10_000 }).catch(() => {});
+const onMe = await placed();
+log(onMe.floating === 1 && onMe.foot + onMe.home === 0, "invitation: in the personal area it floats", JSON.stringify(onMe));
 await invited.evaluate(() => { sessionStorage.setItem("musictools.share-prompt.v1", "700000"); location.hash = "#/metronome"; });
 await invited.reload({ waitUntil: "load" });
 await invited.waitForSelector(".share-prompt", { timeout: 30_000 }).catch(() => {});

@@ -609,9 +609,12 @@ function WorkspaceApp() {
     </div>
   );
 
+  const home = !closed && !tool && !shareToken && !admin && !me && !credits;
+
   // The request to share the site, and the invitation or piece of news that is
   // up. Floating on the site's other pages; on a tool's page they would lie on the
-  // tool's controls, so there they have a place of their own under the tool.
+  // tool's controls and on the home page on its opening words, so there they have
+  // a place of their own: under the tool, and under the hero.
   const invitations = (
     <>
       {sharePrompt.open && (
@@ -725,7 +728,7 @@ function WorkspaceApp() {
 
       <AppNotices>
         <CreditNotices onOpenCredits={() => go("credits")} onSignInError={setShellError} />
-        {!(shown && pageTool) && invitations}
+        {!(shown && pageTool) && !home && invitations}
       </AppNotices>
 
       {shellError && (
@@ -791,8 +794,8 @@ function WorkspaceApp() {
             />
           </Suspense>
         )}
-        {!closed && !tool && !shareToken && !admin && !me && !credits && (
-          <Home onOpen={go} onOpenWork={openWork} disabledTools={control.disabledTools} onFeedback={openFeedback} onOpenPalette={openPalette} />
+        {home && (
+          <Home onOpen={go} onOpenWork={openWork} disabledTools={control.disabledTools} onFeedback={openFeedback} onOpenPalette={openPalette} invitations={invitations} />
         )}
         {/* Every tool page is framed alike: the masthead from the registry, the
             family's tabs, the tool's own body, and the foot (carrying the file
