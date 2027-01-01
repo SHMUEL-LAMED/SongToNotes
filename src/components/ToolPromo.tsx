@@ -8,9 +8,9 @@ import { findAnyTool } from "../lib/tools";
  * An invitation to one tool: a line about what it does, in the tool's own
  * colour and icon, and the whole card is the way in. Like the request to
  * share, it never takes the focus or dims the page; both float at the bottom
- * of the screen, except on a tool's page, where they sit in the foot, and on
- * the home page, where they sit under the hero, so that they never lie on the
- * tool's controls or the opening words. Its words are written in
+ * of the screen, except on a tool's page, where they sit in the foot, on the
+ * home page, where they sit under the hero, and in the personal area, which
+ * they close, so that they never lie on controls or on the opening words. Its words are written in
  * both languages, since switching the language reloads the page anyway.
  */
 export function ToolPromo({

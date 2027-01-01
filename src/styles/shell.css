@@ -844,11 +844,11 @@
   color: var(--leaf);
 }
 :root[data-theme="dark"] .app-notice.tool-promo { background: var(--deck-3); }
-/* In the foot of a tool's page, and under the home page's hero, it is part of the page, as wide as its neighbours; so is the request to share. */
-:is(.tool-foot, .home-notices) .app-notice:is(.tool-promo, .share-prompt) { width: 100%; max-width: none; box-shadow: none; }
+/* In the foot of a tool's page, under the home page's hero and at the end of the personal area it is part of the page, as wide as its neighbours; so is the request to share. */
+:is(.tool-foot, .home-notices, .me-notices) .app-notice:is(.tool-promo, .share-prompt) { width: 100%; max-width: none; box-shadow: none; }
 @media (min-width: 900px) {
-  :is(.tool-foot, .home-notices) .app-notice.share-prompt { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "icon text actions close"; align-items: center; column-gap: 16px; }
-  :is(.tool-foot, .home-notices) .share-prompt > p { padding-top: 0; }
+  :is(.tool-foot, .home-notices, .me-notices) .app-notice.share-prompt { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "icon text actions close"; align-items: center; column-gap: 16px; }
+  :is(.tool-foot, .home-notices, .me-notices) .share-prompt > p { padding-top: 0; }
 }
 .tool-promo-open {
   flex: 1;

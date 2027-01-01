@@ -158,6 +158,8 @@ type Props = {
   initialTab?: string | null;
   /** Light or dark, and the site's colour: the same controls as the „מראה” dialog. */
   appearance?: ComponentProps<typeof AppearanceControls>;
+  /** The request to share and the invitation that are up, if any: they close the page, where their coming moves no button. */
+  invitations?: ReactNode;
 };
 
 function isTab(value: string | null | undefined): value is Tab {
@@ -199,7 +201,7 @@ function Card({
   );
 }
 
-export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignInError, initialTab, appearance }: Props) {
+export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignInError, initialTab, appearance, invitations }: Props) {
   const installer = useInstallPrompt();
   const { user, profile, updateName, signOut, signInWithGoogle } = useAuth();
   const { rules: creditRules, status: credits } = useCredits();
@@ -1327,6 +1329,8 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
           )}
         </div>
       )}
+
+      <div className="me-notices">{invitations}</div>
 
       {/* ================================================== preview */}
       {preview && (

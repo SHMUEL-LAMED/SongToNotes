@@ -24,6 +24,10 @@
 .me-full > *,
 .credits-page > * { grid-column: 2; }
 
+/* The request to share and the invitations, at the end of the page. */
+.me-notices { display: flex; flex-direction: column; gap: 12px; }
+.me-notices:empty { display: none; }
+
 /* ---- the head: a band of deep green over the five strings ---- */
 
 .me-full > .me-hero,
