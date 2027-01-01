@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLive, ownsPath, separationUpload, streamCounter, wavSeconds } from "../../supabase/functions/_shared/rules";
+import { isLive, meterStream, ownsPath, separationUpload, streamCounter, wavSeconds } from "../../supabase/functions/_shared/rules";
 import { allFiles, allRows } from "../../supabase/functions/_shared/storage";
 import { dropContext, joinReplies, splitText, textLines } from "../../supabase/functions/_shared/text";
 
@@ -67,6 +67,31 @@ describe("what the server takes a browser's word for", () => {
     const counter = streamCounter();
     for (const char of stream) counter.push(char);
     expect(counter.end()).toBe("שלום עולם".length);
+  });
+});
+
+describe("a reply passed through as it arrives", () => {
+  const event = (content: string) => new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`);
+
+  it("is counted once when it ends", async () => {
+    const ends: number[] = [];
+    const body = new ReadableStream<Uint8Array>({ start: (c) => (c.enqueue(event("שלום")), c.close()) });
+    await new Response(meterStream(body, async (n) => void ends.push(n))).text();
+    expect(ends).toEqual([4]);
+  });
+
+  it("is counted once when the visitor stops it in the middle of a wait", async () => {
+    for (const [first, expected] of [["שלום", 4], [null, 0]] as const) {
+      const ends: number[] = [];
+      const body = new ReadableStream<Uint8Array>({ start: (c) => void (first && c.enqueue(event(first))) });
+      const reader = meterStream(body, async (n) => void ends.push(n)).getReader();
+      if (first) await reader.read();
+      void reader.read().catch(() => undefined);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      await reader.cancel();
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      expect(ends).toEqual([expected]);
+    }
   });
 });
 

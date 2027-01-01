@@ -168,12 +168,16 @@ Deno.serve(async (req) => {
     return await fail(502, { error: "provider_error", status: response.status });
   }
 
-  const parsed = (await response.json()) as {
+  const parsed = (await response.json().catch(() => null)) as {
     text?: string;
     language?: string;
     segments?: { start?: number; end?: number; text?: string }[];
     words?: { word?: string; start?: number; end?: number }[];
-  };
+  } | null;
+  if (!parsed || typeof parsed !== "object") {
+    console.error("speech service sent an unreadable reply");
+    return await fail(502, { error: "provider_error", status: response.status });
+  }
   const words = wantWords && Array.isArray(parsed.words)
     ? parsed.words
         .map((item) => ({ word: String(item.word ?? "").trim(), start: Number(item.start) || 0, end: Number(item.end) || 0 }))

@@ -10,9 +10,12 @@ vi.mock("./supabase", () => ({
 afterEach(() => vi.unstubAllGlobals());
 
 const text = Array.from({ length: 1500 }, (_, i) => `שורה ${i} עם עוד כמה מילים בתוכה`).join("\n");
+const sent: { text: string; before?: string[] }[] = [];
 const answer = (reply: (source: string, call: number) => string | null) => {
   let calls = 0;
+  sent.length = 0;
   vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+    sent.push(JSON.parse(String(init.body)));
     const out = reply((JSON.parse(String(init.body)) as { text: string }).text, (calls += 1));
     return out === null ? Response.json({ error: "provider_busy" }, { status: 502 }) : Response.json({ text: out });
   });
@@ -38,6 +41,10 @@ describe("transformLong", () => {
     answer((source) => source.split("\n").map((line) => (line.startsWith("דובר 1:") ? line : `דובר 1: ${line}`)).join("\n"));
     const lines = (await transformLong("speakers", text)).text.split("\n");
     expect(lines).toEqual(text.split("\n").map((line) => `דובר 1: ${line}`));
+    // The end of each part goes along with the next, outside the priced text.
+    expect(sent.map((item) => item.text).join("\n")).toBe(text);
+    expect(sent[0].before).toBeUndefined();
+    expect(sent[1].before).toHaveLength(4);
   });
 });
 
