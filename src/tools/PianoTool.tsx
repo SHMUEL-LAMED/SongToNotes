@@ -32,6 +32,8 @@ const KEYBOARD_CODES = [
 ];
 /** The highest octave the keys may start at, so the top key stays a MIDI note (≤ 127). */
 const maxOctave = (octaves: number) => 9 - octaves;
+/** The keys a screen has room for: on a phone one octave, or each key is narrower than a fingertip. */
+const roomyOctaves = () => (window.innerWidth < 520 ? 1 : window.innerWidth < 720 ? 2 : 3);
 const ROOT_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
 const SCALES: { id: string; label: string; steps: number[] }[] = [
@@ -69,10 +71,8 @@ export function PianoTool() {
     const fit = fitKeyboard(saved.notes);
     return { title: saved.title, notes: fit.notes, octave: fit.octave, octaves: fit.octaves };
   });
-  const [octave, setOctave] = useState(() => lesson?.octave ?? 3);
-  const [octaveCount, setOctaveCount] = useState(() =>
-    lesson?.octaves ?? (window.innerWidth < 720 ? 2 : 3),
-  );
+  const [octave, setOctave] = useState(() => lesson?.octave ?? (roomyOctaves() === 1 ? 4 : 3));
+  const [octaveCount, setOctaveCount] = useState<number>(() => lesson?.octaves ?? roomyOctaves());
   // While a lesson is open its notes fall onto these keys, so they stay put.
   const locked = lesson !== null;
   const [guide, setGuide] = useState<number[]>([]);
@@ -471,8 +471,9 @@ export function PianoTool() {
         if (locked && (typeof nextOctave === "number" || typeof octaves === "number")) {
           return { ok: false, message: "בזמן לימוד שיר המקשים קבועים; כדי לשנות אוקטבה צריך לסגור את הלימוד" };
         }
+        const nextCount = typeof octaves === "number" ? Math.max(1, Math.min(3, Math.round(octaves))) : octaveCount;
         if (typeof nextOctave === "number") {
-          const clamped = Math.max(0, Math.min(maxOctave(typeof octaves === "number" && octaves >= 3 ? 3 : octaveCount), Math.round(nextOctave)));
+          const clamped = Math.max(0, Math.min(maxOctave(nextCount), Math.round(nextOctave)));
           setOctave(clamped);
           done.push(`אוקטבה ${clamped}`);
         }
@@ -505,8 +506,8 @@ export function PianoTool() {
           done.push(`עוצמה ${Math.round(nextVolume)}%`);
         }
         if (typeof octaves === "number") {
-          setOctaveCount(octaves >= 3 ? 3 : 2);
-          done.push(`${octaves >= 3 ? 3 : 2} אוקטבות`);
+          setOctaveCount(nextCount);
+          done.push(nextCount === 1 ? "אוקטבה אחת" : `${nextCount} אוקטבות`);
         }
         return done.length ? { ok: true, message: done.join(", ") } : { ok: false, message: "לא צוין מה לשנות" };
       },
@@ -725,6 +726,9 @@ export function PianoTool() {
           <div className="setting-field">
             <span>תצוגה</span>
             <div className="segmented-control">
+              <button className={octaveCount === 1 ? "active" : ""} disabled={locked} onClick={() => setOctaveCount(1)} type="button">
+                אוקטבה אחת
+              </button>
               <button className={octaveCount === 2 ? "active" : ""} disabled={locked} onClick={() => setOctaveCount(2)} type="button">
                 2 אוקטבות
               </button>

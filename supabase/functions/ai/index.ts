@@ -43,7 +43,7 @@ import { adminClient, CORS, json, recordUsage, settings, usedToday, visitor } fr
 import { charge, creditHeaders, creditSummary, refund, refused } from "../_shared/credits.ts";
 import { textUnits } from "../_shared/pricing.ts";
 import { type Provider, PROVIDERS } from "../_shared/providers.ts";
-import { streamCounter } from "../_shared/rules.ts";
+import { meterStream } from "../_shared/rules.ts";
 import { CHUNK_CHARS, dropContext, joinReplies, SPEAKER_CONTEXT, splitText, textLines } from "../_shared/text.ts";
 
 /**
@@ -363,6 +363,8 @@ Deno.serve(async (req: Request) => {
     messages?: Message[];
     tool?: string;
     stream?: boolean;
+    /** The last lines of the part before, when a long text comes in parts. */
+    before?: unknown[];
     detailed?: boolean;
     mode?: "question" | "plan" | "execute";
     context?: { state?: string; catalog?: string; tools?: string };
@@ -646,8 +648,11 @@ Deno.serve(async (req: Request) => {
       if (action === "speakers") {
         // One after the other: each piece sees how the last one named the speakers.
         const lines: string[] = [];
+        // The end of the part before, when the page sends a long text in parts.
+        // It is not part of the text that is priced.
+        const before = (Array.isArray(body.before) ? body.before.slice(-SPEAKER_CONTEXT) : []).map((line) => String(line).trim().slice(0, 500)).filter(Boolean);
         for (const piece of splitText(source, CHUNK_CHARS)) {
-          const context = lines.slice(-SPEAKER_CONTEXT);
+          const context = (lines.length ? lines : before).slice(-SPEAKER_CONTEXT);
           const reply = await write([...context, piece.trim()].join("\n"));
           truncated ||= reply.truncated;
           lines.push(...dropContext(reply.text, context, textLines(piece).length));
@@ -684,35 +689,10 @@ Deno.serve(async (req: Request) => {
     // Tokens flow straight through as they arrive; the usage is counted
     // from what went by and recorded once the stream has closed.
     // That includes a stream the visitor stopped in the middle.
-    const counter = streamCounter();
-    const decoder = new TextDecoder();
-    const reader = response.body.getReader();
-    const record = async () => {
-      const characters = counter.end();
+    const counted = meterStream(response.body, async (characters) => {
       await recordUsage(admin, user.id, "ai", Math.ceil(characters / 3) + 300).catch((caught) => console.error("usage not recorded", caught));
-      return characters;
-    };
-    const counted = new ReadableStream<Uint8Array>({
-      async pull(controller) {
-        try {
-          const { value, done } = await reader.read();
-          if (!done) {
-            counter.push(decoder.decode(value, { stream: true }));
-            controller.enqueue(value);
-            return;
-          }
-          // A reply with no words in it is not paid for; the page asks again.
-          if (!(await record())) await refund(admin, user, paid);
-          controller.close();
-        } catch (caught) {
-          if (!(await record())) await refund(admin, user, paid);
-          controller.error(caught);
-        }
-      },
-      async cancel(reason) {
-        await reader.cancel(reason).catch(() => undefined);
-        await record();
-      },
+      // A reply with no words in it is not paid for; the page asks again.
+      if (!characters) await refund(admin, user, paid);
     });
     return new Response(counted, {
       headers: {

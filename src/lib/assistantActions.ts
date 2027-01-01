@@ -239,7 +239,7 @@ export const ACTIONS: ActionSpec[] = [
 
   // ---- piano ----
   define("piano", "write", "piano.play", "נגינה בפסנתר", "מנגן תווים, למשל [\"C4\",\"E4\",\"G4\"] — יחד (chord) או בזה אחר זה (sequence); seconds לכל תו (0.2..4).", ["notes:string[]", "mode?:chord|sequence", "seconds?:number"]),
-  define("piano", "write", "piano.set", "הגדרות הפסנתר", "אוקטבה תחתונה (0..7), צליל, הדגשת סולם ושורשו, סוסטיין, שמות תווים, עוצמה (0..100), ומספר אוקטבות (2 או 3).", ["octave?:number", "timbre?:piano|organ|synth", "scale?:none|major|minor|harmonic|pent-major|pent-minor|blues|dorian|mixolydian|freygish", `root?:${NOTE_NAMES}`, "sustain?:boolean", "names?:boolean", "volume?:number", "octaves?:number"]),
+  define("piano", "write", "piano.set", "הגדרות הפסנתר", "אוקטבה תחתונה (0..8), צליל, הדגשת סולם ושורשו, סוסטיין, שמות תווים, עוצמה (0..100), ומספר אוקטבות (1, 2 או 3).", ["octave?:number", "timbre?:piano|organ|synth", "scale?:none|major|minor|harmonic|pent-major|pent-minor|blues|dorian|mixolydian|freygish", `root?:${NOTE_NAMES}`, "sustain?:boolean", "names?:boolean", "volume?:number", "octaves?:number"]),
   define("piano", "write", "piano.record", "הקלטה", "מתחיל או עוצר הקלטה של הנגינה.", ["on:boolean"]),
   define("piano", "write", "piano.downloadMidi", "הורדת MIDI", "מוריד את ההקלטה כ־MIDI."),
   define("piano", "write", "piano.save", "שמירת ההקלטה", "שומר את ההקלטה באזור האישי."),
