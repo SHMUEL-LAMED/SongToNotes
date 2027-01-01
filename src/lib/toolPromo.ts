@@ -2,7 +2,7 @@
  * Invitations to the tools that are not only for musicians: a ringtone from a
  * favourite song, karaoke without the singer, a recording turned into text,
  * the name of the song on the radio. One rises from the bottom of the screen
- * once a visit, after a little while the site has spent on screen — a tab left
+ * (on a tool's page: in its foot, clear of the tool) once a visit, after a little while the site has spent on screen — a tab left
  * in the background does not count — and the tools take turns from one visit
  * to the next.
  *

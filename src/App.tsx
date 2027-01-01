@@ -601,6 +601,20 @@ function WorkspaceApp() {
     </div>
   );
 
+  // Floating on the site's other pages; on a tool's page it would lie on the
+  // tool's controls, so there it has a place of its own under the tool.
+  const invitation = toolPromo.promo && (
+    <ToolPromo
+      promo={toolPromo.promo}
+      onOpen={() => {
+        const target = toolPromo.accept();
+        if (target === ASSISTANT_TARGET) setAssistantOpen(true);
+        else if (target) go(target);
+      }}
+      onClose={toolPromo.dismiss}
+    />
+  );
+
   return (
     <AppShell
       route={route}
@@ -698,17 +712,7 @@ function WorkspaceApp() {
             onClose={sharePrompt.close}
           />
         )}
-        {toolPromo.promo && (
-          <ToolPromo
-            promo={toolPromo.promo}
-            onOpen={() => {
-              const target = toolPromo.accept();
-              if (target === ASSISTANT_TARGET) setAssistantOpen(true);
-              else if (target) go(target);
-            }}
-            onClose={toolPromo.dismiss}
-          />
-        )}
+        {!(shown && pageTool) && invitation}
       </AppNotices>
 
       {shellError && (
@@ -781,7 +785,7 @@ function WorkspaceApp() {
             family's tabs, the tool's own body, and the foot (carrying the file
             on, the next tools, the video and the site's footer). */}
         {shown && pageTool && (
-          <ToolFrame tool={pageTool} current={shown} onOpen={go} onFeedback={openFeedback} disabledTools={control.disabledTools}>
+          <ToolFrame tool={pageTool} current={shown} onOpen={go} onFeedback={openFeedback} disabledTools={control.disabledTools} invitation={invitation}>
             {shown === "notes" && (
               <Suspense fallback={loading("טוען את מנוע התווים…")}>
                 <TranscriberTool
