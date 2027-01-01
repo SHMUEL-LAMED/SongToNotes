@@ -609,18 +609,32 @@ function WorkspaceApp() {
     </div>
   );
 
-  // Floating on the site's other pages; on a tool's page it would lie on the
-  // tool's controls, so there it has a place of its own under the tool.
-  const invitation = toolPromo.promo && (
-    <ToolPromo
-      promo={toolPromo.promo}
-      onOpen={() => {
-        const target = toolPromo.accept();
-        if (target === ASSISTANT_TARGET) setAssistantOpen(true);
-        else if (target) go(target);
-      }}
-      onClose={toolPromo.dismiss}
-    />
+  // The request to share the site, and the invitation or piece of news that is
+  // up. Floating on the site's other pages; on a tool's page they would lie on the
+  // tool's controls, so there they have a place of their own under the tool.
+  const invitations = (
+    <>
+      {sharePrompt.open && (
+        <SharePrompt
+          onMore={() => {
+            sharePrompt.close();
+            setShareOpen(true);
+          }}
+          onClose={sharePrompt.close}
+        />
+      )}
+      {toolPromo.promo && (
+        <ToolPromo
+          promo={toolPromo.promo}
+          onOpen={() => {
+            const target = toolPromo.accept();
+            if (target === ASSISTANT_TARGET) setAssistantOpen(true);
+            else if (target) go(target);
+          }}
+          onClose={toolPromo.dismiss}
+        />
+      )}
+    </>
   );
 
   return (
@@ -711,16 +725,7 @@ function WorkspaceApp() {
 
       <AppNotices>
         <CreditNotices onOpenCredits={() => go("credits")} onSignInError={setShellError} />
-        {sharePrompt.open && (
-          <SharePrompt
-            onMore={() => {
-              sharePrompt.close();
-              setShareOpen(true);
-            }}
-            onClose={sharePrompt.close}
-          />
-        )}
-        {!(shown && pageTool) && invitation}
+        {!(shown && pageTool) && invitations}
       </AppNotices>
 
       {shellError && (
@@ -793,7 +798,7 @@ function WorkspaceApp() {
             family's tabs, the tool's own body, and the foot (carrying the file
             on, the next tools, the video and the site's footer). */}
         {shown && pageTool && (
-          <ToolFrame tool={pageTool} current={shown} onOpen={go} onFeedback={openFeedback} disabledTools={control.disabledTools} invitation={invitation}>
+          <ToolFrame tool={pageTool} current={shown} onOpen={go} onFeedback={openFeedback} disabledTools={control.disabledTools} invitations={invitations}>
             {shown === "notes" && (
               <Suspense fallback={loading("טוען את מנוע התווים…")}>
                 <TranscriberTool

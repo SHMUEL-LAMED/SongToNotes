@@ -844,8 +844,12 @@
   color: var(--leaf);
 }
 :root[data-theme="dark"] .app-notice.tool-promo { background: var(--deck-3); }
-/* In the foot of a tool's page it is part of the page, as wide as its neighbours. */
-.tool-foot .app-notice.tool-promo { width: 100%; max-width: none; box-shadow: none; }
+/* In the foot of a tool's page it is part of the page, as wide as its neighbours; so is the request to share. */
+.tool-foot .app-notice:is(.tool-promo, .share-prompt) { width: 100%; max-width: none; box-shadow: none; }
+@media (min-width: 900px) {
+  .tool-foot .app-notice.share-prompt { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "icon text actions close"; align-items: center; column-gap: 16px; }
+  .tool-foot .share-prompt > p { padding-top: 0; }
+}
 .tool-promo-open {
   flex: 1;
   min-width: 0;

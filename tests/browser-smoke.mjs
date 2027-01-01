@@ -977,7 +977,11 @@ log(!(await page.locator(".appearance-dialog").count()), "theme: Escape closes t
 
 // --- an invitation floats on the site's other pages, and never over a tool ---
 const invited = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-await invited.addInitScript(() => sessionStorage.setItem("musictools.tool-promos.spent.v1", "60000"));
+await invited.addInitScript(() => {
+  sessionStorage.setItem("musictools.tool-promos.spent.v1", "60000");
+  // The invitation to sign in would hold the others back.
+  sessionStorage.setItem("musictools.sign-in-prompt.shown.v1", "1");
+});
 await invited.goto(`${BASE}#/metronome`, { waitUntil: "load" });
 await invited.waitForSelector(".tool-promo", { timeout: 20_000 });
 const placed = () => invited.evaluate(() => ({ floating: document.querySelectorAll(".app-notices .tool-promo").length, foot: document.querySelectorAll(".tool-foot .tool-promo").length }));
@@ -987,6 +991,11 @@ await invited.evaluate(() => { location.hash = "#/home"; });
 await invited.waitForSelector(".app-notices .tool-promo", { timeout: 10_000 }).catch(() => {});
 const onHome = await placed();
 log(onHome.floating === 1 && onHome.foot === 0, "invitation: on the home page it floats", JSON.stringify(onHome));
+await invited.evaluate(() => { sessionStorage.setItem("musictools.share-prompt.v1", "700000"); location.hash = "#/metronome"; });
+await invited.reload({ waitUntil: "load" });
+await invited.waitForSelector(".share-prompt", { timeout: 30_000 }).catch(() => {});
+const asked = await invited.evaluate(() => ({ floating: document.querySelectorAll(".app-notices .share-prompt").length, foot: document.querySelectorAll(".tool-foot .share-prompt").length }));
+log(asked.floating === 0 && asked.foot === 1, "request to share: on a tool's page it waits under the tool", JSON.stringify(asked));
 await invited.close();
 
 // --- mobile viewport: no horizontal overflow ---
