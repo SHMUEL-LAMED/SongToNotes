@@ -38,6 +38,8 @@ type Props = {
   onFeedback: () => void;
   /** Opens the search, for "כלי אחר…" under a dropped file. */
   onOpenPalette?: () => void;
+  /** The request to share and the invitation that are up, if any: they wait under the hero, clear of its words. */
+  invitations?: ReactNode;
 };
 
 /** The promises at the foot of the page, each a short statement with its small print under it (see Pledge). */
@@ -70,7 +72,7 @@ function greeting(now: Date) {
  * here, every tool on its string, the routes, the videos, the word about
  * credits and the promises.
  */
-export function Home({ onOpen, onOpenWork, disabledTools = NO_TOOLS, onFeedback, onOpenPalette }: Props) {
+export function Home({ onOpen, onOpenWork, disabledTools = NO_TOOLS, onFeedback, onOpenPalette, invitations }: Props) {
   const { user, profile } = useAuth();
   const { favorites } = useFavorites();
   const recentTools = useRecentTools();
@@ -108,6 +110,8 @@ export function Home({ onOpen, onOpenWork, disabledTools = NO_TOOLS, onFeedback,
       >
         <QuickStart disabledTools={disabledTools} onOther={onOpenPalette} />
       </HomeHero>
+
+      <div className="home-notices">{invitations}</div>
 
       {(favoriteTools.length > 0 || recent.length > 0 || works.length > 0) && (
         <Studio

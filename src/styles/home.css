@@ -31,6 +31,10 @@
 }
 .note-head svg { rotate: 18deg; }
 
+/* The request to share and the invitations, in the page's own flow under the hero. */
+.home-notices { display: flex; flex-direction: column; gap: 12px; padding: clamp(16px, 2.4cqi, 28px) var(--edge) 0; }
+.home-notices:empty { display: none; }
+
 /* ---- the hero ---- */
 
 .hub-hero {
