@@ -84,3 +84,37 @@ export function streamCounter() {
     },
   };
 }
+
+/**
+ * Passes a reply through as it arrives and reports its length exactly once,
+ * however it ends: finished, broken, or stopped by the visitor. Stopping also
+ * ends the read in progress, so both paths run for the same stream.
+ */
+export function meterStream(body: ReadableStream<Uint8Array>, onEnd: (characters: number) => Promise<void>) {
+  const counter = streamCounter();
+  const decoder = new TextDecoder();
+  const reader = body.getReader();
+  let ended: Promise<void> | null = null;
+  const end = () => (ended ??= onEnd(counter.end()));
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        const { value, done } = await reader.read();
+        if (!done) {
+          counter.push(decoder.decode(value, { stream: true }));
+          controller.enqueue(value);
+          return;
+        }
+        await end();
+        controller.close();
+      } catch (caught) {
+        await end();
+        controller.error(caught);
+      }
+    },
+    async cancel(reason) {
+      await reader.cancel(reason).catch(() => undefined);
+      await end();
+    },
+  });
+}

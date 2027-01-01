@@ -56,6 +56,7 @@ jobs:
 
       # These functions already run with the gateway JWT check disabled and
       # perform their own checks where needed, so preserve the current setting.
+      # --yes: the CLI asks before deploying, and there is nobody here to answer.
       - name: Deploy
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -70,7 +71,8 @@ jobs:
             supabase functions deploy "$ONLY" \
               --project-ref "$PROJECT_REF" \
               --use-api \
-              --no-verify-jwt
+              --no-verify-jwt \
+              --yes
           else
             # Deploy every local function. No --prune: the project also hosts
             # functions that live outside this repository (ivr-announcer), and
@@ -79,5 +81,6 @@ jobs:
             supabase functions deploy \
               --project-ref "$PROJECT_REF" \
               --use-api \
-              --no-verify-jwt
+              --no-verify-jwt \
+              --yes
           fi

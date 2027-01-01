@@ -5,7 +5,7 @@
  * result, and nothing is installed or fetched onto the device.
  */
 import { announceCredits, announceCreditsFrom, announceEmpty } from "./credits";
-import { PART_CHARS, SPEAKER_CONTEXT, dropContext, joinReplies, splitText, textLines } from "../../supabase/functions/_shared/text";
+import { PART_CHARS, SPEAKER_CONTEXT, joinReplies, splitText, textLines } from "../../supabase/functions/_shared/text";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, getSupabase } from "./supabase";
 
 const FUNCTIONS = `${SUPABASE_URL}/functions/v1`;
@@ -151,12 +151,12 @@ export type AiReply = {
 export function transformText(
   action: Exclude<AiAction, "chat">,
   text: string,
-  options: { language?: string; signal?: AbortSignal } = {},
+  options: { language?: string; signal?: AbortSignal; before?: string[] } = {},
 ) {
   return call<AiReply>("ai", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action, text, language: options.language }),
+    body: JSON.stringify({ action, text, language: options.language, before: options.before }),
     signal: options.signal,
   });
 }
@@ -186,12 +186,12 @@ export async function transformLong(
   const sofar = () => (action === "speakers" ? lines.join("\n") : joinReplies(parts.slice(0, done.length), done));
   for (const [index, part] of parts.entries()) {
     options.onPart?.(index, parts.length);
-    const context = action === "speakers" ? lines.slice(-SPEAKER_CONTEXT) : [];
     try {
-      const source = action === "speakers" ? [...context, part.trim()].join("\n") : part;
-      const reply = await transformText(action, source, options);
+      // Beside the text, not in it: the price is of the text alone.
+      const before = action === "speakers" && lines.length ? lines.slice(-SPEAKER_CONTEXT) : undefined;
+      const reply = await transformText(action, action === "speakers" ? part.trim() : part, { language: options.language, signal: options.signal, before });
       truncated ||= Boolean(reply.truncated);
-      if (action === "speakers") lines.push(...dropContext(reply.text, context, textLines(part).length));
+      if (action === "speakers") lines.push(...textLines(reply.text));
       done.push(reply.text);
     } catch (caught) {
       if (!done.length || options.signal?.aborted) throw caught;
