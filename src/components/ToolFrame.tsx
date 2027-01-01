@@ -55,8 +55,8 @@ type Props = {
   onOpen: (route: string) => void;
   onFeedback: () => void;
   disabledTools?: readonly string[];
-  /** The invitation or piece of news that is up, if any: it waits in the foot, clear of the tool. */
-  invitation?: ReactNode;
+  /** The request to share and the invitation that are up, if any: they wait in the foot, clear of the tool. */
+  invitations?: ReactNode;
   children: ReactNode;
 };
 
@@ -70,7 +70,7 @@ const STAFF = [0.1875, 0.34375, 0.5, 0.65625, 0.8125];
  * tools that usually come next, the how-to video and the site's footer.
  * Tools render only their body (`section.tool-body`).
  */
-export function ToolFrame({ tool, current, onOpen, onFeedback, disabledTools = [], invitation, children }: Props) {
+export function ToolFrame({ tool, current, onOpen, onFeedback, disabledTools = [], invitations, children }: Props) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const phone = useMediaQuery(PHONE_QUERY);
   const [stage, setStage] = useStage();
@@ -156,7 +156,7 @@ export function ToolFrame({ tool, current, onOpen, onFeedback, disabledTools = [
 
         <div className="tool-foot">
           <NextSteps tool={tool} onOpen={onOpen} disabledTools={disabledTools} />
-          {invitation}
+          {invitations}
           <ToolVideo key={shown.id} tool={shown} />
         </div>
       </div>
