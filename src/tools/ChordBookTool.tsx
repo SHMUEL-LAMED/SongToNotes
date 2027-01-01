@@ -2,7 +2,7 @@ import { Eraser, Play, Search, Music } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChordDiagram } from "../components/ChordDiagram";
 import { Choice } from "../components/ChoiceRow";
-import { chordHebrew, chordName, HEBREW_ROOTS, type ChordQuality } from "../lib/audioChords";
+import { chordHebrew, chordName, HEBREW_FLATS, HEBREW_ROOTS, type ChordQuality } from "../lib/audioChords";
 import {
   BOOK_QUALITIES,
   chordNoteNames,
@@ -144,7 +144,7 @@ export function ChordBookTool() {
               {Array.from({ length: 12 }, (_, pc) => (
                 <button key={pc} type="button" className={`chordbook-pill ${root === pc ? "active" : ""}`} aria-pressed={root === pc} onClick={() => setRoot(pc)}>
                   <b>{rootLabel(pc)}</b>
-                  <small>{HEBREW_ROOTS[pc]}</small>
+                  <small>{(prefersFlats(pc) ? HEBREW_FLATS : HEBREW_ROOTS)[pc]}</small>
                 </button>
               ))}
             </div>
@@ -168,7 +168,7 @@ export function ChordBookTool() {
             <div className="chordbook-head">
               <div>
                 <h2 className="chordbook-name" dir="ltr">{name}</h2>
-                <p className="chordbook-hebrew">{chordHebrew(root, quality)}</p>
+                <p className="chordbook-hebrew">{chordHebrew(root, quality, flats)}</p>
               </div>
               <div className="chordbook-play">
                 <button className="primary-button" type="button" onClick={() => play(voicing, 0)}>

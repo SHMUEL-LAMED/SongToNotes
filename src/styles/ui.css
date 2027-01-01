@@ -172,6 +172,9 @@
   cursor: pointer;
 }
 .link-button { font-size: calc(12.5px * var(--ts)); }
+/* A line of text to look at, a comfortable target to touch. */
+.link-button:not(.btn) { position: relative; }
+.link-button:not(.btn)::after { content: ""; position: absolute; inset: 50% -4px auto; height: max(100%, 32px); translate: 0 -50%; }
 .btn-link:hover:not(:disabled),
 .link-button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
 .btn-link:active,
@@ -1279,7 +1282,7 @@ input[type="range"]:disabled::-webkit-slider-thumb { cursor: not-allowed; }
   letter-spacing: -0.01em;
   color: var(--text);
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .stat-unit { font-family: var(--font-mono); font-size: var(--fs-read-sm); color: var(--text-muted); }
 .stat-hint { order: 3; margin: 0; font-size: calc(12.5px * var(--ts)); color: var(--text-muted); }
@@ -1296,7 +1299,11 @@ input[type="range"]:disabled::-webkit-slider-thumb { cursor: not-allowed; }
 .stat.is-hero .stat-number { font-size: 76px; }
 @media (max-width: 719.98px) {
   .stat-card.is-hero,
-  .stat.is-hero { grid-column: span 1; }
+  .stat.is-hero { grid-column: span 2; }
+  .stat-card strong,
+  .stat-number { font-size: 36px; }
+  .stat-card.is-hero strong,
+  .stat.is-hero .stat-number { font-size: 60px; }
 }
 
 /* ==========================================================================
@@ -1409,6 +1416,13 @@ input[type="range"]:disabled::-webkit-slider-thumb { cursor: not-allowed; }
 }
 .file-icon > * { transform: rotate(18deg); }
 .file-details { flex: 1 1 180px; min-width: 0; }
+@media (max-width: 599.98px) {
+  /* The close button stays beside the name; the buttons take the line under it. */
+  .selected-file.has-clear .file-details { flex: 1 1 0; }
+  .selected-file.has-clear .file-clear { order: 1; }
+  .selected-file.has-clear > .file-clear ~ *,
+  .selected-file.has-clear > :not(.file-icon, .file-details, .file-clear) { order: 2; }
+}
 .file-details strong { display: block; font-size: calc(15px * var(--ts)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file-details span { font-size: calc(12.5px * var(--ts)); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .file-details .file-note { display: block; margin-top: 2px; color: var(--text); }

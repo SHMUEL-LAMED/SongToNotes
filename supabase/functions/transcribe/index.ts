@@ -22,6 +22,7 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { charge, creditSummary, refund, refused } from "../_shared/credits.ts";
 import { minutesCrossed } from "../_shared/pricing.ts";
+import { wavSeconds } from "../_shared/rules.ts";
 
 const MAX_BYTES = 25 * 1024 * 1024;
 const DEFAULT_DAILY_SECONDS = 4 * 3600;
@@ -39,14 +40,18 @@ function json(status: number, body: Record<string, unknown>) {
   });
 }
 
-/** Seconds of audio in a WAV file, from its header; the size otherwise. */
-function wavSeconds(bytes: ArrayBuffer) {
-  const view = new DataView(bytes);
-  if (bytes.byteLength < 44) return 0;
-  const channels = view.getUint16(22, true) || 1;
-  const sampleRate = view.getUint32(24, true) || 16_000;
-  const bits = view.getUint16(34, true) || 16;
-  return (bytes.byteLength - 44) / (sampleRate * channels * (bits / 8));
+/**
+ * Adds to the day's seconds in one step and returns the new total, so windows
+ * sent side by side are all counted. `seconds` is negative to give some back.
+ */
+async function addSeconds(admin: SupabaseClient, userId: string, day: string, seconds: number) {
+  const { data: total, error } = await admin.rpc("stt_usage_add", { p_user: userId, p_day: day, p_seconds: seconds });
+  if (!error && total !== null) return Number(total);
+  // A project that has not run the latest schema.sql: read, then write.
+  const { data: usage } = await admin.from("stt_usage").select("seconds").eq("user_id", userId).eq("day", day).maybeSingle();
+  const next = Math.max(0, Number(usage?.seconds ?? 0) + seconds);
+  await admin.from("stt_usage").upsert({ user_id: userId, day, seconds: next }, { onConflict: "user_id,day" });
+  return next;
 }
 
 /** Whisper names the language; the site works in ISO codes. */
@@ -66,8 +71,8 @@ type Segment = { start: number; end: number | null; text: string };
 async function settings(admin: SupabaseClient) {
   const fromEnv = (name: string) => Deno.env.get(name)?.trim() || undefined;
   const { data } = await admin.rpc("stt_settings");
-  const stored = new Map((data ?? []).map((row: { key: string; value: string }) => [row.key, row.value]));
-  const get = (name: string) => fromEnv(name) ?? stored.get(name)?.trim() ?? undefined;
+  const stored = new Map<string, string>((data ?? []).map((row: { key: string; value: string }) => [row.key, row.value]));
+  const get = (name: string) => fromEnv(name) ?? (stored.get(name)?.trim() || undefined);
   return {
     apiKey: get("STT_API_KEY"),
     baseUrl: (get("STT_BASE_URL") ?? "https://api.openai.com/v1").replace(/\/+$/, ""),
@@ -108,25 +113,27 @@ Deno.serve(async (req) => {
   // Word timestamps, for lyrics that light up word by word.
   const wantWords = form.get("words") === "1";
   const bytes = await file.arrayBuffer();
-  const seconds = Math.max(1, Math.round(wavSeconds(bytes)));
+  const length = wavSeconds(bytes);
+  if (length === null) return json(400, { error: "bad_request" });
+  const seconds = Math.max(1, Math.round(length));
 
   // The daily allowance, kept with the service role so the site cannot edit it.
+  // The window is counted before the work and given back if nothing comes of it.
   const day = new Date().toISOString().slice(0, 10);
-  const { data: usage } = await admin
-    .from("stt_usage")
-    .select("seconds")
-    .eq("user_id", user.id)
-    .eq("day", day)
-    .maybeSingle();
-  const used = Number(usage?.seconds ?? 0);
+  const used = Math.max(0, (await addSeconds(admin, user.id, day, seconds)) - seconds);
   if (used + seconds > limit) {
+    await addSeconds(admin, user.id, day, -seconds);
     return json(429, { error: "quota", used, limit });
   }
 
   const paid = await charge(admin, user, wantWords ? "lyrics" : "transcript", "minute", minutesCrossed(used, seconds));
-  if (!paid.ok) return refused(paid);
+  if (!paid.ok) {
+    await addSeconds(admin, user.id, day, -seconds);
+    return refused(paid);
+  }
   const fail = async (status: number, reply: Record<string, unknown>) => {
     await refund(admin, user, paid);
+    await addSeconds(admin, user.id, day, -seconds);
     return json(status, reply);
   };
 
@@ -183,10 +190,6 @@ Deno.serve(async (req) => {
     : parsed.text?.trim()
       ? [{ start: 0, end: seconds, text: parsed.text.trim() }]
       : [];
-
-  await admin
-    .from("stt_usage")
-    .upsert({ user_id: user.id, day, seconds: used + seconds }, { onConflict: "user_id,day" });
 
   const heard = parsed.language?.toLowerCase();
   return json(200, {

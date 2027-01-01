@@ -12,8 +12,8 @@
 .tool-masthead.tool-intro,
 :root[data-theme] .tool-masthead {
   --text: var(--on-paint);
-  --text-soft: color-mix(in oklab, var(--on-paint) 88%, var(--string));
-  --text-muted: color-mix(in oklab, var(--on-paint) 76%, var(--string));
+  --text-soft: color-mix(in oklab, var(--on-paint) 94%, var(--string));
+  --text-muted: color-mix(in oklab, var(--on-paint) 90%, var(--string));
   --surface: color-mix(in oklab, #ffffff 42%, var(--string));
   --surface-2: color-mix(in oklab, #ffffff 26%, var(--string));
   --surface-3: color-mix(in oklab, var(--on-paint) 14%, var(--string));
@@ -184,8 +184,11 @@
 }
 @media (max-width: 719.98px) {
   .tool-masthead,
-  .tool-masthead.tool-intro { --staff: 40px; --staff-foot: 18px; --note-h: 54px; padding-top: 16px; padding-bottom: calc(var(--staff) + var(--staff-foot) + 22px); }
-  .tool-masthead .masthead-title { font-size: clamp(44px, 16cqi, 76px); }
+  .tool-masthead.tool-intro { --staff: 26px; --staff-foot: 12px; --note-h: 38px; padding-top: 12px; padding-bottom: calc(var(--staff) + var(--staff-foot) + 14px); }
+  .tool-masthead .masthead-title { font-size: clamp(36px, 12cqi, 60px); }
+  .tool-masthead .masthead-tagline { margin-top: 8px; font-size: 16px; line-height: 1.35; }
+  .masthead-more { margin-top: 2px; }
+  .masthead-actions { padding-top: 8px; }
 }
 
 /* ---- letters that arrive one by one, and hop under the pointer ---- */
@@ -344,8 +347,8 @@
 .downloads-card:not(.ledger) > * { grid-column: 1 / -1; }
 .downloads-card:not(.ledger) > :first-child { grid-column: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
 .downloads-card:not(.ledger) > .save-work { grid-column: 2; grid-row: 1; }
-.downloads-card h3 { margin: 0; font-size: 28px; line-height: 1; }
-.downloads-card :is(h3 + p) { margin: 2px 0 0; font-size: calc(13px * var(--ts)); color: var(--text-muted); }
+.downloads-card :is(h2, h3) { margin: 0; font-size: 28px; line-height: 1; }
+.downloads-card :is(h2, h3) + p { margin: 2px 0 0; font-size: calc(13px * var(--ts)); color: var(--text-muted); }
 .download-icon {
   flex: none;
   width: 46px;

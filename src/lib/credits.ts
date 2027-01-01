@@ -15,6 +15,7 @@
  * Only the server functions spend. Nothing in the browser can add a credit:
  * the page asks, and the database decides.
  */
+import { PART_CHARS, splitText } from "../../supabase/functions/_shared/text";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, getSupabase } from "./supabase";
 
 /* -------------------------------------------------------------- the rules */
@@ -114,6 +115,11 @@ export function minutesCost(seconds: number, rules: CreditRules) {
 /** Language-model text work on `characters` of text. */
 export function textCost(characters: number, rules: CreditRules) {
   return Math.max(1, Math.ceil(Math.max(0, characters) / 10_000)) * rules.prices.text;
+}
+
+/** Work on a whole text, which goes up in parts when it is long (aiApi's transformLong). */
+export function longTextCost(text: string, rules: CreditRules) {
+  return splitText(text || " ", PART_CHARS).reduce((sum, part) => sum + textCost(part.length, rules), 0);
 }
 
 /** An MP3 of `characters` of text. */

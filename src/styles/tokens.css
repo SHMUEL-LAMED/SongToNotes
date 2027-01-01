@@ -360,7 +360,7 @@
   --accent-soft: color-mix(in oklab, var(--string) 24%, #12473f);
   --accent-tint: color-mix(in oklab, var(--string) 14%, transparent);
   --accent-ring: color-mix(in oklab, var(--string) 55%, transparent);
-  --accent-text: color-mix(in oklab, var(--string) 88%, #ffffff);
+  --accent-text: color-mix(in oklab, var(--string) 74%, #ffffff);
   --accent-line: color-mix(in oklab, var(--string) 55%, transparent);
   --on-accent: #062824;
 

@@ -39,9 +39,12 @@
  * free — and the text work the "text" price for every 10,000 characters. A
  * request the services could not answer gives its credits back.
  */
-import { CORS, adminClient, json, recordUsage, settings, usedToday, visitor } from "../_shared/common.ts";
+import { adminClient, CORS, json, recordUsage, settings, usedToday, visitor } from "../_shared/common.ts";
 import { charge, creditHeaders, creditSummary, refund, refused } from "../_shared/credits.ts";
 import { textUnits } from "../_shared/pricing.ts";
+import { type Provider, PROVIDERS } from "../_shared/providers.ts";
+import { streamCounter } from "../_shared/rules.ts";
+import { CHUNK_CHARS, dropContext, joinReplies, SPEAKER_CONTEXT, splitText, textLines } from "../_shared/text.ts";
 
 /**
  * The daily allowance, in tokens. The free providers below cost nothing, so
@@ -66,148 +69,6 @@ const MAX_TURNS = 200;
 const CONNECT_TIMEOUT_MS = 20_000;
 /** How long a whole unstreamed answer may take. */
 const ANSWER_TIMEOUT_MS = 90_000;
-
-type Provider = {
-  id: string;
-  label: string;
-  base: string;
-  /** The setting names that hold this provider's key, in order. */
-  keys: string[];
-  /** Tried in order; the first that answers is remembered. */
-  models: string[];
-  /** Some services still reject `max_completion_tokens`. */
-  tokenParam?: "max_tokens" | "max_completion_tokens";
-  /** Free of charge at the time of writing, within a daily or per-minute allowance. */
-  free: boolean;
-  /** Extra headers the service asks for. */
-  headers?: Record<string, string>;
-};
-
-/**
- * The services this function can talk to. All of them speak the OpenAI chat
- * API, so the only differences are the address, the key and the model names.
- * The order here is the default order they are tried in: the fastest free
- * ones first, the paid ones last.
- */
-const PROVIDERS: Provider[] = [
-  {
-    id: "groq",
-    label: "Groq",
-    base: "https://api.groq.com/openai/v1",
-    keys: ["GROQ_API_KEY", "AI_GROQ_KEY", "STT_API_KEY"],
-    // llama-3.3-70b-versatile and llama-3.1-8b-instant were retired by Groq
-    // (they answer 404 now); each model has its own per-minute allowance, so
-    // a third family keeps an answer coming when the other two are spent.
-    models: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
-    free: true,
-  },
-  {
-    id: "cerebras",
-    label: "Cerebras",
-    base: "https://api.cerebras.ai/v1",
-    keys: ["CEREBRAS_API_KEY", "AI_CEREBRAS_KEY"],
-    models: ["gpt-oss-120b", "llama-3.3-70b", "qwen-3-235b-a22b-instruct-2507", "llama3.1-8b"],
-    free: true,
-  },
-  {
-    id: "gemini",
-    label: "Google Gemini",
-    base: "https://generativelanguage.googleapis.com/v1beta/openai",
-    keys: ["GEMINI_API_KEY", "GOOGLE_API_KEY", "AI_GEMINI_KEY"],
-    // Google retires numbered models for keys that did not use them before,
-    // while still listing them (gemini-2.x answered 404 to this project). The
-    // "latest" aliases follow Google to whatever model is current.
-    models: ["gemini-flash-latest", "gemini-3.5-flash", "gemini-flash-lite-latest", "gemini-3.5-flash-lite"],
-    tokenParam: "max_tokens",
-    free: true,
-  },
-  {
-    id: "github",
-    label: "GitHub Models",
-    base: "https://models.github.ai/inference",
-    keys: ["GITHUB_MODELS_TOKEN", "GITHUB_TOKEN", "AI_GITHUB_KEY"],
-    models: ["openai/gpt-4.1-mini", "openai/gpt-4o-mini", "meta/Llama-3.3-70B-Instruct", "mistral-ai/Mistral-Nemo"],
-    tokenParam: "max_tokens",
-    free: true,
-  },
-  {
-    id: "openrouter",
-    label: "OpenRouter",
-    base: "https://openrouter.ai/api/v1",
-    keys: ["OPENROUTER_API_KEY", "AI_OPENROUTER_KEY"],
-    // The ":free" suffix is OpenRouter's own marker for a model that costs nothing.
-    models: [
-      "google/gemini-2.0-flash-exp:free",
-      "meta-llama/llama-3.3-70b-instruct:free",
-      "qwen/qwen-2.5-72b-instruct:free",
-      "mistralai/mistral-small-3.2-24b-instruct:free",
-    ],
-    free: true,
-    headers: { "HTTP-Referer": "https://shmuel-lamed.github.io/SongToNotes/", "X-Title": "SongToNotes" },
-  },
-  {
-    id: "mistral",
-    label: "Mistral",
-    base: "https://api.mistral.ai/v1",
-    keys: ["MISTRAL_API_KEY", "AI_MISTRAL_KEY"],
-    models: ["mistral-small-latest", "open-mistral-nemo", "mistral-large-latest"],
-    tokenParam: "max_tokens",
-    free: true,
-  },
-  {
-    id: "sambanova",
-    label: "SambaNova",
-    base: "https://api.sambanova.ai/v1",
-    keys: ["SAMBANOVA_API_KEY", "AI_SAMBANOVA_KEY"],
-    models: ["Meta-Llama-3.3-70B-Instruct", "Llama-4-Maverick-17B-128E-Instruct", "Meta-Llama-3.1-8B-Instruct"],
-    tokenParam: "max_tokens",
-    free: true,
-  },
-  {
-    id: "nvidia",
-    label: "NVIDIA NIM",
-    base: "https://integrate.api.nvidia.com/v1",
-    keys: ["NVIDIA_API_KEY", "AI_NVIDIA_KEY"],
-    models: ["meta/llama-3.3-70b-instruct", "openai/gpt-oss-120b", "qwen/qwen3-235b-a22b"],
-    tokenParam: "max_tokens",
-    free: true,
-  },
-  {
-    id: "huggingface",
-    label: "Hugging Face",
-    base: "https://router.huggingface.co/v1",
-    keys: ["HF_TOKEN", "HUGGINGFACE_API_KEY", "AI_HF_KEY"],
-    models: ["meta-llama/Llama-3.3-70B-Instruct", "Qwen/Qwen2.5-72B-Instruct", "mistralai/Mistral-Nemo-Instruct-2407"],
-    tokenParam: "max_tokens",
-    free: true,
-  },
-  {
-    id: "together",
-    label: "Together",
-    base: "https://api.together.xyz/v1",
-    keys: ["TOGETHER_API_KEY", "AI_TOGETHER_KEY"],
-    models: ["meta-llama/Llama-3.3-70B-Instruct-Turbo-Free", "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo"],
-    tokenParam: "max_tokens",
-    free: true,
-  },
-  {
-    id: "deepseek",
-    label: "DeepSeek",
-    base: "https://api.deepseek.com/v1",
-    keys: ["DEEPSEEK_API_KEY", "AI_DEEPSEEK_KEY"],
-    models: ["deepseek-chat"],
-    tokenParam: "max_tokens",
-    free: false,
-  },
-  {
-    id: "openai",
-    label: "OpenAI",
-    base: "https://api.openai.com/v1",
-    keys: ["OPENAI_API_KEY", "AI_OPENAI_KEY"],
-    models: ["gpt-4.1-mini", "gpt-4o-mini"],
-    free: false,
-  },
-];
 
 /** A service with a key, ready to be asked. */
 type Endpoint = { id: string; label: string; base: string; apiKey: string; models: string[]; tokenParam: string; headers: Record<string, string>; free: boolean };
@@ -253,7 +114,7 @@ function endpoints(setting: Setting): Endpoint[] {
   ];
   for (const provider of ordered) {
     if (list.some((item) => item.id === provider.id)) continue;
-    const apiKey = setting(...provider.keys);
+    const apiKey = setting(provider.keys[0], ...provider.keys.slice(1));
     if (!apiKey) continue;
     const models = remembered && provider.models.includes(remembered) ? [remembered, ...provider.models.filter((item) => item !== remembered)] : provider.models;
     list.push({
@@ -291,8 +152,7 @@ const PREFERRED = [
   /gpt-4[.o]/i,
   /llama-3\.1-8b/i,
 ];
-const NOT_CHAT =
-  /whisper|tts|guard|embed|orpheus|playai|moderation|rerank|vision-preview|image|video|veo|imagen|aqa|gecko|lyria|robotics|computer-use|transcribe|omni|banana|safeguard/i;
+const NOT_CHAT = /whisper|tts|guard|embed|orpheus|playai|moderation|rerank|vision-preview|image|video|veo|imagen|aqa|gecko|lyria|robotics|computer-use|transcribe|omni|banana|safeguard/i;
 /** How many models found this way are tried on one service, so a long list cannot hold a request up. */
 const DISCOVERED = 3;
 
@@ -336,7 +196,8 @@ type Message = { role: "system" | "user" | "assistant"; content: string };
 
 // The song identifier (identify) is hidden from the site for now, so the
 // assistant is not told about it; its line comes back here with the tool.
-const TOOL_LIST = `- שיר לתווים (notes): מעלים שיר, מזמזמים או שרים למיקרופון; האתר מזהה תווים, קצב וסולם ומייצא תווים, MIDI, MusicXML ו־ABC. אפשר לסמן קטע בגל הקול, לבחור כלי נגינה לניגון ולערוך את הקצב.
+const TOOL_LIST =
+  `- שיר לתווים (notes): מעלים שיר, מזמזמים או שרים למיקרופון; האתר מזהה תווים, קצב וסולם ומייצא תווים, MIDI, MusicXML ו־ABC. אפשר לסמן קטע בגל הקול, לבחור כלי נגינה לניגון ולערוך את הקצב.
 - יצירת צלצול (ringtone): בוחרים קטע בגל הקול (ברירת מחדל 30 שניות), כניסה ויציאה רכות, עוצמה; הורדה לטלפון. האתר מזהה לבד את הפזמון, הבית וקטע מוזיקלי.
 - הסרת שירה (vocals): "ליווי בלבד (קריוקי)" או "שירה בלבד". הפרדה מהירה בדפדפן לפי תמונת הסטריאו (טובה כשהשירה במרכז), או "הפרדה מלאה עם AI" שנותנת תוצאה נקייה בהרבה, גם למונו. במצב מקצועי מפרידים לערוצים נפרדים — שירה, תופים, בס ושאר הכלים — עם עוצמה, פאן, השתקה וסולו לכל אחד.
 - מאט ומאיץ (speed): משנים מהירות בלי לשנות גובה, או גובה בלי לשנות מהירות; לולאה על קטע; ייצוא WAV.
@@ -357,7 +218,8 @@ const TOOL_LIST = `- שיר לתווים (notes): מעלים שיר, מזמזמ�
 - מכונת תופים (beats): רשת של 16 צעדים ושמונה כלי הקשה מסונתזים (בס־דראם, סנר, מחיאה, היי־האט סגור ופתוח, שני טומים, קאובל), הדגשות, סווינג, סגנונות מוכנים, ביט אקראי, שמירת ביטים במכשיר, והורדת לולאה כ־WAV או שליחה למיקסר ולהמרה.
 - סייר תאוריה (theory): מעגל קווינטות אינטראקטיבי, 12 סולמות ומודוסים, התווים והמרווחים, הסולם על פסנתר ועל צוואר גיטרה, האקורדים של כל דרגה (משולשים או ספטאקורדים) ומהלכים מוכרים — הכול עם השמעה.`;
 
-const ASSISTANT_PROMPT = `אתה "העוזר" של האתר "כלי מוזיקה" (SongToNotes) — אתר עברי חינמי עם כלים למוזיקאים שעובד בדפדפן, בלי להתקין ובלי להוריד דבר. אתה חם, ענייני ומדויק. עונה בעברית (או בשפה שבה פנו אליך), במשפטים קצרים, ובלי מילים מיותרות. אל תמציא תכונות שאין באתר; אם אינך בטוח, אמור זאת.
+const ASSISTANT_PROMPT =
+  `אתה "העוזר" של האתר "כלי מוזיקה" (SongToNotes) — אתר עברי חינמי עם כלים למוזיקאים שעובד בדפדפן, בלי להתקין ובלי להוריד דבר. אתה חם, ענייני ומדויק. עונה בעברית (או בשפה שבה פנו אליך), במשפטים קצרים, ובלי מילים מיותרות. אל תמציא תכונות שאין באתר; אם אינך בטוח, אמור זאת.
 
 הכלים באתר (המזהה בסוגריים):
 ${TOOL_LIST}
@@ -414,17 +276,36 @@ ${PLAN_FORMAT}`;
 
 const QUESTION_MODE = `מצב הבקשה הוא "שאלה": ענה בלבד. אל תכתוב בלוקי action ואל תטען שביצעת משהו. אם הגולש מבקש שתבצע, אמור לו לעבור למצב "סוכן" בראש לוח העוזר.`;
 
+/** The jobs whose reply is as long as the text: done piece by piece. */
+const IN_PARTS = new Set(["polish", "translate", "lyrics"]);
+
+type Completion = {
+  choices?: { message?: { content?: string }; finish_reason?: string | null }[];
+  usage?: { total_tokens?: number };
+};
+
+/** No service answered; `code` is what the page is told. */
+class Unanswered extends Error {
+  code: string;
+  constructor(code: string) {
+    super(code);
+    this.code = code;
+  }
+}
+
 function prompts(action: string, language: string | null): Message[] {
   switch (action) {
     case "polish":
       return [{
         role: "system",
-        content: "אתה עורך לשוני. קיבלת תמלול גולמי של דיבור. החזר את אותו טקסט עם פיסוק נכון, אותיות רישיות במקומות המתאימים, חלוקה לפסקאות הגיוניות, ותיקון מילים שברור שנשמעו לא נכון מההקשר. אל תוסיף, אל תסכם ואל תשמיט תוכן. שמור על שפת המקור. החזר את הטקסט בלבד, בלי הקדמות.",
+        content:
+          "אתה עורך לשוני. קיבלת תמלול גולמי של דיבור. החזר את אותו טקסט עם פיסוק נכון, אותיות רישיות במקומות המתאימים, חלוקה לפסקאות הגיוניות, ותיקון מילים שברור שנשמעו לא נכון מההקשר. אל תוסיף, אל תסכם ואל תשמיט תוכן. שמור על שפת המקור. החזר את הטקסט בלבד, בלי הקדמות.",
       }];
     case "summarize":
       return [{
         role: "system",
-        content: "אתה מסכם הקלטות. קיבלת תמלול. כתוב סיכום בעברית: פסקה קצרה של עיקרי הדברים, ואחריה עד שמונה נקודות עיקריות. אם יש החלטות או משימות שנאמרו — רשום אותן בנפרד תחת הכותרת 'משימות'. החזר את הסיכום בלבד.",
+        content:
+          "אתה מסכם הקלטות. קיבלת תמלול. כתוב סיכום בעברית: פסקה קצרה של עיקרי הדברים, ואחריה עד שמונה נקודות עיקריות. אם יש החלטות או משימות שנאמרו — רשום אותן בנפרד תחת הכותרת 'משימות'. החזר את הסיכום בלבד.",
       }];
     case "translate":
       return [{
@@ -434,17 +315,24 @@ function prompts(action: string, language: string | null): Message[] {
     case "speakers":
       return [{
         role: "system",
-        content: "קיבלת תמלול של שיחה, שורה לכל משפט. זהה כמה דוברים שונים משתתפים לפי התוכן והסגנון, וסמן כל שורה בתחילתה בשם 'דובר 1:', 'דובר 2:' וכן הלאה (אם שם הדובר נאמר במפורש — השתמש בו). שמור בדיוק על אותו מספר שורות ואותו סדר, ואל תשנה את הטקסט עצמו. החזר את השורות בלבד.",
+        content:
+          "קיבלת תמלול של שיחה, שורה לכל משפט. זהה כמה דוברים שונים משתתפים לפי התוכן והסגנון, וסמן כל שורה בתחילתה בשם 'דובר 1:', 'דובר 2:' וכן הלאה (אם שם הדובר נאמר במפורש — השתמש בו). שמור בדיוק על אותו מספר שורות ואותו סדר, ואל תשנה את הטקסט עצמו. אם השורות הראשונות כבר מסומנות בשמות דוברים, הן ההמשך של חלק קודם: החזר אותן כמו שהן, והמשך באותם שמות לאותם דוברים. החזר את השורות בלבד.",
       }];
     case "explain":
       return [{
         role: "system",
-        content: `אתה מורה למוזיקה שמסביר בשפה פשוטה, לנגנים חובבים. קיבלת נתונים על שיר: סולם, קצב, ורצף האקורדים (ולפעמים מילים). כתוב ב${language ?? "עברית"} (גם את הכותרות, מתורגמות לשפה הזאת), ב־Markdown קצר, בארבעה חלקים עם כותרות ##: 'הסולם והאווירה' (מה הסולם, ולמה הוא נשמע כך), 'המהלך' (המהלך החוזר בספרות רומיות, איך קוראים לו אם יש לו שם מוכר, ואילו שירים מוכרים משתמשים בו), 'מה מיוחד כאן' (אקורדים מושאלים, מודולציות, מתחים, רק מה שבאמת מופיע בנתונים), 'טיפים לנגינה' (עד ארבע נקודות מעשיות לגיטרה או לפסנתר, למשל קאפו או סולם לאלתור). אל תמציא מידע שלא בנתונים, ואם הנתונים דלים, אמור זאת. בלי הקדמות.`,
+        content: `אתה מורה למוזיקה שמסביר בשפה פשוטה, לנגנים חובבים. קיבלת נתונים על שיר: סולם, קצב, ורצף האקורדים (ולפעמים מילים). כתוב ב${
+          language ?? "עברית"
+        } (גם את הכותרות, מתורגמות לשפה הזאת), ב־Markdown קצר, בארבעה חלקים עם כותרות ##: 'הסולם והאווירה' (מה הסולם, ולמה הוא נשמע כך), 'המהלך' (המהלך החוזר בספרות רומיות, איך קוראים לו אם יש לו שם מוכר, ואילו שירים מוכרים משתמשים בו), 'מה מיוחד כאן' (אקורדים מושאלים, מודולציות, מתחים, רק מה שבאמת מופיע בנתונים), 'טיפים לנגינה' (עד ארבע נקודות מעשיות לגיטרה או לפסנתר, למשל קאפו או סולם לאלתור). אל תמציא מידע שלא בנתונים, ואם הנתונים דלים, אמור זאת. בלי הקדמות.`,
       }];
     case "lyrics":
       return [{
         role: "system",
-        content: `קיבלת מילים של שיר, שורה אחרי שורה. לכל שורה כתוב שורה אחת בפורמט: תעתיק || תרגום. התעתיק הוא הגייה של השורה המקורית באותיות ${language === "אנגלית" ? "לטיניות" : "עבריות"}, כפי ששרים אותה (אם השורה כבר כתובה באותיות האלה, חזור עליה כמו שהיא). התרגום הוא ל${language ?? "עברית"}, טבעי ונאמן למשמעות, לא מילה במילה. שורה ריקה במקור נשארת ריקה. החזר בדיוק אותו מספר שורות ובאותו סדר, בלי מספור, בלי הקדמות ובלי הערות.`,
+        content: `קיבלת מילים של שיר, שורה אחרי שורה. לכל שורה כתוב שורה אחת בפורמט: תעתיק || תרגום. התעתיק הוא הגייה של השורה המקורית באותיות ${
+          language === "אנגלית" ? "לטיניות" : "עבריות"
+        }, כפי ששרים אותה (אם השורה כבר כתובה באותיות האלה, חזור עליה כמו שהיא). התרגום הוא ל${
+          language ?? "עברית"
+        }, טבעי ונאמן למשמעות, לא מילה במילה. שורה ריקה במקור נשארת ריקה. החזר בדיוק אותו מספר שורות ובאותו סדר, בלי מספור, בלי הקדמות ובלי הערות.`,
       }];
     default:
       return [{ role: "system", content: ASSISTANT_PROMPT }];
@@ -493,7 +381,7 @@ Deno.serve(async (req: Request) => {
   const liveTools = action === "chat" && typeof body.context?.tools === "string" ? body.context.tools.trim().slice(0, 12_000) : "";
   let messages: Message[] = liveTools ? [{ role: "system", content: ASSISTANT_PROMPT.replace(TOOL_LIST, liveTools) }] : prompts(action, language);
   let trimmed = 0;
-  let textLength = 0;
+  let source = "";
   if (action === "chat") {
     const history = Array.isArray(body.messages) ? body.messages : [];
     const whole = history
@@ -537,8 +425,7 @@ Deno.serve(async (req: Request) => {
     const text = typeof body.text === "string" ? body.text.trim() : "";
     if (!text) return json(400, { error: "bad_request" });
     if (text.length > MAX_INPUT_CHARS) return json(413, { error: "too_large" });
-    textLength = text.length;
-    messages = [...messages, { role: "user", content: text }];
+    source = text;
   }
 
   const { used } = await usedToday(admin, user.id, "ai");
@@ -569,10 +456,8 @@ Deno.serve(async (req: Request) => {
     user,
     chatting ? "assistant" : "text",
     chatting ? "assistant" : "text",
-    chatting ? (paidBefore ? 0 : 1) : textUnits(textLength),
-    chatting
-      ? { mode: body.mode === "execute" || body.mode === "plan" ? body.mode : "question", ...(chatId ? { chat: chatId } : {}) }
-      : { job: action },
+    chatting ? (paidBefore ? 0 : 1) : textUnits(source.length),
+    chatting ? { mode: body.mode === "execute" || body.mode === "plan" ? body.mode : "question", ...(chatId ? { chat: chatId } : {}) } : { job: action },
   );
   if (!paid.ok) return refused(paid);
   const fail = async (status: number, reply: Record<string, unknown>) => {
@@ -581,7 +466,7 @@ Deno.serve(async (req: Request) => {
   };
 
   const wantStream = action === "chat" && body.stream === true;
-  const ask = async (endpoint: Endpoint, model: string) => {
+  const ask = async (endpoint: Endpoint, model: string, messages: Message[]) => {
     // A streamed reply is timed to its first byte, an unstreamed one to its
     // last: the stream's own pace is the visitor's to watch.
     const controller = new AbortController();
@@ -631,115 +516,205 @@ Deno.serve(async (req: Request) => {
    * first service asked once more, after the pause it asked for — that is
    * the case where waiting a moment is the whole fix.
    */
-  let response: Response | null = null;
-  let endpoint: Endpoint | null = null;
-  let model = "";
-  let retryAfterMs = 0;
-  let sawBusy = false;
-  const failures: string[] = [];
-  try {
-    outer: for (const service of services) {
-      const queue = [...service.models];
-      const tried = new Set<string>();
-      let discovered = false;
-      for (;;) {
-        if (!queue.length) {
-          // Every known name is gone or spent; ask the service what it does serve.
-          if (discovered) break;
-          discovered = true;
-          queue.push(...(await discoverModels(service, tried)));
-          if (!queue.length) break;
-        }
-        model = queue.shift()!;
-        tried.add(model);
-        const attempt = await ask(service, model).catch(() => null);
-        if (!attempt) {
-          failures.push(`${service.id}: לא נענה`);
-          continue;
-        }
-        if (attempt.ok) {
-          if (await blank(attempt)) {
-            failures.push(`${service.id}/${model}: תשובה ריקה`);
+  type Answer = { response: Response; endpoint: Endpoint; model: string; sawBusy: boolean; failures: string[] };
+  const obtain = async (messages: Message[]): Promise<Answer | { error: string }> => {
+    let response: Response | null = null;
+    let endpoint: Endpoint | null = null;
+    let model = "";
+    let retryAfterMs = 0;
+    let sawBusy = false;
+    const failures: string[] = [];
+    try {
+      outer: for (const service of services) {
+        const queue = [...service.models];
+        const tried = new Set<string>();
+        let discovered = false;
+        for (;;) {
+          if (!queue.length) {
+            // Every known name is gone or spent; ask the service what it does serve.
+            if (discovered) break;
+            discovered = true;
+            queue.push(...(await discoverModels(service, tried)));
+            if (!queue.length) break;
+          }
+          model = queue.shift()!;
+          tried.add(model);
+          const attempt = await ask(service, model, messages).catch(() => null);
+          if (!attempt) {
+            failures.push(`${service.id}: לא נענה`);
             continue;
           }
-          response = attempt;
-          endpoint = service;
-          break outer;
-        }
-        const detail = (await attempt.text().catch(() => "")).slice(0, 200);
-        failures.push(`${service.id}/${model}: ${attempt.status} ${detail.slice(0, 90)}`);
-        if (BUSY(attempt.status)) {
-          sawBusy = true;
-          const match = /try again in ([\d.]+)\s*(ms|s)/i.exec(detail);
-          if (match && !retryAfterMs) retryAfterMs = Math.min(8000, Number(match[1]) * (match[2] === "ms" ? 1 : 1000));
-          // Another model on the same service has its own bucket; after that,
-          // the next service.
-          continue;
-        }
-        if (BAD_KEY(attempt.status)) break;
-        if (GONE(attempt.status)) continue;
-        break;
-      }
-    }
-
-    if (!response && services.length) {
-      // Everything was busy at once. The services tell us how long to wait;
-      // then every service gets one more chance with its first model, not
-      // only the first service — the one that was busiest a moment ago.
-      await new Promise((resolve) => setTimeout(resolve, retryAfterMs || 1500));
-      for (const service of services) {
-        const candidate = service.models[0] ?? "";
-        const attempt = await ask(service, candidate).catch(() => null);
-        if (!attempt) continue;
-        if (attempt.ok && !(await blank(attempt))) {
-          response = attempt;
-          endpoint = service;
-          model = candidate;
+          if (attempt.ok) {
+            if (await blank(attempt)) {
+              failures.push(`${service.id}/${model}: תשובה ריקה`);
+              continue;
+            }
+            response = attempt;
+            endpoint = service;
+            break outer;
+          }
+          const detail = (await attempt.text().catch(() => "")).slice(0, 200);
+          failures.push(`${service.id}/${model}: ${attempt.status} ${detail.slice(0, 90)}`);
+          if (BUSY(attempt.status)) {
+            sawBusy = true;
+            const match = /try again in ([\d.]+)\s*(ms|s)/i.exec(detail);
+            if (match && !retryAfterMs) retryAfterMs = Math.min(8000, Number(match[1]) * (match[2] === "ms" ? 1 : 1000));
+            // Another model on the same service has its own bucket; after that,
+            // the next service.
+            continue;
+          }
+          if (BAD_KEY(attempt.status)) break;
+          if (GONE(attempt.status)) continue;
           break;
         }
-        failures.push(`${service.id}: ${attempt.status} (גם אחרי המתנה)`);
       }
-      if (!response) {
-        console.error("language models unavailable:", failures.join(" | "));
-        const codes = failures.join(" ");
-        return await fail(502, { error: /: 40[13]/.test(codes) && !/: (429|5\d\d)/.test(codes) ? "provider_key" : "provider_busy" });
-      }
-    }
-  } catch (caught) {
-    console.error("language model unreachable", caught);
-    return await fail(502, { error: "provider_unreachable" });
-  }
 
-  if (!response || !endpoint) {
-    console.error("language models unavailable:", failures.join(" | "));
-    return await fail(502, { error: failures.some((item) => /: 40[13]/.test(item)) ? "provider_key" : "provider_unreachable" });
-  }
+      if (!response && services.length) {
+        // Everything was busy at once. The services tell us how long to wait;
+        // then every service gets one more chance with its first model, not
+        // only the first service — the one that was busiest a moment ago.
+        await new Promise((resolve) => setTimeout(resolve, retryAfterMs || 1500));
+        for (const service of services) {
+          const candidate = service.models[0] ?? "";
+          const attempt = await ask(service, candidate, messages).catch(() => null);
+          if (!attempt) continue;
+          if (attempt.ok && !(await blank(attempt))) {
+            response = attempt;
+            endpoint = service;
+            model = candidate;
+            break;
+          }
+          failures.push(`${service.id}: ${attempt.status} (גם אחרי המתנה)`);
+        }
+        if (!response) {
+          console.error("language models unavailable:", failures.join(" | "));
+          const codes = failures.join(" ");
+          return { error: /: 40[13]/.test(codes) && !/: (429|5\d\d)/.test(codes) ? "provider_key" : "provider_busy" };
+        }
+      }
+    } catch (caught) {
+      console.error("language model unreachable", caught);
+      return { error: "provider_unreachable" };
+    }
+
+    if (!response || !endpoint) {
+      console.error("language models unavailable:", failures.join(" | "));
+      return { error: failures.some((item) => /: 40[13]/.test(item)) ? "provider_key" : "provider_unreachable" };
+    }
+    return { response, endpoint, model, sawBusy, failures };
+  };
+
   // The model that answered is where the next request starts — but only when
   // the ones before it are gone for good. A model that stood in while a better
   // one was merely busy for a minute must not become the default.
   // (The RPC builder is thenable but has no .catch(); calling it threw after
   // the answer was ready and turned a good reply into a 500.)
-  if (model && !sawBusy && setting("AI_MODEL") !== model) {
-    const { error: rememberError } = await admin.rpc("stt_set_setting", { setting_key: "AI_MODEL", setting_value: model });
-    if (rememberError) console.warn("could not remember the model", rememberError.message);
+  const settle = async ({ endpoint, model, sawBusy, failures }: Answer) => {
+    if (model && !sawBusy && setting("AI_MODEL") !== model) {
+      const { error: rememberError } = await admin.rpc("stt_set_setting", { setting_key: "AI_MODEL", setting_value: model });
+      if (rememberError) console.warn("could not remember the model", rememberError.message);
+    }
+    if (failures.length) console.warn(`answered by ${endpoint.id}/${model} after:`, failures.join(" | "));
+  };
+
+  if (action !== "chat") {
+    /** One request's reply, its length counted, and whether the model ran out of room. */
+    let spent = 0;
+    let first: Answer | null = null;
+    const write = async (content: string) => {
+      const answer = await obtain([...messages, { role: "user", content }]);
+      if ("error" in answer) throw new Unanswered(answer.error);
+      first ??= answer;
+      const parsed = (await answer.response.json()) as Completion;
+      const text = parsed.choices?.[0]?.message?.content?.trim() ?? "";
+      spent += Number(parsed.usage?.total_tokens) || Math.ceil((content.length + text.length) / 3);
+      return { text, truncated: parsed.choices?.[0]?.finish_reason === "length" };
+    };
+    /** A piece whose reply was cut short is done again in halves, down to a page of text. */
+    const whole = async (piece: string): Promise<{ text: string; truncated: boolean }> => {
+      const reply = await write(piece);
+      if (!reply.truncated || piece.length <= 1200) return reply;
+      const halves = splitText(piece, Math.ceil(piece.length / 2));
+      const replies = [];
+      for (const half of halves) replies.push(await whole(half));
+      return { text: joinReplies(halves, replies.map((item) => item.text)), truncated: replies.some((item) => item.truncated) };
+    };
+
+    let text = "";
+    let truncated = false;
+    try {
+      if (action === "speakers") {
+        // One after the other: each piece sees how the last one named the speakers.
+        const lines: string[] = [];
+        for (const piece of splitText(source, CHUNK_CHARS)) {
+          const context = lines.slice(-SPEAKER_CONTEXT);
+          const reply = await write([...context, piece.trim()].join("\n"));
+          truncated ||= reply.truncated;
+          lines.push(...dropContext(reply.text, context, textLines(piece).length));
+        }
+        text = lines.join("\n");
+      } else if (IN_PARTS.has(action)) {
+        const pieces = splitText(source, CHUNK_CHARS);
+        const replies: { text: string; truncated: boolean }[] = [];
+        for (let at = 0; at < pieces.length; at += 3) {
+          replies.push(...(await Promise.all(pieces.slice(at, at + 3).map(whole))));
+        }
+        text = joinReplies(pieces, replies.map((item) => item.text));
+        truncated = replies.some((item) => item.truncated);
+      } else {
+        ({ text, truncated } = await write(source));
+      }
+    } catch (caught) {
+      if (spent) await recordUsage(admin, user.id, "ai", spent);
+      if (!(caught instanceof Unanswered)) console.error("text job failed", caught);
+      return await fail(502, { error: caught instanceof Unanswered ? caught.code : "provider_unreachable" });
+    }
+    const answer = first as Answer | null;
+    if (answer) await settle(answer);
+    const total = await recordUsage(admin, user.id, "ai", spent);
+    return json(200, { text, model: answer?.model ?? "", provider: answer?.endpoint.id ?? "", tokens: spent, truncated, used: total, limit, credits: creditSummary(paid) });
   }
-  if (failures.length) console.warn(`answered by ${endpoint.id}/${model} after:`, failures.join(" | "));
+
+  const answer = await obtain(messages);
+  if ("error" in answer) return await fail(502, { error: answer.error });
+  await settle(answer);
+  const { response, endpoint, model } = answer;
 
   if (wantStream && response.body) {
     // Tokens flow straight through as they arrive; the usage is counted
     // from what went by and recorded once the stream has closed.
-    let characters = 0;
+    // That includes a stream the visitor stopped in the middle.
+    const counter = streamCounter();
     const decoder = new TextDecoder();
-    const counter = new TransformStream<Uint8Array, Uint8Array>({
-      transform(chunk, controller) {
-        characters += decoder.decode(chunk, { stream: true }).length;
-        controller.enqueue(chunk);
+    const reader = response.body.getReader();
+    const record = async () => {
+      const characters = counter.end();
+      await recordUsage(admin, user.id, "ai", Math.ceil(characters / 3) + 300).catch((caught) => console.error("usage not recorded", caught));
+      return characters;
+    };
+    const counted = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        try {
+          const { value, done } = await reader.read();
+          if (!done) {
+            counter.push(decoder.decode(value, { stream: true }));
+            controller.enqueue(value);
+            return;
+          }
+          // A reply with no words in it is not paid for; the page asks again.
+          if (!(await record())) await refund(admin, user, paid);
+          controller.close();
+        } catch (caught) {
+          if (!(await record())) await refund(admin, user, paid);
+          controller.error(caught);
+        }
       },
-      async flush() {
-        await recordUsage(admin, user.id, "ai", Math.ceil(characters / 4) + 300);
+      async cancel(reason) {
+        await reader.cancel(reason).catch(() => undefined);
+        await record();
       },
     });
-    return new Response(response.body.pipeThrough(counter), {
+    return new Response(counted, {
       headers: {
         ...CORS,
         "Content-Type": "text/event-stream; charset=utf-8",
@@ -751,10 +726,7 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const parsed = (await response.json()) as {
-    choices?: { message?: { content?: string } }[];
-    usage?: { total_tokens?: number };
-  };
+  const parsed = (await response.json()) as Completion;
   const text = parsed.choices?.[0]?.message?.content?.trim() ?? "";
   const tokens = Number(parsed.usage?.total_tokens) || Math.ceil(text.length / 3);
   const total = await recordUsage(admin, user.id, "ai", tokens);
@@ -763,6 +735,8 @@ Deno.serve(async (req: Request) => {
     model,
     provider: endpoint.id,
     tokens,
+    // The model ran out of room before it finished: the page says so.
+    truncated: parsed.choices?.[0]?.finish_reason === "length",
     used: total,
     limit,
     credits: creditSummary(paid),

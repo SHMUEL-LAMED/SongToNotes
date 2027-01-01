@@ -108,7 +108,7 @@
   border: 1px solid var(--line);
 }
 
-.songcard-size-hint { font-weight: 500; font-size: calc(13px * var(--ts)); opacity: 0.9; margin-inline-start: 4px; }
+.segmented-control button .songcard-size-hint { font-weight: 500; font-size: calc(13px * var(--ts)); color: var(--text); margin-inline-start: 4px; }
 
 .songcard-swatch {
   width: 18px;

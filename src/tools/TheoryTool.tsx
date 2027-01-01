@@ -377,6 +377,7 @@ export function TheoryTool() {
 
         {view === "piano" ? (
           <div className="theory-piano" dir="ltr" style={{ "--white-count": whiteCount } as React.CSSProperties}>
+            <div className="theory-piano-keys">
             {keys.map((item) => {
               const inScale = pcs.has(item.midi % 12);
               const isRoot = item.midi % 12 === root;
@@ -386,7 +387,7 @@ export function TheoryTool() {
                   key={item.midi}
                   type="button"
                   className={`theory-key ${item.black ? "black" : "white"} ${inScale ? "in-scale" : ""} ${isRoot ? "is-root" : ""} ${on ? "is-lit" : ""}`}
-                  style={item.black ? { left: `calc((${item.whiteIndex} + 0.68) * (100% / ${whiteCount}))` } : undefined}
+                  style={item.black ? { left: `calc((${item.whiteIndex} + 0.7) * (100% / ${whiteCount}))` } : undefined}
                   onClick={() => playSingle(item.midi)}
                   aria-label={inScale ? nameOf.get(item.midi % 12) : ROOTS[item.midi % 12].name}
                 >
@@ -394,6 +395,7 @@ export function TheoryTool() {
                 </button>
               );
             })}
+            </div>
           </div>
         ) : (
           <div className="fretboard-wrap">

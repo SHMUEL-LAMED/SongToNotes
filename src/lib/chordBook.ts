@@ -104,7 +104,7 @@ export function identifyChord(notes: number[]): ChordMatch[] {
         root,
         quality: item.quality,
         name: `${chordName(root, item.quality, flats)}${bass === null ? "" : `/${rootLabel(bass, flats)}`}`,
-        hebrew: chordHebrew(root, item.quality),
+        hebrew: chordHebrew(root, item.quality, flats),
         bass,
         exact: missing === 0,
       };

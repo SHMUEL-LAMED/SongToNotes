@@ -396,7 +396,7 @@ export function TtsTool({ initial = null }: Props) {
               <Download size={22} />
             </span>
             <div>
-              <h3>קובץ להורדה</h3>
+              <h2>קובץ להורדה</h2>
               <p>
                 הקראה שנעשית בשרת ונשמרת כ־MP3 — לשיתוף, לסרטון או לאזור האישי.
                 {!user ? " צריך להתחבר לחשבון." : ""}

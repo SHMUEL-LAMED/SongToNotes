@@ -301,7 +301,7 @@ Deno.serve(async (req: Request) => {
         },
       );
     }
-    return new Response(speech.bytes, {
+    return new Response(speech.bytes as BodyInit, {
       headers: {
         ...CORS,
         "Content-Type": speech.type,

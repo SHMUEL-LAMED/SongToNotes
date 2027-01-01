@@ -45,7 +45,7 @@
 .segmented-control button[aria-pressed="true"] small,
 .segmented > button[aria-pressed="true"] small {
   color: inherit;
-  opacity: 0.85;
+  opacity: 1;
 }
 
 /* studio-9 (the solid "send to another tool" menu) lives in

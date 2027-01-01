@@ -93,7 +93,7 @@
 .beat-voice-name:hover { border-color: var(--accent-line); box-shadow: none; }
 .beat-voice-name:active { transform: scale(0.97); }
 .beat-voice-name b { font-size: calc(13px * var(--ts)); letter-spacing: 0.08em; white-space: nowrap; color: var(--accent-text); }
-.beat-voice-name small { font-size: calc(13px * var(--ts)); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.beat-voice-name small { font-size: calc(13px * var(--ts)); line-height: 1.15; color: var(--text-muted); max-width: 100%; }
 .beat-voice input[type="range"].beat-level { width: 58px; flex: none; }
 
 .beat-steps { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; }
@@ -315,13 +315,16 @@
 .theory-piano {
   position: relative;
   height: 200px;
-  display: flex;
   padding: 10px;
   border-radius: var(--r-3);
   background: #062824;
-  overflow: hidden;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
   user-select: none;
 }
+/* Wider than a phone when the names need it: the keyboard scrolls, the black
+   keys with it. */
+.theory-piano-keys { position: relative; display: flex; height: 100%; min-width: calc(var(--white-count) * 38px); }
 .theory-key { border: 0; padding: 0; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
 .theory-key.white {
   flex: 1;
@@ -332,8 +335,8 @@
 }
 .theory-key.black {
   position: absolute;
-  top: 10px;
-  width: calc(100% / var(--white-count) * 0.6);
+  top: 0;
+  width: calc(100% / var(--white-count) * 0.68);
   height: 58%;
   z-index: 2;
   border-radius: 0 0 6px 6px;
@@ -554,7 +557,7 @@
   padding: 0 8px;
   border-radius: var(--radius-pill);
   background: var(--accent-tint);
-  color: var(--accent-text);
+  color: var(--text);
   font-size: calc(13px * var(--ts));
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -600,7 +603,7 @@
   cursor: pointer;
   transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
 }
-.prog-swap button small { font-weight: 500; color: var(--text-muted); font-size: calc(13px * var(--ts)); }
+.prog-swap button small { font-weight: 500; color: inherit; font-size: calc(13px * var(--ts)); }
 .prog-swap button:hover { border-color: var(--accent-line); background: var(--accent-tint); }
 .prog-arrange { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px 18px; }
 @media (prefers-reduced-motion: reduce) { .prog-chord { transition: none; } .prog-swap { animation: none; } }
