@@ -250,8 +250,8 @@ function ShareSheet({ onClose, onOpenCredits }: { onClose: () => void; onOpenCre
 /**
  * The request that rises after every ten minutes on screen: a line of thanks
  * and the two shortest ways to pass the site on. It never takes the focus or
- * dims the page, and it waits in the foot of a tool's page and under the
- * home page's hero, clear of both, so whoever is mid-song keeps playing.
+ * dims the page, and it waits in the foot of a tool's page, under the home
+ * page's hero and at the end of the personal area, clear of them all, so whoever is mid-song keeps playing.
  */
 export function SharePrompt({ onMore, onClose }: { onMore: () => void; onClose: () => void }) {
   const { url, title, text, personal } = useShareLink();

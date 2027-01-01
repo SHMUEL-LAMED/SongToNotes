@@ -614,7 +614,8 @@ function WorkspaceApp() {
   // The request to share the site, and the invitation or piece of news that is
   // up. Floating on the site's other pages; on a tool's page they would lie on the
   // tool's controls and on the home page on its opening words, so there they have
-  // a place of their own: under the tool, and under the hero.
+  // a place of their own: under the tool, and under the hero. In the personal
+  // area, full of buttons, they close the page.
   const invitations = (
     <>
       {sharePrompt.open && (
@@ -728,7 +729,7 @@ function WorkspaceApp() {
 
       <AppNotices>
         <CreditNotices onOpenCredits={() => go("credits")} onSignInError={setShellError} />
-        {!(shown && pageTool) && !home && invitations}
+        {!(shown && pageTool) && !home && !(me && !closed) && invitations}
       </AppNotices>
 
       {shellError && (
@@ -763,6 +764,7 @@ function WorkspaceApp() {
               onSignInError={setShellError}
               initialTab={meTab}
               appearance={{ preference: theme.preference, onPreference: theme.setPreference, accent, onAccent: setAccent }}
+              invitations={invitations}
             />
           </Suspense>
         )}
