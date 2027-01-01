@@ -7,7 +7,9 @@ import { findAnyTool } from "../lib/tools";
 /**
  * An invitation to one tool: a line about what it does, in the tool's own
  * colour and icon, and the whole card is the way in. Like the request to
- * share, it never takes the focus or dims the page. Its words are written in
+ * share, it never takes the focus or dims the page; it floats at the bottom
+ * of the screen, except on a tool's page, where it sits in the foot so that
+ * it never lies on the tool's controls. Its words are written in
  * both languages, since switching the language reloads the page anyway.
  */
 export function ToolPromo({

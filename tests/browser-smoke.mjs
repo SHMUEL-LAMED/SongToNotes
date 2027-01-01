@@ -975,6 +975,20 @@ await page.keyboard.press("Escape");
 await page.waitForTimeout(200);
 log(!(await page.locator(".appearance-dialog").count()), "theme: Escape closes the appearance dialog");
 
+// --- an invitation floats on the site's other pages, and never over a tool ---
+const invited = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+await invited.addInitScript(() => sessionStorage.setItem("musictools.tool-promos.spent.v1", "60000"));
+await invited.goto(`${BASE}#/metronome`, { waitUntil: "load" });
+await invited.waitForSelector(".tool-promo", { timeout: 20_000 });
+const placed = () => invited.evaluate(() => ({ floating: document.querySelectorAll(".app-notices .tool-promo").length, foot: document.querySelectorAll(".tool-foot .tool-promo").length }));
+const onTool = await placed();
+log(onTool.floating === 0 && onTool.foot === 1, "invitation: on a tool's page it waits under the tool", JSON.stringify(onTool));
+await invited.evaluate(() => { location.hash = "#/home"; });
+await invited.waitForSelector(".app-notices .tool-promo", { timeout: 10_000 }).catch(() => {});
+const onHome = await placed();
+log(onHome.floating === 1 && onHome.foot === 0, "invitation: on the home page it floats", JSON.stringify(onHome));
+await invited.close();
+
 // --- mobile viewport: no horizontal overflow ---
 const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
 await mobile.goto(BASE, { waitUntil: "networkidle" });
