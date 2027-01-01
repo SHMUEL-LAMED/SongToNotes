@@ -174,11 +174,11 @@ export function MusicCalcTool() {
           <div className="calc-nudge" role="group" aria-label="שינוי מהיר">
             {[-5, -1, 1, 5].map((delta) => (
               <button key={delta} type="button" className="secondary-button" onClick={() => setTempo(Math.min(400, Math.max(20, bpm + delta)))}>
-                {delta > 0 ? `+${delta}` : delta}
+                <bdi dir="ltr">{delta > 0 ? `+${delta}` : `−${-delta}`}</bdi>
               </button>
             ))}
-            <button type="button" className="secondary-button" onClick={() => setTempo(bpm * 2)} disabled={bpm * 2 > 400}>×2</button>
-            <button type="button" className="secondary-button" onClick={() => setTempo(bpm / 2)} disabled={bpm / 2 < 20}>÷2</button>
+            <button type="button" className="secondary-button" onClick={() => setTempo(bpm * 2)} disabled={bpm * 2 > 400}><bdi dir="ltr">×2</bdi></button>
+            <button type="button" className="secondary-button" onClick={() => setTempo(bpm / 2)} disabled={bpm / 2 < 20}><bdi dir="ltr">÷2</bdi></button>
             <button type="button" className="link-button" onClick={() => { tapsRef.current = []; setTaps([]); }} disabled={!taps.length}>
               <RotateCcw size={14} /> הקשות מחדש
             </button>
@@ -187,7 +187,7 @@ export function MusicCalcTool() {
 
         <article className="ear-stage calc-card calc-lengths">
           <h2>אורכי תווים ודיליי ({bpm} BPM)</h2>
-          <div className="calc-table-wrap">
+          <div className="calc-table-wrap" role="region" aria-label="טבלת אורכי התווים" tabIndex={0}>
             <table className="calc-table">
               <thead>
                 <tr><th scope="col">תו</th><th scope="col">רגיל</th><th scope="col">עם נקודה</th><th scope="col">טריולה</th></tr>

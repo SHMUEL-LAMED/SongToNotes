@@ -26,6 +26,7 @@
  * provider fails, or the job itself ends in failure, the credits come back.
  */
 import { CORS, adminClient, json, recordUsage, settings, usedToday, visitor } from "../_shared/common.ts";
+import { separationUpload } from "../_shared/rules.ts";
 import { charge, creditSummary, noteCharge, refund, refundJob, refused } from "../_shared/credits.ts";
 
 const BUCKET = "works";
@@ -134,12 +135,22 @@ Deno.serve(async (req) => {
       output?: unknown;
       error?: string | null;
       logs?: string;
+      input?: { audio?: unknown };
+    };
+    // Once the job is over the song that was sent up for it has no more use.
+    const upload = separationUpload(user.id, prediction.input?.audio);
+    const tidy = async () => {
+      if (!upload) return;
+      const { error } = await admin.storage.from(BUCKET).remove([upload]);
+      if (error) console.error("separation upload not removed", error.message);
     };
     if (prediction.status === "succeeded") {
+      await tidy();
       const stems = pickStems(prediction.output);
       const all = allStems(prediction.output);
       if (!stems.vocals && !stems.instrumental && !Object.keys(all).length) {
         console.error("separation output had no stems", JSON.stringify(prediction.output).slice(0, 300));
+        await refundJob(admin, user, id);
         return json(502, { error: "provider_error" });
       }
       return json(200, { status: "done", ...stems, stems: all });
@@ -148,6 +159,7 @@ Deno.serve(async (req) => {
       console.error("separation failed", prediction.error, (prediction.logs ?? "").slice(-300));
       // Nobody pays for a separation that did not happen; the refund is once only.
       await refundJob(admin, user, id);
+      await tidy();
       return json(200, { status: "failed", message: String(prediction.error ?? "").slice(0, 200) });
     }
     // A rough sense of progress from the model's own log lines, when it prints percentages.
@@ -198,8 +210,14 @@ Deno.serve(async (req) => {
 
   const paid = await charge(admin, user, "separate", "separate", 1, { mode });
   if (!paid.ok) return refused(paid);
+  // Whatever went wrong: the credits come back, and the song does not stay behind.
+  let uploaded: string | null = null;
   const fail = async (status: number, reply: Record<string, unknown>) => {
     await refund(admin, user, paid);
+    if (uploaded) {
+      const { error } = await admin.storage.from(BUCKET).remove([uploaded]);
+      if (error) console.error("separation upload not removed", error.message);
+    }
     return json(status, reply);
   };
 
@@ -211,6 +229,7 @@ Deno.serve(async (req) => {
     console.error("upload failed", upload.error);
     return await fail(502, { error: "storage" });
   }
+  uploaded = path;
   const signed = await admin.storage.from(BUCKET).createSignedUrl(path, 3600);
   if (signed.error || !signed.data?.signedUrl) {
     console.error("signing failed", signed.error);
@@ -230,7 +249,6 @@ Deno.serve(async (req) => {
   if (!response.ok) {
     const detail = (await response.text().catch(() => "")).slice(0, 400);
     console.error("separation service refused", response.status, detail);
-    await admin.storage.from(BUCKET).remove([path]);
     if (response.status === 401 || response.status === 403) return await fail(502, { error: "provider_key" });
     if (response.status === 402) return await fail(502, { error: "provider_credit" });
     if (response.status === 429) return await fail(502, { error: "provider_busy" });

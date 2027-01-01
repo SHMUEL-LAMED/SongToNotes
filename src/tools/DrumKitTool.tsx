@@ -970,7 +970,7 @@ export function DrumKitTool() {
             <Download size={22} />
           </span>
           <div>
-            <h3>הלולאה כקובץ</h3>
+            <h2>הלולאה כקובץ</h2>
             <p>{hasLoop ? `${describeLength(loopBeats!)} · ${bpm} BPM · ערכה ${kitLabel}` : "הקליטו לולאה כדי להוריד אותה או לשלוח למיקסר."}</p>
           </div>
         </div>

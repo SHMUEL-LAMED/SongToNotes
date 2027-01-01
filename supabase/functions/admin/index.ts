@@ -26,6 +26,8 @@
  *                              rules
  */
 import { CORS, adminClient, isOwner, json, visitor } from "../_shared/common.ts";
+import { PROVIDERS } from "../_shared/providers.ts";
+import { allFiles, allRows, removeFiles } from "../_shared/storage.ts";
 import { GEMINI_TTS_MODELS, voiceServices } from "../_shared/voice.ts";
 import type { SupabaseClient, User } from "npm:@supabase/supabase-js@2";
 
@@ -407,16 +409,17 @@ async function accounts(admin: SupabaseClient) {
   }
 
   const [profiles, works, transcriptions, ringtones, storage, credits] = await Promise.all([
-    admin.from("profiles").select("id, full_name"),
+    allRows<{ id: string; full_name: string | null }>((from, to) => admin.from("profiles").select("id, full_name").order("id").range(from, to)),
     countByUser(admin, "works"),
     countByUser(admin, "transcriptions"),
     countByUser(admin, "ringtones"),
     admin.rpc("admin_storage_usage"),
-    admin.from("credit_accounts").select("user_id, bonus, friends"),
+    // No such table before credits.sql has run: the list comes without balances.
+    allRows<{ user_id: string; bonus: number; friends: number }>((from, to) => admin.from("credit_accounts").select("user_id, bonus, friends").order("user_id").range(from, to)).catch(() => []),
   ]);
 
   const names = new Map(
-    ((profiles.data ?? []) as { id: string; full_name: string | null }[]).map((row) => [row.id, row.full_name]),
+    profiles.map((row) => [row.id, row.full_name]),
   );
   const files = new Map(
     ((storage.data ?? []) as { user_id: string; files: number; bytes: number }[]).map((row) => [
@@ -425,7 +428,7 @@ async function accounts(admin: SupabaseClient) {
     ]),
   );
   const wallets = new Map(
-    ((credits.data ?? []) as { user_id: string; bonus: number; friends: number }[]).map((row) => [row.user_id, row]),
+    credits.map((row) => [row.user_id, row]),
   );
 
   const list = users.map((user) => {
@@ -567,16 +570,6 @@ const PING: Record<string, { key: string; url: (base: string) => string; base: s
   },
 };
 
-const AI_PROVIDERS: { key: string; name: string; base: string }[] = [
-  { key: "GROQ_API_KEY", name: "Groq", base: "https://api.groq.com/openai/v1" },
-  { key: "CEREBRAS_API_KEY", name: "Cerebras", base: "https://api.cerebras.ai/v1" },
-  { key: "OPENROUTER_API_KEY", name: "OpenRouter", base: "https://openrouter.ai/api/v1" },
-  { key: "MISTRAL_API_KEY", name: "Mistral", base: "https://api.mistral.ai/v1" },
-  { key: "TOGETHER_API_KEY", name: "Together", base: "https://api.together.xyz/v1" },
-  { key: "DEEPSEEK_API_KEY", name: "DeepSeek", base: "https://api.deepseek.com/v1" },
-  { key: "OPENAI_API_KEY", name: "OpenAI", base: "https://api.openai.com/v1" },
-];
-
 async function ping(url: string, headers: Record<string, string>) {
   const started = Date.now();
   try {
@@ -629,7 +622,10 @@ async function health(admin: SupabaseClient) {
   }
   checks.push(await voiceCheck(read));
 
-  const provider = AI_PROVIDERS.find((item) => read(item.key));
+  // The same services and key names the assistant itself uses. The speech key
+  // doubles as Groq's only when nothing else is set.
+  const keyOf = (item: (typeof PROVIDERS)[number]) => item.keys.filter((key) => key !== "STT_API_KEY").map(read).find(Boolean);
+  const provider = PROVIDERS.find((item) => keyOf(item)) ?? (read("STT_API_KEY") && !read("AI_API_KEY") ? PROVIDERS.find((item) => item.keys.includes("STT_API_KEY")) : undefined);
   if (!provider) {
     const custom = read("AI_API_KEY");
     checks.push({
@@ -640,10 +636,13 @@ async function health(admin: SupabaseClient) {
       ms: 0,
     });
   } else {
-    const result = await ping(`${provider.base}/models`, { Authorization: `Bearer ${read(provider.key)}` });
+    const result = await ping(provider.id === "github" ? "https://models.github.ai/catalog/models" : `${provider.base}/models`, {
+      Authorization: `Bearer ${keyOf(provider) ?? read("STT_API_KEY")}`,
+      ...provider.headers,
+    });
     checks.push({
       service: "ai",
-      label: `מודל שפה (${provider.name})`,
+      label: `מודל שפה (${provider.label})`,
       state: result.ok ? "good" : "bad",
       note: result.ok ? "עונה" : result.status ? `השירות החזיר ${result.status}` : "לא נענה",
       ms: result.ms,
@@ -662,30 +661,32 @@ async function health(admin: SupabaseClient) {
   return checks;
 }
 
-/** Files in the bucket that no row points at any more. */
+const HOUR = 3_600_000;
+
+/**
+ * Files in the bucket that no row points at any more. Every list is read to
+ * its end and a failed read stops the whole job: a row that was not seen would
+ * make a file in use look abandoned. A fresh file is left alone — its row may
+ * be a moment behind it — and a song sent for separation gets a day.
+ */
 async function orphans(admin: SupabaseClient, remove: boolean) {
+  const files = await allFiles(admin, BUCKET, "");
   const referenced = new Set<string>();
-  for (const table of ["works", "ringtones", "shares"]) {
-    const { data } = await admin.from(table).select("file_path").not("file_path", "is", null);
-    for (const row of (data ?? []) as { file_path: string }[]) referenced.add(row.file_path);
+  for (const [table, key] of [["works", "id"], ["ringtones", "id"], ["shares", "token"]]) {
+    const rows = await allRows<{ file_path: string }>((from, to) =>
+      admin.from(table).select("file_path").not("file_path", "is", null).order(key).range(from, to)
+    );
+    for (const row of rows) referenced.add(row.file_path);
   }
 
-  const { data: folders } = await admin.storage.from(BUCKET).list("", { limit: 1000 });
-  const stale: { path: string; bytes: number }[] = [];
-  for (const folder of folders ?? []) {
-    if (!folder.name) continue;
-    const { data: files } = await admin.storage.from(BUCKET).list(folder.name, { limit: 1000 });
-    for (const file of files ?? []) {
-      const path = `${folder.name}/${file.name}`;
-      if (!referenced.has(path)) {
-        stale.push({ path, bytes: (file.metadata as { size?: number } | null)?.size ?? 0 });
-      }
-    }
-  }
+  const now = Date.now();
+  const stale = files.filter((file) => {
+    if (referenced.has(file.path)) return false;
+    const age = now - new Date(file.createdAt ?? "").getTime();
+    return age > (file.path.split("/")[1] === "separate" ? 24 * HOUR : HOUR);
+  });
 
-  if (remove && stale.length) {
-    await admin.storage.from(BUCKET).remove(stale.map((item) => item.path));
-  }
+  if (remove) await removeFiles(admin, BUCKET, stale.map((item) => item.path));
   return { count: stale.length, bytes: stale.reduce((sum, item) => sum + item.bytes, 0) };
 }
 

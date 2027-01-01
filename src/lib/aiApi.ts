@@ -5,6 +5,7 @@
  * result, and nothing is installed or fetched onto the device.
  */
 import { announceCredits, announceCreditsFrom, announceEmpty } from "./credits";
+import { PART_CHARS, SPEAKER_CONTEXT, dropContext, joinReplies, splitText, textLines } from "../../supabase/functions/_shared/text";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, getSupabase } from "./supabase";
 
 const FUNCTIONS = `${SUPABASE_URL}/functions/v1`;
@@ -142,6 +143,8 @@ export type AiReply = {
   used: number;
   limit: number;
   action?: AssistantAction | null;
+  /** The model ran out of room before the end. */
+  truncated?: boolean;
 };
 
 /** Tidies, summarises or translates a text; explains a song; translates lyrics line by line. */
@@ -156,6 +159,51 @@ export function transformText(
     body: JSON.stringify({ action, text, language: options.language }),
     signal: options.signal,
   });
+}
+
+export type LongReply = {
+  text: string;
+  /** The source from where the work stopped, when a later part failed. */
+  rest: string;
+  problem: string | null;
+  truncated: boolean;
+};
+
+/**
+ * The same for a text of any length: in parts, one after the other, each one
+ * small enough for the server to finish. When a later part fails, what was
+ * done so far comes back with the rest of the source, not an error.
+ */
+export async function transformLong(
+  action: "polish" | "translate" | "speakers",
+  text: string,
+  options: { language?: string; signal?: AbortSignal; onPart?: (done: number, total: number) => void } = {},
+): Promise<LongReply> {
+  const parts = splitText(text, PART_CHARS);
+  const done: string[] = [];
+  const lines: string[] = [];
+  let truncated = false;
+  const sofar = () => (action === "speakers" ? lines.join("\n") : joinReplies(parts.slice(0, done.length), done));
+  for (const [index, part] of parts.entries()) {
+    options.onPart?.(index, parts.length);
+    const context = action === "speakers" ? lines.slice(-SPEAKER_CONTEXT) : [];
+    try {
+      const source = action === "speakers" ? [...context, part.trim()].join("\n") : part;
+      const reply = await transformText(action, source, options);
+      truncated ||= Boolean(reply.truncated);
+      if (action === "speakers") lines.push(...dropContext(reply.text, context, textLines(part).length));
+      done.push(reply.text);
+    } catch (caught) {
+      if (!done.length || options.signal?.aborted) throw caught;
+      return {
+        text: sofar(),
+        rest: parts.slice(index).join(""),
+        problem: caught instanceof Error ? caught.message : "החיבור נכשל.",
+        truncated,
+      };
+    }
+  }
+  return { text: sofar(), rest: "", problem: null, truncated };
 }
 
 /** What the page tells the model about itself before each reply. */

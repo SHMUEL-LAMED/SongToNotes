@@ -28,6 +28,7 @@ import {
   listLocalRingtones,
   listRingtones,
   setRingtoneFilePath,
+  writeLocalRingtones,
   type SavedRingtone,
 } from "./ringtoneHistory";
 import { getSupabase } from "./supabase";
@@ -80,6 +81,8 @@ export type SavedWork = {
   rowId: string | null;
   /** True while this device is the only place the entry exists. */
   localOnly: boolean;
+  /** On this device only: the account the entry belongs to; none when it was made signed out. */
+  owner?: string;
 };
 
 export type NewWork = {
@@ -192,21 +195,63 @@ export function normalizeWork(value: unknown): SavedWork | null {
     origin: "works",
     rowId: null,
     localOnly: item.localOnly !== false,
+    ...(typeof item.owner === "string" ? { owner: item.owner } : {}),
   };
 }
 
-/** The works this device made, including any made without an account. */
+/**
+ * This device's whole index: what was made without an account, and what each
+ * account that signed in here keeps on it. What may be *shown* to somebody is
+ * {@link ownLocalWorks}.
+ */
 export function listLocalWorks(): SavedWork[] {
   try {
     const value = JSON.parse(localStorage.getItem(WORKS_KEY) || "[]");
     if (!Array.isArray(value)) return [];
-    return value
-      .map(normalizeWork)
-      .filter((item): item is SavedWork => item !== null)
-      .slice(0, LOCAL_LIMIT);
+    return capped(value.map(normalizeWork).filter((item): item is SavedWork => item !== null));
   } catch {
     return [];
   }
+}
+
+/** Keeps the index within its limit; what is saved nowhere else is never what goes. */
+function capped(items: SavedWork[]) {
+  if (items.length <= LOCAL_LIMIT) return items;
+  let room = LOCAL_LIMIT - items.filter((item) => item.localOnly).length;
+  return items.filter((item) => item.localOnly || (room -= 1) >= 0);
+}
+
+/** The account a cloud path belongs to: its first folder. */
+function pathOwner(path: string | null | undefined) {
+  return path?.includes("/") ? path.split("/")[0] : null;
+}
+
+/**
+ * Whose a saved entry is: an account's id, null for what was made signed out,
+ * or "unknown" for one synced before entries carried their owner.
+ */
+function ownerOf(item: SavedWork): string | null | "unknown" {
+  return item.owner ?? pathOwner(item.filePath) ?? (item.localOnly ? null : "unknown");
+}
+
+/**
+ * The part of the index this visitor may see: their own, and what was made
+ * here without an account. Another account's work stays out of sight until it
+ * signs in again.
+ */
+export function ownLocalWorks(userId?: string | null): SavedWork[] {
+  return listLocalWorks().filter((item) => {
+    const owner = ownerOf(item);
+    return owner === null || owner === userId;
+  });
+}
+
+/** The same for ringtones, which are kept in an index of their own. */
+function ownRingtones(userId?: string | null) {
+  return listLocalRingtones().filter((item) => {
+    const owner = item.owner ?? pathOwner(item.filePath);
+    return !owner || owner === userId;
+  });
 }
 
 /** The last full listing per account, so a second visit shows it at once. */
@@ -216,7 +261,7 @@ function writeLocalWorks(items: SavedWork[]) {
   // Any change here makes the remembered listing stale.
   listingCache.clear();
   try {
-    localStorage.setItem(WORKS_KEY, JSON.stringify(items.slice(0, LOCAL_LIMIT)));
+    localStorage.setItem(WORKS_KEY, JSON.stringify(capped(items)));
   } catch {
     // Storage blocked; the profile copy is the one that matters then.
   }
@@ -349,8 +394,7 @@ export function sortNewestFirst(items: SavedWork[]) {
  * not be reached. Returns the entries now known to be on the server.
  */
 export async function syncLocalWorks(userId: string): Promise<SavedWork[]> {
-  const local = listLocalWorks();
-  const pending = local.filter((item) => item.localOnly);
+  const pending = ownLocalWorks(userId).filter((item) => item.localOnly);
   let synced: SavedWork[] = [];
   if (pending.length > 0) {
     const supabase = await getSupabase();
@@ -377,9 +421,9 @@ export async function syncLocalWorks(userId: string): Promise<SavedWork[]> {
     }
     if (uploaded.size > 0) {
       writeLocalWorks(
-        local.map((item) => (uploaded.has(item.id) ? { ...item, localOnly: false } : item)),
+        listLocalWorks().map((item) => (uploaded.has(item.id) ? { ...item, localOnly: false, owner: userId } : item)),
       );
-      synced = pending.filter((item) => uploaded.has(item.id)).map((item) => ({ ...item, localOnly: false }));
+      synced = pending.filter((item) => uploaded.has(item.id)).map((item) => ({ ...item, localOnly: false, owner: userId }));
     }
   }
   await syncLocalFiles(userId);
@@ -392,7 +436,7 @@ export async function syncLocalWorks(userId: string): Promise<SavedWork[]> {
  * marked too large stay here for good.
  */
 export async function syncLocalFiles(userId: string) {
-  const waiting = listLocalWorks().filter(
+  const waiting = ownLocalWorks(userId).filter(
     (item) => !item.localOnly && !item.filePath && item.fileName && !item.summary.fileTooLarge,
   );
   for (const item of waiting) {
@@ -426,7 +470,7 @@ export async function syncLocalFiles(userId: string) {
   }
   // Ringtones made before signing in: their rows go up in listRingtones;
   // their audio goes up here.
-  const ringtones = listLocalRingtones().filter((item) => !item.filePath);
+  const ringtones = ownRingtones(userId).filter((item) => !item.filePath);
   for (const item of ringtones) {
     const file = await getFile(item.id);
     if (!file || file.size > 60 * 1024 * 1024) continue;
@@ -454,8 +498,8 @@ export function cachedWorks(userId?: string | null): SavedWork[] | null {
   const cached = listingCache.get(userId ?? "");
   if (cached) return cached;
   const local = sortNewestFirst([
-    ...listLocalWorks(),
-    ...listLocalRingtones().map((item) => fromRingtone(item, true)),
+    ...ownLocalWorks(userId),
+    ...ownRingtones(userId).map((item) => fromRingtone(item, true)),
   ]);
   return local.length ? local : null;
 }
@@ -467,11 +511,14 @@ export async function listWorks(userId?: string | null): Promise<SavedWork[]> {
 }
 
 async function readWorks(userId?: string | null): Promise<SavedWork[]> {
-  const local = listLocalWorks();
   if (!userId) {
-    const ringtones = listLocalRingtones().map((item) => fromRingtone(item, true));
-    return sortNewestFirst([...local, ...ringtones]);
+    const ringtones = ownRingtones(null).map((item) => fromRingtone(item, true));
+    return sortNewestFirst([...ownLocalWorks(null), ...ringtones]);
   }
+  // Entries from before they carried their owner count as this visitor's only
+  // until the server says what the account really holds.
+  const mine = () => [...ownLocalWorks(userId), ...listLocalWorks().filter((item) => ownerOf(item) === "unknown")];
+  const local = mine();
 
   // Ringtone rows made while signed out go up inside listRingtones, and the
   // file sync that follows needs those rows to exist.
@@ -479,7 +526,7 @@ async function readWorks(userId?: string | null): Promise<SavedWork[]> {
   // rather than one round trip after another.
   const ringtonesRead = listRingtones(userId)
     .then((rows) => rows.map((item) => fromRingtone(item, false)))
-    .catch(() => listLocalRingtones().map((item) => fromRingtone(item, true)));
+    .catch(() => ownRingtones(userId).map((item) => fromRingtone(item, true)));
   // Offline, or with the server down, the list is what this device holds:
   // a failed read used to reject the whole listing, and the home page, the
   // drawer and the personal area all showed an empty history instead.
@@ -515,12 +562,20 @@ async function readWorks(userId?: string | null): Promise<SavedWork[]> {
   for (const item of ringtones) {
     if (!item.filePath && ringtonePaths.get(item.id)) item.filePath = ringtonePaths.get(item.id) ?? null;
   }
-  if (!remote) return sortNewestFirst([...listLocalWorks(), ...transcriptions, ...ringtones]);
+  if (!remote) return sortNewestFirst([...mine(), ...transcriptions, ...ringtones]);
 
-  const merged = mergeRemoteWorks({ before: local, now: listLocalWorks(), uploaded, remote, complete: remote.length < SERVER_LIMIT });
+  const held = mergeRemoteWorks({ before: local, now: mine(), uploaded, remote, complete: remote.length < SERVER_LIMIT });
+  const onServer = new Set(remote.map((item) => item.id));
+  const merged = held
+    .map((item) => (onServer.has(item.id) ? { ...item, owner: userId } : item))
+    .filter((item) => ownerOf(item) !== "unknown");
+  const shown = new Set(held.map((item) => item.id));
+  const dropped = new Set(local.map((item) => item.id).filter((id) => !shown.has(id)));
+  const kept = new Set(merged.map((item) => item.id));
   // The server's copies refresh the local index so a rename made elsewhere
   // shows here after one visit.
-  writeLocalWorks(merged);
+  // What belongs to another account stays in the index, unseen.
+  writeLocalWorks([...merged, ...listLocalWorks().filter((item) => !kept.has(item.id) && !dropped.has(item.id))]);
   return sortNewestFirst([...merged, ...transcriptions, ...ringtones]);
 }
 
@@ -602,6 +657,7 @@ export async function saveWork(
     origin: "works",
     rowId: null,
     localOnly: true,
+    ...(userId ? { owner: userId } : {}),
   };
 
   if (file) {
@@ -714,6 +770,8 @@ export async function restoreWork(work: SavedWork, userId?: string | null): Prom
     rowId: null,
     localOnly: true,
   };
+  if (userId) entry.owner = userId;
+  else delete entry.owner;
   writeLocalWorks([entry, ...listLocalWorks().filter((item) => item.id !== entry.id)]);
   if (!userId) return entry;
   const supabase = await getSupabase();
@@ -724,6 +782,19 @@ export async function restoreWork(work: SavedWork, userId?: string | null): Prom
   const synced = { ...entry, localOnly: false };
   writeLocalWorks(listLocalWorks().map((item) => (item.id === entry.id ? synced : item)));
   return synced;
+}
+
+/**
+ * Takes a deleted account off this device: its works, its ringtones and every
+ * file that no remaining entry points at. What was made here signed out stays.
+ */
+export async function forgetAccount(userId: string) {
+  writeLocalWorks(listLocalWorks().filter((item) => ![userId, "unknown"].includes(ownerOf(item) ?? "")));
+  const ringtones = listLocalRingtones().filter((item) => (item.owner ?? pathOwner(item.filePath)) !== userId);
+  writeLocalRingtones(ringtones);
+  listingCache.clear();
+  const kept = new Set([...listLocalWorks(), ...ringtones].map((item) => item.id));
+  for (const file of await listFiles()) if (!kept.has(file.id)) await deleteFile(file.id);
 }
 
 /** The ids of works whose result file is on this device. */

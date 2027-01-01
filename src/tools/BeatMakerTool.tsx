@@ -559,7 +559,7 @@ export function BeatMakerTool() {
             <Download size={22} />
           </span>
           <div>
-            <h3>הביט כקובץ</h3>
+            <h2>הביט כקובץ</h2>
             <p>לולאה של כמה תיבות, מוכנה להורדה, למיקסר או להמרה ל־MP3.</p>
           </div>
         </div>

@@ -2,8 +2,9 @@
  * Public share links for a saved work.
  *
  * POST  {origin, workId, expiresInDays?}
- *                          (signed in) makes or returns the link for a work
- *                          the caller owns: a snapshot of it under a token.
+ *                          (signed in) makes the link for a work the caller
+ *                          owns, or refreshes the one it has: a snapshot of it
+ *                          under a token.
  * POST  {token, expiresInDays}
  *                          (signed in) moves or removes the expiry of one of
  *                          the caller's links; null keeps it open.
@@ -12,6 +13,7 @@
  *                          file that lasts an hour; counts a view.
  */
 import { CORS, adminClient, json, visitor } from "../_shared/common.ts";
+import { isLive, ownsPath } from "../_shared/rules.ts";
 
 const BUCKET = "works";
 
@@ -29,12 +31,11 @@ Deno.serve(async (req: Request) => {
     const key = (url.searchParams.get("token") ?? "").replace(/[^a-f0-9]/g, "").slice(0, 32);
     if (!key) return json(400, { error: "bad_request" });
     const { data: share } = await admin.from("shares").select("*").eq("token", key).is("revoked_at", null).maybeSingle();
-    if (!share) return json(404, { error: "not_found" });
-    if (share.expires_at && new Date(share.expires_at).getTime() < Date.now()) {
-      return json(404, { error: "not_found" });
-    }
+    if (!share || !isLive(share, Date.now())) return json(404, { error: "not_found" });
     let fileUrl: string | null = null;
-    if (share.file_path) {
+    // The path was copied from a row its owner can edit, so it is signed only
+    // when it is a file of theirs.
+    if (ownsPath(share.user_id, share.file_path)) {
       const signed = await admin.storage.from(BUCKET).createSignedUrl(share.file_path, 3600);
       fileUrl = signed.data?.signedUrl ?? null;
     }
@@ -88,9 +89,10 @@ Deno.serve(async (req: Request) => {
   const workId = typeof body.workId === "string" ? body.workId.slice(0, 80) : "";
   if (!workId) return json(400, { error: "bad_request" });
 
-  // Already shared: the same link again.
-  const { data: existing } = await admin.from("shares").select("token, revoked_at").eq("user_id", user.id).eq("origin", origin).eq("work_id", workId).maybeSingle();
-  if (existing && !existing.revoked_at) return json(200, { token: existing.token, created: false });
+  // Already shared, and the link still opens: the same link again, showing the
+  // work as it is now. One that expired or was revoked is replaced.
+  const { data: existing } = await admin.from("shares").select("token, revoked_at, expires_at").eq("user_id", user.id).eq("origin", origin).eq("work_id", workId).maybeSingle();
+  const live = existing && isLive(existing, Date.now()) ? existing : null;
 
   // The work, from whichever table holds it, into one snapshot.
   let snapshot: { kind: string; title: string; summary: unknown; payload: unknown; file_path: string | null; file_name: string | null } | null = null;
@@ -106,7 +108,7 @@ Deno.serve(async (req: Request) => {
   }
   if (!snapshot) return json(404, { error: "not_synced" });
 
-  const key = token();
+  const key = live?.token ?? token();
   const row = {
     token: key,
     user_id: user.id,
@@ -116,9 +118,10 @@ Deno.serve(async (req: Request) => {
     title: snapshot.title,
     summary: snapshot.summary ?? {},
     payload: snapshot.payload ?? {},
-    file_path: snapshot.file_path,
+    file_path: ownsPath(user.id, snapshot.file_path) ? snapshot.file_path : null,
     file_name: snapshot.file_name,
-    expires_at: expiresAt,
+    // A link that is already out keeps its expiry unless a new one was asked for.
+    expires_at: expiresAt ?? live?.expires_at ?? null,
     revoked_at: null,
   };
   const { error } = existing
@@ -128,5 +131,5 @@ Deno.serve(async (req: Request) => {
     console.error("share failed", error);
     return json(502, { error: "storage" });
   }
-  return json(200, { token: key, created: true });
+  return json(200, { token: key, created: !live });
 });

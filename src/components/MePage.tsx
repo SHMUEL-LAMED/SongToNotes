@@ -65,6 +65,7 @@ import { balanceOf, creditsLabel } from "../lib/credits";
 import { useCredits } from "../lib/creditsContext";
 import { swipeIgnored, swipeStep } from "../lib/swipe";
 import { canShareFiles, downloadFile, shareFile } from "../lib/export";
+import { writeLocal as writeLocalChats } from "../lib/assistantChats";
 import { clearFiles, type StoredFileInfo } from "../lib/fileStore";
 import {
   allTags,
@@ -100,6 +101,7 @@ import {
   describeWork,
   downloadWorkFile,
   getWorkFile,
+  forgetAccount,
   listWorkFiles,
   cachedWorks,
   listWorks,
@@ -217,7 +219,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [marks, setMarks] = useState<Marks>(() => loadMarks());
-  const [trash, setTrash] = useState<TrashEntry[]>(() => listTrash());
+  const [trash, setTrash] = useState<TrashEntry[]>(() => listTrash(userId));
 
   // The gallery's own state.
   const [query, setQuery] = useState("");
@@ -246,6 +248,18 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
   const reloadRef = useRef(0);
   // Swiping sideways on a phone moves between the tabs.
   const swipeRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Signing in or out with the page open: nothing of the one before stays on it.
+  const [shownFor, setShownFor] = useState(userId);
+  if (shownFor !== userId) {
+    setShownFor(userId);
+    setWorks(cachedWorks(userId));
+    setTrash(listTrash(userId));
+    setShares(null);
+    setSelected(new Set());
+    setPreview(null);
+    setPlaying(null);
+  }
 
   const load = useCallback(() => {
     const token = (reloadRef.current += 1);
@@ -459,7 +473,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
   const remove = async (work: SavedWork): Promise<boolean> => {
     if (playing?.id === work.id) setPlaying(null);
     if (preview?.id === work.id) setPreview(null);
-    setTrash(pushToTrash(work));
+    setTrash(pushToTrash(work, userId));
     try {
       await deleteWork(work, userId);
       setWorks((current) => (current ?? []).filter((item) => item.id !== work.id));
@@ -472,7 +486,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
       });
       return true;
     } catch {
-      setTrash(removeFromTrash(work.id));
+      setTrash(removeFromTrash(work.id, userId));
       setMessage("לא הצלחנו למחוק. נסה שוב.");
       return false;
     }
@@ -500,7 +514,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
   const restore = async (entry: TrashEntry) => {
     try {
       const restored = await restoreWork(entry.work, userId);
-      setTrash(removeFromTrash(entry.work.id));
+      setTrash(removeFromTrash(entry.work.id, userId));
       setWorks((current) => [restored, ...(current ?? []).filter((item) => item.id !== restored.id)]);
       setMessage(`„${restored.title}” חזר לגלריה. הקובץ עצמו לא נשמר בסל.`);
     } catch {
@@ -586,7 +600,14 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
   const eraseAccount = async () => {
     setBusy("מוחק את החשבון…");
     try {
+      const gone = userId;
       await deleteAccount();
+      // The account is gone: what this browser kept of it goes too.
+      if (gone) {
+        clearTrash(gone);
+        writeLocalChats(gone, []);
+        await forgetAccount(gone).catch(() => undefined);
+      }
       await signOut();
       onHome();
     } catch (caught) {
@@ -769,7 +790,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
           <Card title="ניהול החשבון" icon={<ShieldCheck size={19} />} hint="כל האפשרויות במקום אחד">
             <div className="account-center-actions">
               <button type="button" style={{ "--accent-hue": 101 } as CSSProperties} onClick={() => { setKind("all"); setTag(null); setQuery(""); setStarredOnly(true); setTab("gallery"); }}><span className="ac-icon"><Star size={19}/></span><b>מועדפים</b><small>{starredCount} פריטים</small></button>
-              <button type="button" style={{ "--accent-hue": 66 } as CSSProperties} onClick={() => setTab("files")}><span className="ac-icon"><HardDrive size={19}/></span><b>קבצים ואחסון</b><small>{formatBytes(fileBytes)}</small></button>
+              <button type="button" style={{ "--accent-hue": 66 } as CSSProperties} onClick={() => setTab("files")}><span className="ac-icon"><HardDrive size={19}/></span><b>קבצים ואחסון</b><small><bdi dir="ltr">{formatBytes(fileBytes)}</bdi></small></button>
               <button type="button" style={{ "--accent-hue": 168 } as CSSProperties} onClick={() => setTab("links")}><span className="ac-icon"><Link2 size={19}/></span><b>שיתופים</b><small>ניהול קישורים</small></button>
               <button type="button" style={{ "--accent-hue": 28 } as CSSProperties} onClick={() => setTab("insights")}><span className="ac-icon"><Flame size={19}/></span><b>פעילות</b><small>{thisMonth} החודש</small></button>
               <button type="button" style={{ "--accent-hue": 338 } as CSSProperties} onClick={() => setTab("privacy")}><span className="ac-icon"><ShieldCheck size={19}/></span><b>הגדרות ופרטיות</b><small>ניהול נתונים</small></button>
@@ -1112,7 +1133,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
             className="is-wide"
             actions={
               trash.length ? (
-                <ConfirmButton className="link-button is-danger" confirmLabel="לרוקן לצמיתות?" onConfirm={() => { clearTrash(); setTrash([]); }}>
+                <ConfirmButton className="link-button is-danger" confirmLabel="לרוקן לצמיתות?" onConfirm={() => { clearTrash(userId); setTrash([]); }}>
                   רוקן את הסל
                 </ConfirmButton>
               ) : undefined
@@ -1133,7 +1154,7 @@ export function MePage({ onOpenWork, onOpenAdmin, onOpenCredits, onHome, onSignI
                         <button type="button" className="secondary-button" onClick={() => void restore(entry)}>
                           <RotateCcw size={15} /> שחזור
                         </button>
-                        <button type="button" className="link-button is-danger" onClick={() => setTrash(removeFromTrash(entry.work.id))}>
+                        <button type="button" className="link-button is-danger" onClick={() => setTrash(removeFromTrash(entry.work.id, userId))}>
                           הסר
                         </button>
                       </span>

@@ -10,6 +10,7 @@
  * anybody to do to themselves — the work here is to make sure it is themselves.
  */
 import { CORS, adminClient, json, visitor } from "../_shared/common.ts";
+import { allFiles, removeFiles } from "../_shared/storage.ts";
 
 const BUCKET = "works";
 const PREVIEW = { ...CORS, "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
@@ -33,7 +34,7 @@ Deno.serve(async (req: Request) => {
         mine("ringtones"),
         mine("shares"),
         mine("assistant_chats"),
-        admin.storage.from(BUCKET).list(user.id, { limit: 1000 }),
+        allFiles(admin, BUCKET, user.id),
         // The addresses are kept only as salted hashes, and are of no use to anybody outside the site.
         admin.from("credit_accounts").select("code, bonus, friends, referred_at, created_at").eq("user_id", user.id).maybeSingle(),
         admin.from("credit_ledger").select("at, kind, action, delta, refunded").eq("user_id", user.id).order("at", { ascending: false }).limit(5000),
@@ -55,10 +56,10 @@ Deno.serve(async (req: Request) => {
         chats: chats.data ?? [],
         credits: credits.data ?? null,
         creditHistory: creditHistory.data ?? [],
-        files: (files.data ?? []).map((file) => ({
-          name: file.name,
-          size: (file.metadata as { size?: number } | null)?.size ?? 0,
-          updatedAt: file.updated_at ?? null,
+        files: files.map((file) => ({
+          name: file.path.slice(user.id.length + 1),
+          size: file.bytes,
+          updatedAt: file.updatedAt,
         })),
       });
     }
@@ -68,10 +69,11 @@ Deno.serve(async (req: Request) => {
       if (body.action !== "delete") return json(400, { error: "bad_request" });
 
       // The files first: deleting the account cascades the rows, and an
-      // orphaned folder in the bucket would outlive everything else.
-      const { data: files } = await admin.storage.from(BUCKET).list(user.id, { limit: 1000 });
-      const paths = (files ?? []).map((file) => `${user.id}/${file.name}`);
-      if (paths.length) await admin.storage.from(BUCKET).remove(paths);
+      // orphaned folder in the bucket would outlive everything else. Every
+      // file, the songs sent for separation included; when they cannot all be
+      // removed the account stays, so the delete can be asked for again.
+      const paths = (await allFiles(admin, BUCKET, user.id)).map((file) => file.path);
+      await removeFiles(admin, BUCKET, paths);
 
       const { error } = await admin.auth.admin.deleteUser(user.id);
       if (error) {

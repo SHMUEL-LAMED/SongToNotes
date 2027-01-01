@@ -132,7 +132,7 @@ export function AppShell({
   const { favorites, toggle, isFavorite } = useFavorites();
   const recent = useRecentTools();
   const tuning = useTuning();
-  const contentRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
   const sidebarRef = useRef<HTMLElement>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [scrolled, setScrolled] = useState(() => window.scrollY > 8);
@@ -828,9 +828,9 @@ export function AppShell({
           {tool ? `${tool.title} — ${tool.tagline}` : (pageTitle ?? "דף הבית")}
         </p>
 
-        <div className="page-content" ref={contentRef} tabIndex={-1}>
+        <main className="page-content" ref={contentRef} tabIndex={-1}>
           {children}
-        </div>
+        </main>
       </div>
 
       {phone && (

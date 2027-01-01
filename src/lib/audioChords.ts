@@ -23,6 +23,8 @@ export type ChordSegment = {
 export const ROOT_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 export const FLAT_NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
 export const HEBREW_ROOTS = ["דו", "דו#", "רה", "רה#", "מי", "פה", "פה#", "סול", "סול#", "לה", "לה#", "סי"];
+/** The same notes by their flat names, for chords that are written with them. */
+export const HEBREW_FLATS = ["דו", "רה♭", "רה", "מי♭", "מי", "פה", "סול♭", "סול", "לה♭", "לה", "סי♭", "סי"];
 
 /** Intervals from the root, in semitones. */
 const QUALITIES: { quality: ChordQuality; intervals: number[]; weight: number }[] = [
@@ -44,8 +46,8 @@ export function chordName(root: number, quality: ChordQuality, flats = false) {
 }
 
 /** Cmaj7 → "דו מז'ור 7" style label. */
-export function chordHebrew(root: number, quality: ChordQuality) {
-  const base = HEBREW_ROOTS[((root % 12) + 12) % 12];
+export function chordHebrew(root: number, quality: ChordQuality, flats = false) {
+  const base = (flats ? HEBREW_FLATS : HEBREW_ROOTS)[((root % 12) + 12) % 12];
   const kind: Record<ChordQuality, string> = {
     "": "מז'ור",
     m: "מינור",

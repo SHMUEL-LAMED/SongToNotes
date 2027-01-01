@@ -1,4 +1,5 @@
 import type { DemucsResult, DemucsStem } from "demucs-web";
+import type { StemsRequest, StemsResponse } from "./stemPasses";
 import { downloadParts, readPartsManifest } from "./textParts";
 
 export type SeparationProgress = {
@@ -66,7 +67,8 @@ const PREFETCH_DELAY_MS = 1500;
 
 type ProgressListener = (update: SeparationProgress) => void;
 
-let processorPromise: Promise<import("demucs-web").DemucsProcessor> | null = null;
+/** The worker holding the loaded network, kept between runs; see {@link getEngine}. */
+let enginePromise: Promise<Worker> | null = null;
 
 /**
  * The one transfer of the model in flight, whoever started it. A click during
@@ -384,84 +386,64 @@ function sumInstrumental(result: DemucsResult): [Float32Array, Float32Array] {
   return [left, right];
 }
 
-async function getProcessor(onProgress: (update: SeparationProgress) => void) {
-  if (!processorPromise) {
-    processorPromise = (async () => {
-      const [ort, demucs, model, runtimeBinary] = await Promise.all([
-        import("onnxruntime-web"),
-        import("demucs-web"),
-        loadModelWeights(onProgress),
-        loadRuntimeBinary(),
-      ]);
-      ort.env.wasm.numThreads = 1;
-      if (runtimeBinary) ort.env.wasm.wasmBinary = runtimeBinary;
-      onProgress({ phase: "model", progress: 1, message: "כמעט מוכן…" });
-      const makeProcessor = (executionProviders: string[]) =>
-        new demucs.DemucsProcessor({
-          ort,
-          sessionOptions: {
-            executionProviders,
-            graphOptimizationLevel: "all",
-            enableCpuMemArena: false,
-            enableMemPattern: false,
-          },
-        });
+/**
+ * Sends one request to the worker and waits for its answer. Aborting ends the
+ * worker itself: the network cannot be interrupted in the middle of a segment,
+ * and a cancelled run has no reason to keep the processor busy.
+ */
+function ask(
+  worker: Worker,
+  request: StemsRequest,
+  transfer: Transferable[],
+  onProgress?: (update: Extract<StemsResponse, { type: "progress" }>) => void,
+  signal?: AbortSignal,
+): Promise<StemsResponse> {
+  return new Promise((resolve, reject) => {
+    const finish = (act: () => void) => {
+      worker.onmessage = null;
+      worker.onerror = null;
+      signal?.removeEventListener("abort", cancel);
+      act();
+    };
+    const drop = (error: Error) =>
+      finish(() => {
+        worker.terminate();
+        enginePromise = null;
+        reject(error);
+      });
+    const cancel = () => drop(new SeparationError(CANCELLED_MESSAGE));
+    if (signal?.aborted) {
+      cancel();
+      return;
+    }
+    signal?.addEventListener("abort", cancel);
+    worker.onmessage = (event: MessageEvent<StemsResponse>) => {
+      const answer = event.data;
+      if (answer.type === "progress") onProgress?.(answer);
+      else if (answer.type === "error") drop(new Error(answer.message));
+      else finish(() => resolve(answer));
+    };
+    worker.onerror = (event) => drop(new Error(event.message || "The separation worker failed"));
+    worker.postMessage(request, transfer);
+  });
+}
 
-      // WebGPU is faster but some phones expose it without supporting the
-      // operators used by the network. Retry with WebAssembly using the
-      // weights already in hand instead of leaving the user with a dead
-      // button — quietly, because which engine ran is not the visitor's
-      // concern.
-      if ("gpu" in navigator) {
-        try {
-          const processor = makeProcessor(["webgpu"]);
-          await processor.loadModel(model);
-          return processor;
-        } catch (error) {
-          console.warn("WebGPU separation unavailable, using WebAssembly", error);
-        }
-      }
-      const processor = makeProcessor(["wasm"]);
-      await processor.loadModel(model);
-      return processor;
+async function getEngine(onProgress: ProgressListener): Promise<Worker> {
+  if (!enginePromise) {
+    enginePromise = (async () => {
+      const [model, runtimeBinary] = await Promise.all([loadModelWeights(onProgress), loadRuntimeBinary()]);
+      onProgress({ phase: "model", progress: 1, message: "כמעט מוכן…" });
+      const worker = new Worker(new URL("../workers/stems.worker.ts", import.meta.url), { type: "module" });
+      // The weights are handed over, not copied: they are 180MB. The engine's
+      // own file stays here for a worker started after a cancelled run.
+      await ask(worker, { type: "load", model, runtimeBinary }, [model]);
+      return worker;
     })().catch((error) => {
-      processorPromise = null;
+      enginePromise = null;
       throw error;
     });
   }
-  return processorPromise;
-}
-
-/**
- * One pass of the network, reporting its share of the whole run.
- */
-async function runPass(
-  processor: import("demucs-web").DemucsProcessor,
-  left: Float32Array,
-  right: Float32Array,
-  pass: number,
-  passes: number,
-  onProgress: (update: SeparationProgress) => void,
-): Promise<DemucsResult> {
-  processor.onProgress = ({ progress }) => {
-    const overall = (pass + progress) / passes;
-    onProgress({
-      phase: "separation",
-      progress: overall,
-      message:
-        passes > 1
-          ? `מפריד את השיר בדיוק מרבי (מעבר ${pass + 1} מתוך ${passes})… ${Math.round(overall * 100)}%`
-          : `מפריד את השיר… ${Math.round(overall * 100)}%`,
-    });
-  };
-  return processor.separate(left, right);
-}
-
-/** `a` becomes the average of `a` and `b` (with `b` optionally negated). */
-function averageInto(a: Float32Array, b: Float32Array, sign: 1 | -1) {
-  for (let index = 0; index < a.length; index += 1) {
-    a[index] = (a[index] + sign * (b[index] ?? 0)) / 2;
-  }
+  return enginePromise;
 }
 
 /**
@@ -475,9 +457,8 @@ export const ACCURATE_PASSES = 2;
 
 /**
  * The separation in progress, which the next one waits for. The model is one
- * session, and a second run started while the first is still going — a
- * cancelled run keeps computing until its pass ends, and the ringtone and
- * vocal tools share the model — failed inside the engine with a message
+ * session, and a second run started while the first is still going — the
+ * ringtone and vocal tools share the model — failed inside the engine with a message
  * nobody could act on. Queued instead, the second simply starts later.
  */
 let running: Promise<void> = Promise.resolve();
@@ -503,28 +484,30 @@ export async function separateStems(
   try {
     await previous;
     // A run cancelled while it waited never touches the model; one cancelled
-    // mid-way stops at the next pass rather than computing the whole song.
+    // mid-way stops at once.
     throwIfAborted(signal);
-    const processor = await getProcessor(onProgress);
+    const engine = await getEngine(onProgress);
     throwIfAborted(signal);
     const { left, right } = await resampleStereo(buffer);
-    const result = await runPass(processor, left, right, 0, passes, onProgress);
-    if (passes > 1) {
-      throwIfAborted(signal);
-      // Mirrored: right in the left channel and upside down. The stems come
-      // back mirrored too, so each is flipped and swapped back before the average.
-      const flippedLeft = new Float32Array(right.length);
-      const flippedRight = new Float32Array(left.length);
-      for (let index = 0; index < left.length; index += 1) {
-        flippedLeft[index] = -right[index];
-        flippedRight[index] = -left[index];
-      }
-      const mirrored = await runPass(processor, flippedLeft, flippedRight, 1, passes, onProgress);
-      for (const name of ["vocals", "drums", "bass", "other"] as const) {
-        averageInto(result[name].left, mirrored[name].right, -1);
-        averageInto(result[name].right, mirrored[name].left, -1);
-      }
-    }
+    const answer = await ask(
+      engine,
+      { type: "run", left, right, passes },
+      [left.buffer, right.buffer],
+      ({ pass, fraction }) => {
+        const percent = Math.round(fraction * 100);
+        onProgress({
+          phase: "separation",
+          progress: fraction,
+          message:
+            passes > 1
+              ? `מפריד את השיר בדיוק מרבי (מעבר ${pass + 1} מתוך ${passes})… ${percent}%`
+              : `מפריד את השיר… ${percent}%`,
+        });
+      },
+      signal,
+    );
+    if (answer.type !== "done") throw new Error("Unexpected answer from the separation worker");
+    const { result } = answer;
     throwIfAborted(signal);
     return {
       vocals: [result.vocals.left, result.vocals.right],

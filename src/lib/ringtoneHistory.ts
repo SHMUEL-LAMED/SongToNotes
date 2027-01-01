@@ -12,6 +12,8 @@ export type SavedRingtone = {
   createdAt: string;
   /** Where the ringtone's audio sits in the cloud, once it has gone up. */
   filePath?: string | null;
+  /** On this device only: the account it belongs to; none when it was made signed out. */
+  owner?: string;
 };
 
 type RingtoneRow = {
@@ -79,7 +81,12 @@ export function writeLocalRingtones(items: SavedRingtone[]) {
  * unreachable — the local history alone is returned.
  */
 export async function listRingtones(userId?: string | null): Promise<SavedRingtone[]> {
-  const local = listLocalRingtones();
+  // Another account's ringtones, made in this same browser, are not this one's
+  // to see or to upload.
+  const local = listLocalRingtones().filter((item) => {
+    const owner = item.owner ?? item.filePath?.split("/")[0];
+    return !owner || owner === userId;
+  });
   if (!userId) return local;
   const supabase = await getSupabase();
 
@@ -100,6 +107,10 @@ export async function listRingtones(userId?: string | null): Promise<SavedRingto
       .upsert(missing.map((item) => toRow(item, userId)), { onConflict: "user_id,client_id" });
     // A failed upload only means this device keeps them locally for now.
     if (uploadError) console.warn("Local ringtones could not be uploaded", uploadError);
+  }
+  const mine = new Set([...savedIds, ...missing.map((item) => item.id)]);
+  if (local.some((item) => !item.owner)) {
+    writeLocalRingtones(listLocalRingtones().map((item) => (!item.owner && mine.has(item.id) ? { ...item, owner: userId } : item)));
   }
 
   // A row saved without a timestamp used to take the whole history down with
@@ -125,6 +136,7 @@ export async function saveRingtone(
       globalThis.crypto?.randomUUID?.() ??
       `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
     createdAt: new Date().toISOString(),
+    ...(userId ? { owner: userId } : {}),
   };
   writeLocalRingtones([entry, ...listLocalRingtones()]);
   if (!userId) return entry;

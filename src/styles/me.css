@@ -100,7 +100,7 @@
 .me-tiles .stat-tile:hover { scale: 1.03; rotate: -1.2deg; }
 .me-tiles .stat-tile-head { gap: 10px; font-size: calc(16px * var(--ts)); font-weight: 700; color: inherit; }
 .me-tiles .stat-tile-icon { width: 46px; height: 34px; border-radius: 50%; rotate: -18deg; background: #062824; color: var(--paint); }
-.me-tiles .stat-tile-value { margin-top: 6px; font-size: clamp(48px, 5.4vw, 76px); font-weight: 900; font-stretch: var(--wide-display); line-height: 0.92; color: inherit; overflow: hidden; text-overflow: ellipsis; }
+.me-tiles .stat-tile-value { margin-top: 6px; font-size: clamp(48px, 5.4vw, 76px); font-weight: 900; font-stretch: var(--wide-display); line-height: 1.1; color: inherit; overflow: hidden; text-overflow: ellipsis; }
 .me-tiles .stat-tile-foot { font-size: calc(14px * var(--ts)); color: inherit; }
 
 /* ---- the tabs ---- */

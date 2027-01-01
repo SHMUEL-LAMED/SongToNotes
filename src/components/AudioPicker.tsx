@@ -53,9 +53,14 @@ const ACCEPT = [
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function formatBytes(bytes: number) {
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  if (bytes >= 1024 * 1024 * 1024) return `${+(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  const text =
+    bytes < 1024 * 1024
+      ? `${Math.round(bytes / 1024)} KB`
+      : bytes >= 1024 * 1024 * 1024
+        ? `${+(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`
+        : `${+(bytes / 1024 / 1024).toFixed(1)} MB`;
+  // Isolated, so that the unit stays after the number inside a Hebrew line.
+  return `\u2066${text}\u2069`;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -406,7 +411,7 @@ export function AudioPicker({
 
   if (audio) {
     return (
-      <div className="selected-file">
+      <div className="selected-file has-clear">
         <span className="file-icon">
           <FileAudio size={28} />
         </span>
@@ -431,7 +436,7 @@ export function AudioPicker({
             aria-label="החלפת קובץ שמע"
           />
         </label>
-        <button className="icon-button" onClick={onClear} aria-label="הסר קובץ" type="button">
+        <button className="icon-button file-clear" onClick={onClear} aria-label="הסר קובץ" type="button">
           <X size={18} />
         </button>
       </div>

@@ -22,6 +22,20 @@ export type Transcript = {
   model: string;
 };
 
+/** The name a speaker label puts before a line, when the line is the source with a label before it. */
+export function speakerOf(line: string, source: string | undefined) {
+  const match = /^([^:：]{1,30})[:：]\s/.exec(line);
+  return match && source !== undefined && !source.startsWith(match[0].trim()) ? match[1].trim() : null;
+}
+
+/** The line without a speaker label: "דובר 3:", or one of the names a labelling gave. */
+export function withoutSpeaker(line: string, names: ReadonlySet<string>) {
+  const match = /^([^:：]{1,30})[:：]\s+/.exec(line);
+  if (!match) return line;
+  const name = match[1].trim();
+  return /^(?:דובר(?:ת)?|speaker)\s*\d+$/i.test(name) || names.has(name) ? line.slice(match[0].length) : line;
+}
+
 /** Reads segments back from a saved work, dropping anything malformed. */
 export function normalizeSegments(value: unknown): TranscriptSegment[] {
   if (!Array.isArray(value)) return [];

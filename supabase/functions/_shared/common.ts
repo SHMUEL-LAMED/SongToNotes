@@ -51,17 +51,20 @@ function owners() {
   return new Set((configured.length ? configured : DEFAULT_OWNERS).map(normalizeEmail));
 }
 
-/** An unverified address never counts: anybody may type the owner's address. */
+/**
+ * An unverified address never counts: anybody may type the owner's address.
+ * Only the server's own mark says it was verified — user_metadata is the
+ * account's to edit.
+ */
 export function isOwner(user: User | null) {
   if (!user?.email) return false;
-  const verified = Boolean(user.email_confirmed_at) || user.user_metadata?.email_verified === true;
-  return verified && owners().has(normalizeEmail(user.email));
+  return Boolean(user.email_confirmed_at) && owners().has(normalizeEmail(user.email));
 }
 
 /** A secret wins; the private table is the fallback for a project set up from the database. */
 export async function settings(admin: SupabaseClient) {
   const { data } = await admin.rpc("stt_settings");
-  const stored = new Map((data ?? []).map((row: { key: string; value: string }) => [row.key, row.value]));
+  const stored = new Map<string, string>((data ?? []).map((row: { key: string; value: string }) => [row.key, row.value]));
   return (name: string, ...fallbacks: string[]) => {
     for (const key of [name, ...fallbacks]) {
       const value = Deno.env.get(key)?.trim() || stored.get(key)?.trim();
@@ -84,7 +87,12 @@ export async function usedToday(admin: SupabaseClient, userId: string, kind: str
   return { day, used: Number(data?.amount ?? 0) };
 }
 
+/** Adds to today's tally in one step, so two requests at once are both counted. */
 export async function recordUsage(admin: SupabaseClient, userId: string, kind: string, amount: number) {
+  const today = new Date().toISOString().slice(0, 10);
+  const { data: total, error } = await admin.rpc("usage_add", { p_user: userId, p_day: today, p_kind: kind, p_amount: amount });
+  if (!error && total !== null) return Number(total);
+  // A project that has not run the latest schema.sql: read, then write.
   const { day, used } = await usedToday(admin, userId, kind);
   await admin
     .from("ai_usage")

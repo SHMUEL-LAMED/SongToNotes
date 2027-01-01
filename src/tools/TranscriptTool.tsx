@@ -24,9 +24,9 @@ import { ShareButton } from "../components/ShareButton";
 import { Waveform } from "../components/Waveform";
 import { buildPeaks, formatTime, type TrimRange } from "../lib/audio";
 import { downloadFile, safeFilename } from "../lib/export";
-import { AiError, transformText, type AiAction } from "../lib/aiApi";
+import { AiError, transformLong, transformText, type AiAction } from "../lib/aiApi";
 import { useAuth } from "../lib/auth";
-import { minutesCost, textCost } from "../lib/credits";
+import { longTextCost, minutesCost } from "../lib/credits";
 import { useCredits } from "../lib/creditsContext";
 import {
   CANCELLED,
@@ -42,8 +42,10 @@ import {
   segmentsToSrt,
   segmentsToText,
   segmentsToVtt,
+  speakerOf,
   splitIntoWindows,
   textToSegments,
+  withoutSpeaker,
   type SampleWindow,
   type TranscriptSegment,
 } from "../lib/transcript";
@@ -205,6 +207,9 @@ export function TranscriptTool({ initial = null }: Props) {
   // from the transcript so the timestamps underneath stay true.
   const [ai, setAi] = useState<{ job: AiJob; text: string; language?: string } | null>(null);
   const [aiBusy, setAiBusy] = useState<AiJob | null>(null);
+  // A long text goes in parts; which one is being worked on.
+  const [aiPart, setAiPart] = useState<{ done: number; total: number } | null>(null);
+  const speakerNamesRef = useRef(new Set<string>());
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiCopied, setAiCopied] = useState(false);
   const [translateTo, setTranslateTo] = useState("en");
@@ -442,10 +447,17 @@ export function TranscriptTool({ initial = null }: Props) {
     try {
       // Labels from an earlier run come off first, so a second run does not
       // stack "דובר 1: דובר 1:" and the model sees the words alone.
-      const bare = segments.map((segment) => segment.text.replace(/^([^:：]{1,30}):\s/, ""));
-      const reply = await transformText("speakers", bare.join("\n"));
+      // Only labels this button wrote: "הוא אמר: …" is something that was said.
+      const bare = segments.map((segment) => withoutSpeaker(segment.text, speakerNamesRef.current));
+      const reply = await transformLong("speakers", bare.join("\n"));
       const lines = reply.text.split("\n").map((line) => line.trim()).filter(Boolean);
-      if (lines.length !== segments.length) {
+      for (const [index, line] of lines.entries()) {
+        const name = speakerOf(line, bare[index]);
+        if (name) speakerNamesRef.current.add(name);
+      }
+      if (reply.problem) {
+        setNotice(`זיהוי הדוברים נעצר באמצע: ${reply.problem} השורות שסומנו נשמרו, והשאר נשארו כפי שהיו.`);
+      } else if (lines.length !== segments.length) {
         // The model changed the line count; keep what lines up, in order.
         setNotice("זיהוי הדוברים החזיר מספר שורות שונה; הוחלו רק השורות שהתאימו.");
       }
@@ -501,10 +513,30 @@ export function TranscriptTool({ initial = null }: Props) {
     try {
       const target = TRANSLATE_TO.find((item) => item.id === translateTo);
       const language = job === "translate" ? (targetLabel ?? target?.label) : undefined;
-      const reply = await transformText(job, text, { language, signal: controller.signal });
+      if (job === "summarize") {
+        const reply = await transformText(job, text, { language, signal: controller.signal });
+        if (controller.signal.aborted) return null;
+        if (reply.truncated) setAiError("הסיכום נקטע לפני הסוף. אפשר לנסות שוב.");
+        setAi({ job, text: reply.text, language });
+        return reply.text;
+      }
+      const reply = await transformLong(job, text, {
+        language,
+        signal: controller.signal,
+        onPart: (done, total) => setAiPart(total > 1 ? { done, total } : null),
+      });
       if (controller.signal.aborted) return null;
-      setAi({ job, text: reply.text, language });
-      return reply.text;
+      // An edited text replaces the original, so what was not reached stays in it as it was.
+      const whole = reply.rest && job === "polish" ? `${reply.text}\n${reply.rest.trim()}` : reply.text;
+      if (reply.problem) {
+        setAiError(
+          job === "polish"
+            ? `העריכה נעצרה באמצע: ${reply.problem} ההמשך מופיע בנוסח המקורי.`
+            : `התרגום נעצר באמצע: ${reply.problem} מוצג החלק שתורגם.`,
+        );
+      } else if (reply.truncated) setAiError("חלק מהתוצאה נקטע. כדאי להשוות למקור לפני שמשתמשים בה.");
+      setAi({ job, text: whole, language });
+      return whole;
     } catch (caught) {
       if (controller.signal.aborted) return null;
       setAiError(caught instanceof AiError || caught instanceof Error ? caught.message : "הפעולה נכשלה.");
@@ -513,6 +545,7 @@ export function TranscriptTool({ initial = null }: Props) {
       if (aiAbortRef.current === controller) {
         aiAbortRef.current = null;
         setAiBusy(null);
+        setAiPart(null);
       }
     }
   };
@@ -982,11 +1015,16 @@ export function TranscriptTool({ initial = null }: Props) {
                 כדי להשתמש ב־AI צריך להתחבר לחשבון.
               </small>
             )}
-            {text.trim() && <CreditCost cost={textCost(text.length, creditRules)} unit="לכל פעולה" />}
+            {text.trim() && <CreditCost cost={longTextCost(text, creditRules)} unit="לכל פעולה" />}
             {aiBusy && (
               <div className="progress-track indeterminate" aria-label="ה־AI עובד">
                 <div />
               </div>
+            )}
+            {aiPart && (
+              <small className="ai-status" role="status">
+                טקסט ארוך: חלק {aiPart.done + 1} מתוך {aiPart.total}
+              </small>
             )}
             {aiError && (
               <div className="error-message" role="alert">

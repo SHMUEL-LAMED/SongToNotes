@@ -372,7 +372,7 @@ export function ChordsTool({ initial = null }: Props) {
                   <ChordDiagram root={current.root} quality={current.quality} size={120} flats={flats} active />
                   <div>
                     <strong dir="ltr">{chordName(current.root, current.quality, flats)}</strong>
-                    <span>{chordHebrew(current.root, current.quality)}</span>
+                    <span>{chordHebrew(current.root, current.quality, flats)}</span>
                     {shown[currentIndex + 1] && (
                       <small dir="auto">
                         הבא: <b dir="ltr">{chordName(shown[currentIndex + 1].root, shown[currentIndex + 1].quality, flats)}</b>

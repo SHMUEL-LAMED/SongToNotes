@@ -12,7 +12,7 @@ import { MIC_SECONDS, fileClipStarts, identifyClip, newSession, renderClip, soun
 import { MicRecorder, isRecordingSupported } from "../lib/record";
 import { findTool } from "../lib/tools";
 import { useAssistantTool } from "../lib/useAssistantTool";
-import { listLocalWorks, listWorks, saveWork, type SavedWork } from "../lib/works";
+import { ownLocalWorks, listWorks, saveWork, type SavedWork } from "../lib/works";
 import { LISTENING, PLAYER_HOSTS, isVideoError, playerMessage, youtubeEmbedUrl, youtubeStillUrl, youtubeVideoId } from "../lib/youtube";
 
 /** A message shown while a further clip of the same song is tried. */
@@ -203,8 +203,15 @@ export function IdentifyTool({ initial = null }: { initial?: SavedWork | null } 
   const [source, setSource] = useState<Source | null>(null);
   // "Recently identified": the saved songs (this device's at once, the
   // account's once they arrive), under the ones identified on this visit.
-  const [saved, setSaved] = useState<FoundSong[]>(() => historyFromWorks(listLocalWorks()));
+  const [saved, setSaved] = useState<FoundSong[]>(() => historyFromWorks(ownLocalWorks(userId)));
   const [identified, setIdentified] = useState<FoundSong[]>([]);
+  // Signed in or out with the tool open: the list is the new visitor's.
+  const [savedFor, setSavedFor] = useState(userId);
+  if (savedFor !== userId) {
+    setSavedFor(userId);
+    setSaved(historyFromWorks(ownLocalWorks(userId)));
+    if (savedFor) setIdentified([]);
+  }
   const history = identified.reduceRight((list, song) => pushSong(list, song), saved).slice(0, HISTORY_SIZE);
   const inputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<number | null>(null);
@@ -299,7 +306,7 @@ export function IdentifyTool({ initial = null }: { initial?: SavedWork | null } 
           setResult(found);
           setIdentified((current) => pushSong(current, found));
           // Into the personal area, unless it is already among the recent ones.
-          if (!historyFromWorks(listLocalWorks()).some((item) => sameSong(item, found))) {
+          if (!historyFromWorks(ownLocalWorks(userId)).some((item) => sameSong(item, found))) {
             void saveWork(workForSong(found, sourceName), userId).catch(() => undefined);
           }
           setBusy(null);

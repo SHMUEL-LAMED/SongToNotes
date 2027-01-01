@@ -43,6 +43,7 @@ import { useSharePrompt } from "./lib/siteShare";
 import { useSignInPrompt } from "./lib/signInPrompt";
 import { TOOLS, findAnyTool, findTool, pageToolOf } from "./lib/tools";
 import type { DetectedNote } from "./lib/types";
+import { TRASH_DAYS, pushToTrash, removeFromTrash } from "./lib/trash";
 import { KIND_LABELS, KIND_TOOL, deleteWork, describeWork, listWorks, renameWork, syncLocalWorks, type SavedWork } from "./lib/works";
 import { normalizeSettings, type PendingTranscription, type Settings } from "./tools/settings";
 
@@ -517,8 +518,15 @@ function WorkspaceApp() {
       "works.delete": async ({ id }) => {
         const work = (await listWorks(user?.id ?? null)).find((item) => item.id === id);
         if (!work) return { ok: false, message: "לא נמצאה עבודה עם המזהה הזה" };
-        await deleteWork(work, user?.id ?? null);
-        return { ok: true, message: `„${work.title}” נמחק` };
+        // Through the recycle bin, like a delete in the personal area.
+        pushToTrash(work, user?.id ?? null);
+        try {
+          await deleteWork(work, user?.id ?? null);
+        } catch (caught) {
+          removeFromTrash(work.id, user?.id ?? null);
+          throw caught;
+        }
+        return { ok: true, message: `„${work.title}” עבר לסל המיחזור ל־${TRASH_DAYS} ימים` };
       },
       "works.link": async ({ id }) => {
         const work = (await listWorks(user?.id ?? null)).find((item) => item.id === id);

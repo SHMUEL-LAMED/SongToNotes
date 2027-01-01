@@ -8,7 +8,8 @@
  */
 import { normalizeWork, type SavedWork } from "./works";
 
-export type TrashEntry = { work: SavedWork; deletedAt: string };
+/** `owner` is the account it was deleted from, null when signed out; entries from before it was kept have none. */
+export type TrashEntry = { work: SavedWork; deletedAt: string; owner?: string | null };
 
 export const TRASH_KEY = "music-tools.trash.v1";
 export const TRASH_DAYS = 30;
@@ -51,6 +52,7 @@ export function parseTrash(raw: string | null, now: Date = new Date()): TrashEnt
       entries.push({
         work: { ...work, origin: origin === "transcriptions" || origin === "ringtones" ? origin : "works" },
         deletedAt: (entry as TrashEntry).deletedAt,
+        ...("owner" in entry ? { owner: typeof entry.owner === "string" ? entry.owner : null } : {}),
       });
     }
     return pruneTrash(entries, now);
@@ -59,8 +61,15 @@ export function parseTrash(raw: string | null, now: Date = new Date()): TrashEnt
   }
 }
 
-export function listTrash(now: Date = new Date()): TrashEntry[] {
+function readAll(now: Date = new Date()): TrashEntry[] {
   return parseTrash(store()?.getItem(TRASH_KEY) ?? null, now);
+}
+
+const isMine = (userId: string | null) => (entry: TrashEntry) => entry.owner === undefined || entry.owner === userId;
+
+/** What this visitor deleted here; another account's bin is not shown. */
+export function listTrash(userId: string | null, now: Date = new Date()): TrashEntry[] {
+  return readAll(now).filter(isMine(userId));
 }
 
 function write(entries: TrashEntry[]) {
@@ -71,21 +80,21 @@ function write(entries: TrashEntry[]) {
   }
 }
 
-export function pushToTrash(work: SavedWork, now: Date = new Date()) {
+export function pushToTrash(work: SavedWork, userId: string | null, now: Date = new Date()) {
   const entries = pruneTrash(
-    [{ work, deletedAt: now.toISOString() }, ...listTrash(now).filter((entry) => entry.work.id !== work.id)],
+    [{ work, deletedAt: now.toISOString(), owner: userId }, ...readAll(now).filter((entry) => entry.work.id !== work.id)],
     now,
   );
   write(entries);
-  return entries;
+  return entries.filter(isMine(userId));
 }
 
-export function removeFromTrash(id: string) {
-  const entries = listTrash().filter((entry) => entry.work.id !== id);
+export function removeFromTrash(id: string, userId: string | null) {
+  const entries = readAll().filter((entry) => entry.work.id !== id);
   write(entries);
-  return entries;
+  return entries.filter(isMine(userId));
 }
 
-export function clearTrash() {
-  write([]);
+export function clearTrash(userId: string | null) {
+  write(readAll().filter((entry) => !isMine(userId)(entry)));
 }

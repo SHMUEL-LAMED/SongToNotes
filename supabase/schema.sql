@@ -295,6 +295,36 @@ create table if not exists public.ai_usage (
 
 alter table public.ai_usage enable row level security;
 
+-- Adding to a day's tally in one step, so that requests side by side are all
+-- counted. A negative amount gives some back; the tally never goes below zero.
+create or replace function public.usage_add(p_user uuid, p_day date, p_kind text, p_amount integer)
+returns integer
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into public.ai_usage as tally (user_id, day, kind, amount)
+  values (p_user, p_day, p_kind, greatest(0, p_amount))
+  on conflict (user_id, day, kind) do update set amount = greatest(0, tally.amount + p_amount)
+  returning amount;
+$$;
+revoke all on function public.usage_add(uuid, date, text, integer) from public, anon, authenticated;
+grant execute on function public.usage_add(uuid, date, text, integer) to service_role;
+
+create or replace function public.stt_usage_add(p_user uuid, p_day date, p_seconds integer)
+returns integer
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into public.stt_usage as tally (user_id, day, seconds)
+  values (p_user, p_day, greatest(0, p_seconds))
+  on conflict (user_id, day) do update set seconds = greatest(0, tally.seconds + p_seconds)
+  returning seconds;
+$$;
+revoke all on function public.stt_usage_add(uuid, date, integer) from public, anon, authenticated;
+grant execute on function public.stt_usage_add(uuid, date, integer) to service_role;
+
 -- The functions may also write a setting — the language model they found
 -- when the configured one went away — through this, service role only.
 create or replace function public.stt_set_setting(setting_key text, setting_value text)

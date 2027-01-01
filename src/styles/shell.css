@@ -593,7 +593,8 @@
   .topbar { gap: 8px; }
   .topbar .icon-button, .tour-button, .pocket-button, .account-button { height: 40px; }
   .account-button { padding: 0 4px; }
-  .crumbs strong { font-size: calc(17px * var(--ts)); }
+  /* A long name takes a second line rather than losing its end. */
+  .crumbs strong { font-size: calc(15.5px * var(--ts)); line-height: 1.15; white-space: normal; text-wrap: balance; }
 }
 
 /* ---- the pocket ---- */

@@ -592,7 +592,7 @@ export function SongbookTool({ initial = null }: Props) {
               <Download size={22} />
             </span>
             <div>
-              <h3>הדף</h3>
+              <h2>הדף</h2>
               <p>להדפסה, להעתקה או לשמירה באזור האישי.</p>
             </div>
           </div>
